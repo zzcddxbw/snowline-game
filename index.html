@@ -425,6 +425,10 @@ html{-webkit-text-size-adjust:100%}
 @supports (height:100dvh){
  main,#art,#world,.full{height:100dvh}
 }
+#game:not(.watching){
+ --h:calc(52px + env(safe-area-inset-top,0px));
+ --bottom:calc(99px + env(safe-area-inset-bottom,0px));
+}
 #game #hud{
  padding-top:env(safe-area-inset-top,0px);
  box-sizing:border-box;
@@ -432,15 +436,6 @@ html{-webkit-text-size-adjust:100%}
 #game #bar{
  padding-bottom:env(safe-area-inset-bottom,0px);
  box-sizing:border-box;
-}
-#game:not(.watching) #hud{
- height:var(--h);
-}
-#game:not(.watching) #bar{
- min-height:calc(var(--bottom) - var(--msg));
-}
-#game:not(.watching) #feed{
- bottom:calc(var(--bottom) - var(--msg) + env(safe-area-inset-bottom,0px));
 }
 #game #overlay{
  padding: max(14px,env(safe-area-inset-top,0px)) 14px max(14px,env(safe-area-inset-bottom,0px));
