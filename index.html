@@ -1542,7 +1542,7 @@ function signpost(){
  if(!critical&&interact){
  let z=interact,o=z.o;
  if(o.kind==='door')msg=o.open?'修复'+o.name:o.name+' · 已付 '+o.deposit+' / '+o.cost+' '+payName(o);
- else if(['box','skill','cache','pickup','chest'].includes(o.kind))msg=tiers[grade(o)]+' · '+lootLabel(o)+'　'+Math.max(0,z.len-z.t).toFixed(1)+' 秒'
+ else if(['box','skill','cache','pickup','chest'].includes(o.kind))msg=lootLabel(o)+'　'+Math.max(0,z.len-z.t).toFixed(1)+' 秒'
  }
  if(!critical&&g.batteryFlash>g.t)msg=g.batteryText;
  else if(!critical&&g.batteryPending>0&&g.t<180)msg='已暂存电池 × '+g.batteryPending+' · '+Math.ceil((180-g.t)/60)+' 分钟后开始充入';
