@@ -655,6 +655,7 @@ function restorePack(old){
 }
 function battery(source){
  if(g.extra||g.batteries>=NEED)return;
+ if(g.t<180){g.batteryPending=(g.batteryPending||0)+1;g.batteryText=source+' · 电池暂存（3 分钟后解锁）';g.batteryFlash=g.t+2.8;return}
  g.batteries++;g.batteryFlash=g.t+2.8;
  g.batteryText=source+' · 缆车电池 '+g.batteries+'/'+NEED+(g.batteries===NEED?' 已集齐':'');
  burst(g.x,g.f,'#bfff6d',32);tone(680,.22,.06,1420,'triangle')
@@ -1542,6 +1543,7 @@ function signpost(){
  else if(['box','skill','cache','pickup','chest'].includes(o.kind))msg=tiers[grade(o)]+' · '+lootLabel(o)+'　'+Math.max(0,z.len-z.t).toFixed(1)+' 秒'
  }
  if(!critical&&g.batteryFlash>g.t)msg=g.batteryText;
+ else if(!critical&&g.batteryPending>0&&g.t<180)msg='已暂存电池 × '+g.batteryPending+' · '+Math.ceil((180-g.t)/60)+' 分钟后开始充入';
  else if(!critical&&g.packAlert>g.t)msg='背包已满 · 点左上换格或扩容';
  else if(!critical&&g.cargoFlash>g.t&&!interact)msg=g.cargoMsg;
  $('feed').textContent=msg||chapterName(g.level)+'　·　'+(g.ops?phases[shiftPhase()][0]:'停在调查点旁自动搜索');
@@ -3235,7 +3237,9 @@ function battle(dt){
  }
 }
 function update(dt){
- g.t+=dt;notice-=dt;if(g.reveal>0){g.reveal-=dt;if(g.reveal<=0){g.reveal=0;upgrade();return}}move(dt);if(!g.watch&&state==='run')missionTick(dt);if(state!=='run')return;battle(dt);
+ g.t+=dt;
+ if(g.t>=180&&g.batteryPending>0&&g.t>=(g.batteryReleaseAt||180)){g.batteryPending--;g.batteryReleaseAt=g.t+1.1;battery('暂存电池释放')}
+ notice-=dt;if(g.reveal>0){g.reveal-=dt;if(g.reveal<=0){g.reveal=0;upgrade();return}}move(dt);if(!g.watch&&state==='run')missionTick(dt);if(state!=='run')return;battle(dt);
  for(let p of g.fx)p.ttl-=dt;g.fx=g.fx.filter(p=>p.ttl>0);
  if(g.hp<=0&&g.ward){g.ward=0;g.hp=Math.min(g.max,60);g.guard=2;toast('急救针生效 · 恢复 60 点生命')}
  if(g.watch){
