@@ -1746,10 +1746,10 @@ function coinsArt(){
  }
 }
 
-const materials=[['木门',165,4,'#edaa63'],['铁门',275,5,'#8dd2ef'],['合金门',420,6,'#d2aaff']];
+const materials=[['木门',12000,0,'#edaa63'],['铁门',12000,0,'#8dd2ef'],['合金门',12000,0,'#d2aaff']];
 function makeLock(d,type){
  let [name,hp,times,col]=materials[type];
- Object.assign(d,{type,name,capacity:hp,repairs:times,repairMax:times,deposit:0,hp,col});
+ Object.assign(d,{type,name,capacity:hp,repairs:999999,repairMax:999999,deposit:0,hp,col});
 }
 function due(d){return Math.max(0,d.cost-(d.deposit||0))}
 function layRooms(){
@@ -1773,7 +1773,7 @@ function layRooms(){
   let d={f,x:at(x),kind:'door',coin:true,cost:[6,10,14,18][f],open:false};
   makeLock(d,f===0?0:f===3?2:1+((i+f)%2));
   g.doors.push(d);
-  const pack=(t,n,extra)=>add(f,between(t),'box',{n,bonus:extra});
+  const pack=(t,n,extra)=>add(f,between(t),'box',{n,bonus:extra,tier:Math.min(3,Math.floor(f*.85)+(t>.5?1:0))});
   pack(.17,3,'coin');pack(.367,2,f===0?'weapon':f===1?'pill':f===2?'kit':'shard');
   add(f,between(.72),'skill',{tier:2});
   if(f===0){
@@ -1804,7 +1804,7 @@ function layRooms(){
 }
 function roomId(f,x){return 2*f+Number(x>(g.walls[f]===undefined?2000:g.walls[f]))}
 function shared(f,x,y){return !g.walls||roomId(f,x)===roomId(f,y)}
-function visibleEnemy(e){return g.watch||shared(e.f,g.x,e.x)}
+function visibleEnemy(e){return g.watch||shared(e.f,g.x,e.x)||(e.f===g.f&&inFrame(e))}
 function buildRoutes(){
  const edges=Array.from({length:8},()=>[]);
  for(let o of g.items)if(o.kind==='up'||o.kind==='down'){
@@ -1878,6 +1878,7 @@ function bumpVault(x){
  return d.x-d.dir*17
 }
 function doorPayment(d,dt){
+ if(d.open){d.hp=Math.min(d.capacity,d.hp+200*dt);if(d.hp>=d.capacity)interact=null;return}
  if(purse(d)<due(d)){target=null;interact=null;toast('还差 '+(due(d)-purse(d))+' '+payName(d));return}
  if(!interact||interact.o!==d)use(d);
  if(!interact)return;
@@ -1927,7 +1928,7 @@ function walkRescue(dt){
  if(!dir&&!interact&&!target&&o&&!['up','down'].includes(o.kind)&&(o.kind!=='door'||o.open||purse(o)>=due(o))&&(o.kind!=='cable'||g.rescue===2))use(o);
  if(interact){
   let z=interact;
-  if(z.o===d&&!d.open)doorPayment(d,dt);
+  if(z.o===d)doorPayment(d,dt);
   else if((z.t+=dt)>=z.len)complete(z.o)
  }
 }
@@ -2000,7 +2001,7 @@ function sidePick(){
 
 const lootName={coin:'门币',pill:'回血胶囊',kit:'医疗箱',weapon:'武器技能',upgrade:'强化',shard:'武器碎片',chest:'全套强化'};
 const tiers=['普通','精良','稀有','传说'],tints=['#d0e5fa','#83f5b7','#91ccff','#ffc958'];
-function grade(o){return o.kind==='box'?(o.rare?2:0):(o.tier??(o.kind==='skill'?2:1))}
+function grade(o){return o.kind==='box'?(o.tier??(o.rare?2:0)):(o.tier??(o.kind==='skill'?2:1))}
 function duration(o){
  if(o.kind==='door')return o.open?1.15:o.coin?.095*o.cost:.72;
  if(o.kind==='cable')return 1;
@@ -2067,10 +2068,9 @@ function allUpgrades(o){
  const d=activeVault(o.f);if(!d||!d.open||d.claimed)return;
  d.claimed=true;let pool=choices.concat(tactics()).filter(allowed);
  if(!g.spec)pool.unshift(['bolt',g.arm.spec,g.arm.perk,()=>g.spec=true]);
- for(let [ic,name,desc,fn] of pool){fn();g.mods.push(name)}
- if(!pool.length)takeCargo(4,5);
- lootAt(o.x,o.f,0,true);remember();
- modal('treasure','奖励房 · 已领取','<div class="medals">'+(pool.length?pool.length+' 项强化已生效':'强化已满 · 武器碎片 +5')+'</div><div class="mods">'+pool.map(v=>'<span>'+v[1]+'</span>').join('')+'</div>',[['继续营救',close,'primary']])
+ if(!pool.length){takeCargo(4,5);lootAt(o.x,o.f,0,true);remember();modal('treasure','奖励房 · 已领取','<div class="medals">强化已满 · 武器碎片 +5</div>',[['继续营救',close,'primary']]);return}
+ let picks=pool.slice().sort(()=>Math.random()-.5).slice(0,Math.min(3,pool.length));
+ modal('treasurePick','奖励房 · 选择一项高品质强化','<div class="medals">本次奖励已降低：只能选择一项。选定后立即生效。</div>'+picks.map(v=>'<div class="mods"><span>'+v[1]+'</span><small>'+v[2]+'</small></div>').join(''),picks.map(v=>[v[1]+'　选择',()=>{v[3]();g.mods.push(v[1]);lootAt(o.x,o.f,0,true);remember();modal('treasure','强化已生效','<div class="medals">'+v[1]+'</div><p>'+v[2]+'</p>',[['继续营救',close,'primary']])},'primary']))
 }
 
 function rewardArt(o){
@@ -2110,7 +2110,7 @@ function door(d){
  label(d.name+' '+Math.ceil(d.hp)+'/'+d.capacity,x,y-86,c,9);
  box(x-32,y-80,64,5,ink);box(x-31,y-79,62*d.hp/d.capacity,3,d.hp<d.capacity*.29?'#fa634f':c);
  let missing=due(d)-purse(d);
- label(d.open?'可修 '+d.repairs+'/'+d.repairMax:due(d)+payName(d)+(missing>0?' 缺'+missing:''),x,y-68,d.open?'#89f2d9':missing>0?'#ffad83':'#ffe173',9);
+ label(d.open?'维修 '+Math.ceil(d.hp)+'/'+d.capacity+' · 200/s':due(d)+payName(d)+(missing>0?' 缺'+missing:''),x,y-68,d.open?'#89f2d9':missing>0?'#ffad83':'#ffe173',9);
  if(g.coinT>.01&&interact&&interact.o===d){let t=g.coinT*10;disc(x+round((g.x-x)*t),y-35-13*Math.sin(t*3),4,'#ffcb45')}
 }
 function roomArt(){
@@ -2248,7 +2248,7 @@ function incoming(dt){
  if(g.watch)return;
  trailTick(dt);
  for(const e of g.foes){
-  if(inFrame(e)&&visibleEnemy(e)&&e.f===g.f)e.seen=true;
+  if(inFrame(e)&&e.f===g.f)e.seen=true;
   if(e.f===g.f&&visibleEnemy(e)&&!e.seen&&abs(e.x-g.x)>240&&e.stun<=0&&!e.climb){
    const gate=g.doors[e.f];
    if(gate.hp>0&&abs(e.x-gate.x)<24)continue;
@@ -2995,10 +2995,10 @@ function fx(x,f,txt,color='#fff4ac'){if(!g.watch){if(txt.length>1){g.popText=txt
 function spawn(f,x,elite=false){
  x=entryPoint(x,elite);
  let fast=!elite&&++g.serial%4===0;
- let mint=!elite&&!fast&&g.serial%5===3;let hp=elite?375:(34+Math.min(6,Math.floor(g.t/34))*5)*(fast?.75:1);
+ let mint=!elite&&!fast&&g.serial%5===3;let hp=(elite?560:(58+Math.min(8,Math.floor(g.t/28))*8))*(fast?.82:1);
  hp=Math.ceil(hp*(g.storm?1.35:1)*(mint?1.15:1));
  let shell=!g.watch&&!elite&&f>=2&&g.serial%7===0;if(shell){fast=mint=false;hp=Math.ceil(hp*1.15)}
- g.foes.push({f,x,hp,max:hp,mint,shell,armor:shell?2:0,cast:0,timer:elite?1.15:.72,speed:mint?34:elite?59:fast?77:39+Math.min(g.t/10,15)+rand(-4,5),elite,fast,dir:x<g.x?1:-1,bite:0,flash:0,stun:0,burning:0,chill:0,iceHits:0});bloodScale(g.foes[g.foes.length-1])
+ g.foes.push({f,x,hp,max:hp,mint,shell,armor:shell?2:0,cast:0,timer:elite?1.15:.72,speed:mint?42:elite?72:fast?91:47+Math.min(g.t/9,20)+rand(-4,5),elite,fast,dir:x<g.x?1:-1,bite:0,flash:0,stun:0,burning:0,chill:0,iceHits:0});bloodScale(g.foes[g.foes.length-1])
 }
 function ascend(o){startClimb(o)}
 function task(o){
@@ -3013,7 +3013,7 @@ function use(o){
  if(o.kind==='door')g.unlock=null;
  if(['up','down'].includes(o.kind)){target=null;ascend(o);return}
  if(o.kind==='door'){
-  if(o.open&&(!o.repairs||o.hp>=o.capacity)){target=null;return}
+  if(o.open&&o.hp>=o.capacity){target=null;return}
   if(!o.open&&purse(o)<due(o)){toast('还缺 '+(due(o)-purse(o))+' '+payName(o));target=null;return}
  }
  if(o.kind==='cable'&&g.rescue<2){toast('先接应二楼和三楼的队员');target=null;return}
@@ -3027,12 +3027,12 @@ function complete(o){
  if(!o.open){
  if(o.coin?due(o)>0:g.energy<o.cost)return;
  if(!o.coin)g.energy-=o.cost;
- o.open=true;toast(o.name+'已开 · 可修 '+o.repairs+' 次');burst(o.x,o.f,'#ffce64',41);tone(220,.29,.073,860,'triangle')
+ o.open=true;toast(o.name+'已开启');burst(o.x,o.f,'#ffce64',41);tone(220,.29,.073,860,'triangle')
  }else{
-  if(o.repairs<=0||o.hp>=o.capacity)return;
-  o.repairs--;toast('门已修好 · 剩余 '+o.repairs+' 次');burst(o.x,o.f,'#81fbd0',29)
+  if(o.hp>=o.capacity)return;
+  toast('开始维修 · 每秒恢复 200 耐久');burst(o.x,o.f,'#81fbd0',29)
  }
- o.hp=o.capacity;return}
+ return}
  if(o.done)return;
  o.done=true;
  if(o.kind==='pickup')supply(o.lootKind,o.x,o.f,o.lootKind==='shard'?3:1);
@@ -3049,7 +3049,7 @@ function complete(o){
 function near(){
  if(g.climb)return null;
  let d=g.doors[g.f];
- if(abs(g.x-d.x)<=30&&(!d.open||d.repairs>0&&d.hp<=d.capacity*.8))return d;
+ if(abs(g.x-d.x)<=30&&(!d.open||d.hp<d.capacity))return d;
  return g.items.find(o=>o.f===g.f&&shared(o.f,g.x,o.x)&&!behindVault(o.f,o.x)&&!o.done&&abs(g.x-o.x)<32&&!(g.final&&['up','down'].includes(o.kind)))
 }
 function move(dt){if(!g.watch){walkRescue(dt);return}
@@ -3229,10 +3229,10 @@ function battle(dt){
  if(netBlock(e,goal,dir))continue;
  if(e.breed&&!e.climb)specialMove(e,dt);if(e.stun>0)continue;
  if(d.hp>0&&(d.x-e.x)*dir>=0&&(goal-d.x)*dir>=0&&abs(d.x-e.x)<17){
- if(d.open&&e.bite<=0){d.hp=Math.max(0,d.hp-(e.elite?64:e.breed==='maul'?78:e.ram?42:14));e.bite=.85;if(d.hp===0&&e.f===g.f)toast(d.repairs?'隔离门被破坏 · 停留修复':'隔离门被破坏 · 修理耗尽')}
+ if(d.open&&e.bite<=0){d.hp=Math.max(0,d.hp-(e.elite?96:e.breed==='maul'?117:e.ram?63:21));e.bite=.85;if(d.hp===0&&e.f===g.f)toast('隔离门被破坏 · 可无限维修')}
  }else if(step!==g&&abs(e.x-goal)<4){e.x=goal;e.climb={from:e.f,to:e.f+(step.kind==='up'?1:-1),time:0}}
  else if(step===g&&abs(goal-e.x)<(e.elite?27:19)){
- if(g.hurt<=0&&!g.climb&&e.bite<=0){takeHit((e.elite?23:11)+(g.ops?Math.floor(stageOfRun()*1.2):0));e.bite=.98}}
+ if(g.hurt<=0&&!g.climb&&e.bite<=0){takeHit((e.elite?32:16)+(g.ops?Math.floor(stageOfRun()*1.5):0));e.bite=.82}}
  else e.x+=dir*Math.min(abs(goal-e.x),dt*e.speed*(e.chill>0?.45:1)*(e.breed==='flash'&&e.hop>3.19&&e.hop<3.96?2.95:1))
  }
 }
