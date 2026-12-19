@@ -3307,7 +3307,7 @@ function resize(){resetStick();
  if(g){let rect=world.getBoundingClientRect();$('toast').style.bottom='calc(var(--bottom) + '+(rect.height>rect.width*1.32?'46':'12')+'px)';let dpi=Math.min(devicePixelRatio||1,2);
  world.width=round(rect.width*dpi);world.height=round(rect.height*dpi);
  scale=innerHeight<=510?Math.min(world.height/198,world.width/525):Math.min(world.height/221,Math.max(world.width/871,Math.min(world.width/309,world.height/(portrait?505:455))));
- if(!g.watch)scale=portrait?Math.min(world.width/460,world.height/455):Math.min(Math.max(world.width/1675,Math.min(world.width/1215,world.height/167)),world.height/113);
+ if(!g.watch)scale=portrait?Math.min(world.width/260,world.height/620):Math.min(Math.max(world.width/1675,Math.min(world.width/1215,world.height/167)),world.height/113);
  if(g.watch)scale=Math.min(world.height/175,Math.max(world.width/820,world.width/(portrait?303:585)));
  vw=world.width/scale;vh=world.height/scale;camera(true);if(g.watch)bakeRidge();else{cacheRoom();cacheSky()}draw()}
 }
