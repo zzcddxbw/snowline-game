@@ -1861,11 +1861,9 @@ function startClimb(o){
 function afterLoad(){
  if(!Array.isArray(g.walls)||g.walls.length&&g.doors[0].capacity===undefined){
   g.walls=[];g.vaults=[];g.claimedVaults=0;g.mirror=false;
-  for(let d of g.doors){
-   let old=d.hp,rep=d.repairs;
-   makeLock(d,Math.min(2,d.f));d.hp=round(d.capacity*old/145);d.repairs=Math.max(0,d.repairMax-2+(rep||0))
-  }
+  for(let d of g.doors){let old=d.hp,oldCap=d.capacity||145;makeLock(d,Math.min(2,d.f));d.hp=round(d.capacity*clamp(old/oldCap,0,1))}
  }
+ for(let d of g.doors)if(d.capacity<12000){let ratio=clamp(d.hp/Math.max(1,d.capacity),0,1),type=d.type||Math.min(2,d.f);makeLock(d,type);d.hp=round(d.capacity*ratio)}
  for(let o of g.items)if(o.kind==='up'&&!o.branch)lifts[o.f]=o.x;
  g.unlock=null;g.tokens=g.tokens||0;buildRoutes()
 }
@@ -2830,7 +2828,7 @@ function pressure(dt){
 }
 function journal(){
  const built=[0,1].map(i=>'<div class="journal"><b>'+(i?'暴雪':'常规')+'</b><span>'+(book.expedition[i]?'最快 '+timeStr(book.expedition[i]):'尚未全员撤离')+'</span></div><div class="stamps">'+tags.map((t,k)=>{const earned=book.marks&stamp(k,!!i);return '<div style="color:'+(earned?t.c:'#8b9ba5')+'">'+icon(t.icon)+t.name+'<small>'+(earned?'已点亮':'待点亮')+'</small></div>'}).join('')+'</div>').join('');
- modal('journal','搜救档案','<p>全员撤离 <b>'+profile.wins+'</b> 次　最高连击 <b>'+book.best+'</b></p><div class="medals">极光守夜 · 最高 '+records.best+'/6 波　通关 '+records.wins+' 次'+(records.fast?'　最快 '+timeStr(records.fast):'')+'</div>'+built+'<small>带着对应犬牌完成全员撤离即可点亮。扩建地图单独计时，原有犬牌继续保留。</small><br>',[['返回营地',menu,'primary']])
+ modal('journal','搜救档案','<p>全员撤离 <b>'+profile.wins+'</b> 次　最高连击 <b>'+book.best+'</b></p><div class="medals">极光守夜 · 最高 '+records.best+'/6 波　通关 '+records.wins+' 次'+(records.fast?'　最快 '+timeStr(records.fast):'')+'</div>'+built+'<small>带着对应犬牌完成全员撤离即可点亮。扩建地图单独计时，原有犬牌继续保留。</small><br>',[['关闭档案',()=>{close();$('home').hidden=false;$('game').hidden=true},'primary']])
 }
 $('logbook').onclick=journal;
 
@@ -2968,6 +2966,15 @@ function close(){state=g?'run':'home';$('overlay').hidden=true}
 function menu(){markHome();watchNext=false;g=null;close();$('game').hidden=true;$('home').hidden=false;art.hidden=false}
 function help(){modal('help','行动手册',
  '<p><b>探索</b>　拖动场景或左下摇杆移动，楼梯旁上下推。点本层地面也可行走。停在调查点旁会连续搜索，移动随时打断，已完成的层数会保留。远程可穿楼，近战加生命、减伤和格挡。</p><p><b>门与门币</b>　逐枚支付门币，离开可保留进度。木门、铁门和合金门最多可修 4、5、6 次，耐久低于八成时靠近停留自动修复，点门也可修。部分房间要从别层的支梯绕行。</p><p><b>战利品</b>　箱子可搜三次，越稀有耗时越长。武器技能开启副武器位，再次获得可升级。胶囊回复 25，医疗箱回复 65，满血时最多储备四份，药包满后医疗箱优先替换胶囊，溢出转为门币。搜查和击杀都可能获得碎片，装进背包的碎片结算时无论成败都会带回工坊。</p><p><b>特殊奖励房</b>　靠近金色播放标记，完成五秒离线计数后进门调查，每间获得所有可用强化各一次，每局最多三间。</p><p><b>背包</b>　左上角查看 21 格背包。看完一次 5 秒模拟广告，本局直接扩满 35 格。满包后最多暂存 3 堆，待装物品不带走。营地金币、钻石、犬章、冰晶可在营地仓库兑换。绿、蓝、紫碎片分别折合 1、2、4 份工坊碎片。门币只用于本局开门和改装。</p><p><b>撤离</b>　每层第一次搜空一个箱子获得 1 枚缆车电池。救回两名队员后在四楼呼叫缆车，点击任务条或按 R 寻路。每项支援补充 1 枚，集齐 '+NEED+' 枚返回四楼，随时撤离或无限续战。缆车电池与改装电芯分开。续战可在暂停页结算。</p><p><b>血月</b>　每 90 秒提升一级，新一波敌人更强。击破橙色攻城兽防止它快速拆门，优先处理给同伴治疗的青伞菌，粉色疾刺蓄力后会冲刺。红区出现时横移或吠叫打断。支援阶段被冰锥命中会冻伤，躲过下一次解除。</p><p><b>深搜</b>　第二、三层搜索分别加 1、2 噪声。满 4 时下一波会增援。搜空补充电网，密箱还能提高电网伤害。按 F 或点电网在两侧布防，按 Q 或点吠叫释放犬牌技能。救回医护员后可折返一楼寻找幼犬。</p><p><b>续战</b>　首批到站物资封存七成，续战中倒下也能带回。主动放弃损失所有物资。续战 1 分钟后收到首次空投，此后每两分钟选一次支援。</p>',[['返回',()=>g?pause():menu(),'primary']])}
+function showTutorial(step){
+ const pages=[
+ ['第一步 · 移动与搜索','拖动左下摇杆或按住方向键移动。靠近宝箱后会自动搜索；每个普通箱可调查三次。宝箱边框和光效颜色代表品质。'],
+ ['第二步 · 观察敌人','摄像头范围内的敌人会全部显形。优先处理高速怪和精英怪，必要时用吠叫打断蓄力攻击，也可以按 F 架设电网。'],
+ ['第三步 · 开门与维修','收集门币后靠近隔离门即可开门。门开启后可以无限维修，每秒恢复 200 耐久；耐久上限为 12000。'],
+ ['第四步 · 完成搜救','逐层寻找队员，完成支援并收集缆车电池。救回两名队员后前往四楼启动撤离。祝你平安返航！']
+ ];
+ const p=pages[step];modal('tutorial','新手教学 · '+(step+1)+' / '+pages.length,'<div class="medals">'+p[0]+'</div><p>'+p[1]+'</p>',[[step===pages.length-1?'完成教学':'下一步',()=>{if(step+1<pages.length)showTutorial(step+1);else{profile.tutorialDone=true;save();close()}},'primary'],['跳过教学',()=>{profile.tutorialDone=true;save();close()},'dark']])
+}
 function gear(){save();let arr=[['armor','shield','保温服','初始生命 +15'],['gun','aim','全武器校准','每级增加初始伤害的 18.75%'],['boots','bolt','雪地靴','移动速度 +8%']];modal('gear','装备库','<p>可用零件 <b>'+profile.fund+'</b>　 完整撤离 <b>'+profile.wins+'</b> 次</p><small>升级永久生效，撤离时带回零件。'+(persistent?'':'当前浏览器仅支持本次保存。')+'</small><br>',[...arr.map(([key,i,n,desc])=>{let lv=profile[key],cost=[25,65,150,300][lv]||0;return[icon(i)+'<span>'+n+'　Lv.'+lv+'<small>'+desc+'</small></span><b>'+(lv>=4?'满级':cost+' 零件')+'</b>',()=>{profile[key]++;profile.fund-=cost;save();gear()},'dark choice',lv>=4||profile.fund<cost]}),['返回',menu,'primary']])}
 function pause(){if(!g)return;if(g.watch){pauseNight();return}remember();modal('pause','行动暂停',buildInfo()+(g.ops?operationInfo():'<small>战斗 '+timeStr(g.t)+'　·　接应两人后呼叫缆车</small>')+'<div class="medals">'+(g.storm?'暴雪':'常规')+' · '+tags[g.tag].name+'　吠叫冷却 '+(+g.cool.toFixed(2))+' 秒<br>'+tags[g.tag].text+(g.medic?'<br>医护支援 · 吠叫恢复 12 点生命':'')+'</div><p>已接应 '+g.rescue+'/2 人　·　已消灭 '+g.kills+' 只</p><small>缆车电池 '+g.batteries+'/'+NEED+'　战斗 '+timeStr(g.t)+'。续战可随时结算。</small><br>',[['继续搜救',close,'primary'],...(g.extra?[['全员撤离　+'+currentPay(),cashout]]:[]),['保存并回营',stash],['现场改装 · 电芯与门币',atlas,'dark',!!g.climb],['行动手册',help],[(profile.mute?'开启':'关闭')+'音效',()=>{$('sound').click();pause()}],['背包 · '+g.cargo.length+'/'+capBag()+' 格',openPack,'dark'],['放弃本局',()=>modal('confirm','放弃搜救？','<p>会丢失本局的全部背包物品。</p>',[['继续搜救',close,'primary'],...(g.extra?[['全员撤离　+'+currentPay(),cashout]]:[]),['确认放弃',()=>{clearTrail();menu()}]])]])}
 function finish(result){if(g.paid||result==='early'||(result==='win'&&(g.batteries<NEED||g.rescue<2||(!g.extra&&state!=='departure'))))return;g.paid=true;clearTrail();
@@ -2987,7 +2994,7 @@ function start(){
  for(let [f,x,n] of [[0,191,3],[0,354,0],[0,551,2],[0,1005,2],[1,1202,3],[1,994,2],[1,668,0],[1,529,2],[1,350,-1],[2,296,3],[2,451,0],[2,578,2],[2,873,2],[2,1133,-1],[3,1217,3],[3,1094,0],[3,951,2],[3,650,2],[3,455,-2],[3,175,2]])
  g.items.push({x,f,n,kind:n===-2?'cable':n===-1?'npc':n?'box':'skill'});
  held={};target=interact=action=null;notice=0;cam=cy=0;close();$('home').hidden=art.hidden=true;$('game').hidden=false;
- entry();setupAdventure();battleKit();resize();tone(370,.25,.08,740);updateUI();draw();
+ entry();setupAdventure();battleKit();resize();tone(370,.25,.08,740);updateUI();draw();if(!g.watch&&chapter===1&&!profile.tutorialDone)showTutorial(0);
 }
 function toast(msg){$('toast').textContent=msg;notice=2.25}
 function heal(n){if(g.chillLevel||g.hp<=0)return;g.hp=Math.min(g.max,g.hp+n)}
