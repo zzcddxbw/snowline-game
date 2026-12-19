@@ -285,8 +285,8 @@ h2:before{content:"";width:25px;height:16px;background:repeating-linear-gradient
 #dispatch{position:absolute;top:calc(var(--top) + 48px);left:50%;transform:translateX(-50%);background:#102035ed;border:1px solid #81cfc0;border-radius:4px;white-space:nowrap;font-size:14px;padding:6px 15px;font-weight:bold;z-index:2}
 #dispatch:not([hidden])~#signal{top:calc(var(--top) + 86px)}
 @media(max-height:510px){#dispatch{top:calc(var(--top) + 29px);padding:3px 9px;font-size:12px}#dispatch:not([hidden])~#signal{top:calc(var(--top) + 54px)}}
-#game:not(.watching){--h:52px;--r:60px;--msg:26px;--top:calc(var(--h) + var(--r));--bottom:99px}
-#game:not(.watching) #hud{height:var(--h);padding:0 12px;gap:8px;border:0}
+#game:not(.watching){--h:calc(52px + env(safe-area-inset-top,0px));--r:60px;--msg:26px;--top:calc(var(--h) + var(--r));--bottom:calc(99px + env(safe-area-inset-bottom,0px))}
+#game:not(.watching) #hud{height:var(--h);padding:env(safe-area-inset-top,0px) 12px 0;box-sizing:border-box;gap:8px;border:0}
 #game:not(.watching) #hp{width:clamp(82px,22vw,186px);min-width:66px}
 #game:not(.watching) #pause{width:36px;height:36px;min-height:32px}
 #game:not(.watching) #supplies,#game:not(.watching) #hp>div,#game:not(.watching) .stat{font-size:14px;gap:3px}
@@ -303,7 +303,7 @@ h2:before{content:"";width:25px;height:16px;background:repeating-linear-gradient
 #clock17{color:#ffc986}#purse{color:#ffdc7a}#purse:before{content:"";width:10px;height:10px;background:#ffc04d;box-shadow:inset 2px 1px #fff5ad,0 2px #bb721d;border-radius:50%;margin-right:3px}
 #purse.gained{filter:brightness(1.5);transform:scale(1.1)}
 #game #dispatch{position:static;transform:none;min-height:0;margin:0;padding:0 9px;box-shadow:none;height:100%;border:0;border-radius:0;font-size:13px;background:#153642}
-#game:not(.watching) #bar{height:calc(var(--bottom) - var(--msg));justify-content:space-evenly;gap:10px}
+#game:not(.watching) #bar{height:calc(var(--bottom) - var(--msg));padding-bottom:env(safe-area-inset-bottom,0px);box-sizing:border-box;justify-content:space-evenly;gap:10px}
 #feed{bottom:calc(var(--bottom) - var(--msg));height:var(--msg);line-height:var(--msg);text-align:center;overflow:hidden;text-overflow:ellipsis;padding:0 5px;color:#aae5d4;font-size:12px}
 #feed.red{background:#632436;color:#ffedde}
 #game:not(.watching) #pad{flex:1;max-width:250px}
@@ -3306,7 +3306,7 @@ function resize(){resetStick();
  W=art.width=back.width=round(innerWidth/res);H=art.height=back.height=round(innerHeight/res);landscape();
  if(g){let rect=world.getBoundingClientRect();$('toast').style.bottom='calc(var(--bottom) + '+(rect.height>rect.width*1.32?'46':'12')+'px)';let dpi=Math.min(devicePixelRatio||1,2);
  world.width=round(rect.width*dpi);world.height=round(rect.height*dpi);
- scale=innerHeight<=510?Math.min(world.height/198,world.width/525):Math.min(world.height/221,Math.max(world.width/871,Math.min(world.width/309,world.height/(portrait?505:455))));
+ scale=rect.height<=510?Math.min(world.height/198,world.width/525):Math.min(world.height/221,Math.max(world.width/871,Math.min(world.width/309,world.height/(portrait?505:455))));
  if(!g.watch)scale=portrait?Math.min(world.width/235,world.height/520):Math.min(Math.max(world.width/1675,Math.min(world.width/1215,world.height/167)),world.height/113);
  if(g.watch)scale=Math.min(world.height/175,Math.max(world.width/820,world.width/(portrait?303:585)));
  vw=world.width/scale;vh=world.height/scale;camera(true);if(g.watch)bakeRidge();else{cacheRoom();cacheSky()}draw()}
