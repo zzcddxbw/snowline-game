@@ -3273,7 +3273,7 @@ function resize(){resetStick();
  if(g){let rect=world.getBoundingClientRect();$('toast').style.bottom='calc(var(--bottom) + '+(rect.height>rect.width*1.32?'46':'12')+'px)';let dpi=Math.min(devicePixelRatio||1,2);
  world.width=round(rect.width*dpi);world.height=round(rect.height*dpi);
  scale=innerHeight<=510?Math.min(world.height/198,world.width/525):Math.min(world.height/221,Math.max(world.width/871,Math.min(world.width/309,world.height/(portrait?505:455))));
- if(!g.watch)scale=Math.min(Math.max(world.width/670,Math.min(world.width/(portrait?261:486),world.height/(portrait?255:167))),world.height/113);
+ if(!g.watch)scale=Math.min(Math.max(world.width/1675,Math.min(world.width/(portrait?652:1215),world.height/(portrait?255:167))),world.height/113);
  if(g.watch)scale=Math.min(world.height/175,Math.max(world.width/820,world.width/(portrait?303:585)));
  vw=world.width/scale;vh=world.height/scale;camera(true);if(g.watch)bakeRidge();else{cacheRoom();cacheSky()}draw()}
 }
@@ -3440,15 +3440,16 @@ function item(o){if(!shared(o.f,g.x,o.x)||behindVault(o.f,o.x))return;
  label(g.returning?'缆车站':g.ops?'待发车':'撤离点',x,y-75,'#91ffd9');return}
  if(o.done&&k==='npc')return;
  if(k==='npc'){if(g.rescuing===o)rescueZone(o);sprite(suit,x+(g.rescuing===o?-30:0),y,1.68,-1,{...base,o:'#53d697',r:'#25877a',d:'#155256',y:'#8aefbc'});glow(x,y-28,32,'#58ffc13e');if(g.rescuing!==o)label(o.f===1?'医护员':'通讯员',x,y-70,'#7fffc4');return}
- let color=o.done?'#516880':o.rare?'#ff8268':k==='box'?'#ffb33b':'#45cffb';
- if(!o.done)glow(x,y-16,33,color+'47');
- box(x-17,y-22,34,22,'#06172c');box(x-15,y-20,30,17,color);box(x-12,y-16,24,11,'#223751');box(x-16,y-14,32,2,'#091932');box(x-4,y-16,8,6,color);
+ let quality=grade(o),color=o.done?'#516880':tints[quality];
+ if(!o.done)glow(x,y-16,40,color+'88');
+ box(x-19,y-24,38,24,'#06172c');box(x-17,y-22,34,19,color);box(x-14,y-18,28,13,'#223751');box(x-18,y-15,36,3,'#091932');box(x-5,y-18,10,8,color);
+ if(!o.done){for(let j of [-13,11])box(x+j,y-23,3,22,quality>=2?'#fff1b5':'#26374a');box(x-3,y-28,6,5,quality===3?'#fff4b8':color)}
  if(o.done){box(x-17,y-25,34,9,'#17283f');return}
  box(x-14,y-21,28,2,'#fffad4');box(x-2,y-15,4,4,'#fff6da');
  for(let j of [-14,10])box(x+j,y-13,3,9,color);
  if(k==='box'&&tex.bar)ctx.drawImage(tex.bar,50,110,260,210,x-9,y-20,18,15);
- if(k==='box')for(let j=0;j<3;j++)box(x-14+j*10,y-5,8,3,j<3-o.hits?'#fff2a8':'#583e2b');
- label(k==='box'?(o.rare?'稀有 ':'普通 ')+(3-o.hits)+'/3':'强化',x,y-69,color,10);
+ if(k==='box')for(let j=0;j<3;j++)box(x-14+j*10,y-5,8,3,j<3-o.hits?color:'#583e2b');
+ label(k==='box'?tiers[quality]+'宝箱 · '+(3-o.hits)+'/3':'强化',x,y-69,color,10);
  if(k==='box'&&!g.charged[f]){box(x-8,y-46,16,10,'#071829');box(x-6,y-44,12,6,'#adff79');box(x+8,y-43,2,4,'#adff79')}
 }
 
@@ -3661,7 +3662,7 @@ for(const el of [world,pad]){
 
 function input(e,on){
  let key=e.code;
- if(key==='Escape'&&on&&!e.repeat){if(['pack','expand','bank','vault','forge','treasure'].includes(state))window.snowBack();else if(state==='tags')loadout();else if(state==='run')pause();else if(state==='pause'||state==='withdraw'||state==='atlas')close();else if(state==='help')g?pause():menu();else if(state==='chapters'||state==='savedTrail'||state==='replaceTrail'||state==='brief'||state==='briefSaved'||state==='resetNight'||state==='camp'||state==='gear'||state==='journal'||state==='loadout'||state==='result')menu();return}
+ if(key==='Escape'&&on&&!e.repeat){if(['pack','expand','bank','vault','forge','treasure'].includes(state))window.snowBack();else if(state==='tags')loadout();else if(state==='run')pause();else if(state==='pause'||state==='withdraw'||state==='atlas')close();else if(state==='help')g?pause():menu();else if(state==='tutorial'){profile.tutorialDone=true;save();close()}else if(state==='journal'){close();$('home').hidden=false;$('game').hidden=true}else if(state==='chapters'||state==='savedTrail'||state==='replaceTrail'||state==='brief'||state==='briefSaved'||state==='resetNight'||state==='camp'||state==='gear'||state==='journal'||state==='loadout'||state==='result')menu();return}
  if(state!=='run')return;if(key==='KeyB'&&on&&!e.repeat){openPack();return}
  if(key==='KeyC'&&on&&!e.repeat)atlas();else if(key==='KeyF'&&on&&!e.repeat)plant();else if(key==='KeyR'&&on&&!e.repeat)routeNow();else if(['KeyQ','ShiftLeft','ShiftRight'].includes(key)){if(on&&!e.repeat)bark()}
  else if(['ArrowLeft','KeyA'].includes(key))held.left=on;
