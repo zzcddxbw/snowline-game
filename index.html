@@ -778,7 +778,9 @@ function deliver(win,pay,summary){
 }
 
 let persistent=true;function save(){try{localStorage.setItem('snow-7-v1',JSON.stringify(profile))}catch{persistent=false}}
-let audio;
+let audio,bgmClock=null,bgmGain=null,bgmStep=0;
+function stopBgm(){if(bgmClock!==null){clearInterval(bgmClock);bgmClock=null}if(bgmGain&&audio)try{bgmGain.gain.setTargetAtTime(0,audio.currentTime,.08)}catch(e){}}
+function startBgm(){if(profile.mute||bgmClock!==null)return;try{if(!audio)audio=new AudioContext();if(audio.state==='suspended')audio.resume();if(!bgmGain){bgmGain=audio.createGain();bgmGain.gain.value=.022;bgmGain.connect(audio.destination)}else bgmGain.gain.setTargetAtTime(.022,audio.currentTime,.12);const notes=[110,130.81,146.83,98,130.81,164.81,146.83,110];bgmClock=setInterval(()=>{if(profile.mute||!audio||audio.state!=='running')return;let o=audio.createOscillator(),v=audio.createGain(),t=audio.currentTime;o.type='sine';o.frequency.value=notes[bgmStep++%notes.length];v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(.13,t+.12);v.gain.exponentialRampToValueAtTime(.0001,t+1.05);o.connect(v);v.connect(bgmGain);o.start(t);o.stop(t+1.08)},1050)}catch(e){}}
 function tone(freq=600,d=.09,vol=.05,end=freq,type='sine'){
  if(profile.mute)return;try{if(!audio)audio=new AudioContext();if(audio.state==='suspended')audio.resume();let o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime;
  o.type=type;o.frequency.value=freq;o.frequency.exponentialRampToValueAtTime(end,t+d);
