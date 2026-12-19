@@ -6,7 +6,7 @@
 body{margin:0;background:#09152a;color:#f4fbff;font-family:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;overflow:hidden}
 main,#art,#world,.full{position:absolute;inset:0;width:100%;height:100%;overflow:hidden}
 #art,#world{image-rendering:pixelated;touch-action:none}
-#world{height:calc(100% - var(--top) - var(--bottom));top:var(--top)}
+#world{height:100%;top:0}
 main{--top:calc(78px + 0px);--bottom:calc(90px + 0px);--orange:#ff843f;--aqua:#72f5ed;--edge:clamp(18px,4vw,70px)}
 [hidden]{display:none!important}
 button,a{font:inherit;color:inherit;cursor:pointer;border:none;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:9px;transition:filter .12s,transform .12s}
@@ -2092,7 +2092,10 @@ function rewardArt(o){
   for(let i of [-16,12])r(i,-22,4,22,l);
   r(-5,-15,10,9,c);r(-1,-13,3,5,ink)
  }
- label(lootName[k],x,floor(o.f)-70,c,10)
+ if(k==='chest'){
+  const q=grade(o);glow(x,y-45,18,c+'cc');
+  for(let j=0;j<=q;j++){let dx=(j-q/2)*8;r(dx-2,-48,5,5,c);r(dx-1,-47,2,2,l)}
+ }else label(lootName[k],x,floor(o.f)-70,c,10)
 }
 function door(d){
  let x=d.x,y=floor(d.f),c=d.col,ink='#091326',body=['#87452e','#475674','#4a3978'][d.type];
@@ -2987,6 +2990,7 @@ function finish(result){if(g.paid||result==='early'||(result==='win'&&(g.batteri
 
 $('play').onclick=rescueEntry;$('gear').onclick=()=>basePage();$('help').onclick=help;$('pause').onclick=pause;
 function start(){
+ try{if(document.fullscreenElement===null&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}
  let hp=110+profile.armor*15,arm=arms[profile.weapon];
  $('tip').innerHTML=gunPic(arm.id)+'<span style="color:'+arm.col+'">'+arm.name+'<small>'+arm.type+'</small></span>';
  g={x:74,f:0,dir:1,t:0,move:0,hp,max:hp,energy:0,parts:0,rescue:0,items:[],doors:[],foes:[],fx:[],kills:0,next:6,arm,gunArt:gunParts(arm.id),damage:powerOf(arm),rate:arm.rate,shots:0,crit:0,charge:0,point:0,drain:0,burn:0,shield:0,shieldFlash:0,shieldTime:0,shieldMax:0,spin:0,lastShot:-1,kick:0,zones:[],discs:[],arc:0,splash:0,regen:0,pulse:3,fire:0,hurt:0,final:0,mods:[],serial:0,climb:null,boss:false};
@@ -3282,7 +3286,7 @@ function resize(){resetStick();
  if(g){let rect=world.getBoundingClientRect();$('toast').style.bottom='calc(var(--bottom) + '+(rect.height>rect.width*1.32?'46':'12')+'px)';let dpi=Math.min(devicePixelRatio||1,2);
  world.width=round(rect.width*dpi);world.height=round(rect.height*dpi);
  scale=innerHeight<=510?Math.min(world.height/198,world.width/525):Math.min(world.height/221,Math.max(world.width/871,Math.min(world.width/309,world.height/(portrait?505:455))));
- if(!g.watch)scale=Math.min(Math.max(world.width/1675,Math.min(world.width/(portrait?652:1215),world.height/(portrait?255:167))),world.height/113);
+ if(!g.watch)scale=portrait?Math.min(world.width/460,world.height/455):Math.min(Math.max(world.width/1675,Math.min(world.width/1215,world.height/167)),world.height/113);
  if(g.watch)scale=Math.min(world.height/175,Math.max(world.width/820,world.width/(portrait?303:585)));
  vw=world.width/scale;vh=world.height/scale;camera(true);if(g.watch)bakeRidge();else{cacheRoom();cacheSky()}draw()}
 }
@@ -3457,8 +3461,14 @@ function item(o){if(!shared(o.f,g.x,o.x)||behindVault(o.f,o.x))return;
  box(x-14,y-21,28,2,'#fffad4');box(x-2,y-15,4,4,'#fff6da');
  for(let j of [-14,10])box(x+j,y-13,3,9,color);
  if(k==='box'&&tex.bar)ctx.drawImage(tex.bar,50,110,260,210,x-9,y-20,18,15);
- if(k==='box')for(let j=0;j<3;j++)box(x-14+j*10,y-5,8,3,j<3-o.hits?color:'#583e2b');
- label(k==='box'?tiers[quality]+'宝箱 · '+(3-o.hits)+'/3':'强化',x,y-69,color,10);
+ if(k==='box'){
+  glow(x,y-48,13,color+'aa');
+  for(let j=0;j<=quality;j++){let dx=(j-quality/2)*8;box(x+dx-2,y-51,5,5,'#071629');box(x+dx-1,y-50,3,3,color);box(x+dx,y-49,1,1,'#fff')}
+  box(x-8,y-40,16,2,color);box(x-6,y-38,12,2,'#fff2b0');
+  for(let j=0;j<3;j++)box(x-14+j*10,y-5,8,3,j<3-o.hits?color:'#583e2b');
+ }else{
+  glow(x,y-48,10,color+'99');box(x-3,y-50,6,6,color);box(x-1,y-48,2,2,'#fff')
+ }
  if(k==='box'&&!g.charged[f]){box(x-8,y-46,16,10,'#071829');box(x-6,y-44,12,6,'#adff79');box(x+8,y-43,2,4,'#adff79')}
 }
 
