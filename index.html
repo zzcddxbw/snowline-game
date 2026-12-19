@@ -3596,6 +3596,11 @@ function draw(){
  if(p.arc){for(let i=0;i<5;i++)line(p.x+(i%2)*8,p.y-61+i*12,p.x+((i+1)%2)*8,p.y-49+i*12,'#72edff',2)}
  else if(p.to!=null||p.burst){ctx.save();sparks(p)}
  else if(g.watch)label(p.txt,p.x,p.y-20*(.9-p.ttl),p.color)}
+ if(!g.watch){
+  const lx=g.x,ly=floor(g.f)-24,light=ctx.createRadialGradient(lx,ly,42,lx,ly,285);
+  light.addColorStop(0,'rgba(0,0,0,0)');light.addColorStop(.34,'rgba(0,0,0,.10)');light.addColorStop(.72,'rgba(0,0,0,.68)');light.addColorStop(1,'rgba(0,0,0,.94)');
+  ctx.fillStyle=light;ctx.fillRect(cam,cy,vw,vh);glow(lx,ly,68,'#ffe3a044');
+ }
  if(g.hurt>.48&&g.shieldFlash<=0)box(cam,cy,vw+2,vh+2,'#ff412627')
 }
 function tapScene(p){
