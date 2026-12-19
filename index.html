@@ -420,6 +420,32 @@ html{-webkit-text-size-adjust:100%}
 #panel.haul h2,#panel.pack h2,#panel.bank h2{display:block;text-align:center}
 #panel.haul h2:before{display:none}
 
+
+/* Mobile viewport and safe-area polish */
+@supports (height:100dvh){
+ main,#art,#world,.full{height:100dvh}
+}
+#game #hud{
+ padding-top:env(safe-area-inset-top,0px);
+ box-sizing:border-box;
+}
+#game #bar{
+ padding-bottom:env(safe-area-inset-bottom,0px);
+ box-sizing:border-box;
+}
+#game:not(.watching) #hud{
+ height:var(--h);
+}
+#game:not(.watching) #bar{
+ min-height:calc(var(--bottom) - var(--msg));
+}
+#game:not(.watching) #feed{
+ bottom:calc(var(--bottom) - var(--msg) + env(safe-area-inset-bottom,0px));
+}
+#game #overlay{
+ padding: max(14px,env(safe-area-inset-top,0px)) 14px max(14px,env(safe-area-inset-bottom,0px));
+}
+
 </style></head><body>
 <main>
 <canvas id="art"></canvas>
