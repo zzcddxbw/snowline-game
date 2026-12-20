@@ -1131,7 +1131,9 @@ function deliver(win,pay,summary){
  let node=document.createElement('div');node.innerHTML=detail;$('panel').append(node)
 }
 
-let persistent=true;function save(){try{localStorage.setItem('snow-7-v1',JSON.stringify(profile))}catch{persistent=false}}
+let persistent=true,profileSaved=true,bookSaved=true;
+function saveRecord(key,value){let ok=false;try{localStorage.setItem(key,JSON.stringify(value));ok=true}catch{}if(key==='snow-7-v1')profileSaved=ok;else if(key==='snow-echo-13')bookSaved=ok;persistent=profileSaved&&bookSaved;return ok}
+function save(){return saveRecord('snow-7-v1',profile)}
 let audio,bgmClock=null,bgmGain=null,bgmStep=0;
 function stopBgm(){if(bgmClock!==null){clearInterval(bgmClock);bgmClock=null}if(bgmGain&&audio)try{bgmGain.gain.setTargetAtTime(0,audio.currentTime,.08)}catch(e){}}
 function startBgm(){if(profile.mute||bgmClock!==null)return;try{if(!audio)audio=new AudioContext();if(audio.state==='suspended')audio.resume();if(!bgmGain){bgmGain=audio.createGain();bgmGain.gain.value=.022;bgmGain.connect(audio.destination)}else bgmGain.gain.setTargetAtTime(.022,audio.currentTime,.12);const notes=[110,130.81,146.83,98,130.81,164.81,146.83,110];bgmClock=setInterval(()=>{if(profile.mute||!audio||audio.state!=='running')return;let o=audio.createOscillator(),v=audio.createGain(),t=audio.currentTime;o.type='sine';o.frequency.value=notes[bgmStep++%notes.length];v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(.13,t+.12);v.gain.exponentialRampToValueAtTime(.0001,t+1.05);o.connect(v);v.connect(bgmGain);o.start(t);o.stop(t+1.08)},1050)}catch(e){}}
@@ -3316,7 +3318,7 @@ try{
  if(v&&Array.isArray(v.fastest)&&v.fastest.length===2&&tags[v.tag])Object.assign(book,v)
 }catch(err){}
 if(!Array.isArray(book.expedition))book.expedition=[0,0];
-function storeBook(){try{localStorage.setItem('snow-echo-13',JSON.stringify(book))}catch(err){persistent=false}}
+function storeBook(){return saveRecord('snow-echo-13',book)}
 function timeStr(n){return Math.floor(n/60)+'分'+('0'+Math.floor(n%60)).slice(-2)+'秒'}
 function stamp(k,storm){return 1<<(k+(storm?3:0))}
 function readyRoom(tag=book.tag,storm=book.storm){
