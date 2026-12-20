@@ -453,13 +453,37 @@ html{-webkit-text-size-adjust:100%}
 #panel.haul h2:before{display:none}
 
 
+#market{background:#243841;color:#ffcf76;border:1px solid #cf9b57;min-height:36px;font-size:15px;padding:4px 10px;margin-right:8px}
+#market.lit:after{content:' •';color:#ff8463}
+#panel.shop{background:linear-gradient(155deg,#203c48,#0e202d);border:2px solid #98805c;padding:14px}
+.shop h2,.shop small,.won{text-align:center;display:block}
+.shop small{font-size:12px;color:#c2d5d9;margin:6px 0}
+.boxes,.pctrl{display:flex;gap:7px}
+#panel .boxes button{display:flex;flex:1;flex-direction:column;align-items:center;padding:8px 0;margin:5px 0;border:1px solid #cc9d61;font-size:15px;background:#132a35;gap:4px}
+#panel .boxes button+button{border-color:#50bdd2;background:#17364b}
+.boxes span{color:#ffce72}
+.dailyRow{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff18;font-size:14px;gap:3px;padding:4px 0}
+#panel .dailyRow button,#panel .pctrl button{width:auto;min-height:34px;font-size:14px;padding:4px 11px;margin:0}
+.dailyRow b{color:#83e5db}
+.pctrl{justify-content:center;margin:6px}
+.won svg{width:60px;height:34px;vertical-align:middle}
+#panel .squares button:disabled{opacity:1;filter:none}
+#panel .square.chosen{outline:2px solid #fff;background:#39635d}
+#panel .packInfo{min-height:38px}
+@media(max-width:365px){.dailyRow{font-size:12px}#market{padding:3px 6px}#panel .boxes button{font-size:13px}}
+#panel .boxes button svg{width:80px;height:54px;margin:2px auto}
+#panel .boxes button:disabled{opacity:.72;filter:none}
+#panel .dailyRow button:not(:disabled),#panel .pctrl button:not(:disabled){background:#29685e;color:#a1ffde;border:1px solid #61dac0}
+#panel .square.fragment svg{width:140%;left:-20%;height:86%;top:-6%}
+#panel .square[style]{background:color-mix(in srgb,var(--hue) 15%,#0a1e2a)}
+#panel .square.chosen{background:#39635d}
 </style></head><body>
 <main>
 <canvas id="art"></canvas>
 <section class="full" id="home">
 <header><button class="brand" id="logbook"><i data-i="peak"></i>搜救档案 <span>›</span></button><div class="spacer"></div>
 
-<button class="icon" id="sound" aria-label="音效"></button></header>
+<button id="market">商店</button><button class="icon" id="sound" aria-label="音效"></button></header>
 <div id="title"><div><h1>雪线<span>失联</span></h1><div class="eng"><i class="stripe"></i>满载归途<i class="stripe"></i></div></div>
 <div id="menu"><button id="play" class="primary"><i data-i="play"></i>营救行动</button><button id="watch"><i data-i="bolt"></i>极光守夜</button>
 <button class="dark" id="gear"><i data-i="case"></i>营地养成</button>
@@ -609,10 +633,10 @@ const goods=[
  ['钻石',3,4,'可在营地仓库兑换武器碎片。'],
  ['搜救犬章',2,3,'在营地仓库换取武器碎片。'],
  ['冰晶',1,4,'精炼成营建设施所需的零件。'],
- ['绿碎片',0,8,'每片折合 1 份工坊碎片。'],
- ['蓝碎片',1,4,'每片折合 2 份工坊碎片。'],
- ['紫碎片',2,3,'每片折合 4 份工坊碎片。'],
- ['零件',1,16,'升级装备和营地设施。']
+ ['绿碎片',0,8,'用于对应法器。'],
+ ['蓝碎片',1,4,'用于对应法器。'],
+ ['紫碎片',2,3,'用于对应法器。'],
+ ['零件',1,16,'升级装备和营地设施。'],['金碎片',3,3,'专属传说碎片']
 ];
 profile.bank=Object.assign({coins:0,diamonds:0,badges:0,ice:0},profile.bank||{});
 function supplyIcon(k){
@@ -645,7 +669,37 @@ function supplyIcon(k){
 const icons19=goods.map((v,i)=>supplyIcon(i));
 const capBag=()=>g.packWide?35:21;
 const quality=o=>goods[o.k][1];
-const worth=(o)=>o.n*([1,2,4][o.k-4]||0);
+const isPiece=k=>k>=4&&k<=6||k===8;
+const worth=o=>isPiece(o.k)?o.n:0;
+const itemName=o=>isPiece(o.k)?arms[o.id].name+'碎片':goods[o.k][0];
+function footprint(o,pos=o.pos,rot=o.rot){
+ let [w,h]=[[2,1],[1,1],[2,2],[1,2],[1,1],[2,1],[2,2],[1,1],[3,1]][o.k];
+ if(rot)[w,h]=[h,w];
+ if(pos==null||pos<0||pos%7+w>7)return [];
+ return Array.from({length:w*h},(_,i)=>pos+i%w+7*Math.floor(i/w))
+}
+function used(){return g.cargo.reduce((s,o)=>s+footprint(o).length,0)}
+function fits(o,pos,rot,limit=capBag()){
+ const cells=footprint(o,pos,rot);
+ return !!cells.length&&cells.every(c=>c<limit&&!g.cargo.some(a=>a!==o&&footprint(a).includes(c)))
+}
+function autoPlace(o,limit){
+ for(const rot of [false,true])for(let pos=0;pos<limit;pos++)if(fits(o,pos,rot,limit)){
+  Object.assign(o,{pos,rot});g.cargo.push(o);return true
+ }
+ return false
+}
+function fillSlots(list,k,n,limit,id){
+ const max=goods[k][2];
+ for(const o of list)if(o.k===k&&o.id===id&&o.n<max){let v=Math.min(n,max-o.n);o.n+=v;n-=v;if(!n)return 0}
+ while(n>0){
+  const o={k,n:Math.min(n,max),id};
+  if(list===g.cargo){if(!autoPlace(o,limit))break}
+  else if(list.length<limit)list.push(o);else break;
+  n-=o.n
+ }
+ return n
+}
 function freshPack(){
  Object.assign(g,{cargo:[],pending:[],packWide:false,batteries:0,charged:[false,false,false,false],packAlert:0})
 }
@@ -653,28 +707,28 @@ function packSync(){
  g.parts=g.cargo.reduce((n,o)=>n+(o.k===7?o.n:0),0);
  g.acquired=g.cargo.reduce((n,o)=>n+worth(o),0)
 }
-function fillSlots(list,k,n,limit){
- let max=goods[k][2];
- for(let o of list)if(o.k===k&&o.n<max){let v=Math.min(n,max-o.n);o.n+=v;n-=v;if(!n)return 0}
- while(n>0&&list.length<limit){let v=Math.min(n,max);list.push({k,n:v});n-=v}
- return n
-}
-function takeCargo(k,n=1){
+
+
+
+
+
+
+function takeCargo(k,n=1,id=isPiece(k)?randomArt(goods[k][1]):undefined){
  if(g.watch){if(k===7)g.parts+=n;return n}
- let rem=fillSlots(g.cargo,k,n,capBag());
+ let rem=fillSlots(g.cargo,k,n,capBag(),id);
  if(rem){
-  let missed=fillSlots(g.pending,k,rem,3);
+  let missed=fillSlots(g.pending,k,rem,3,id);
   if(missed){
    let idx=-1,lowest=goods[k][1];
    for(let i=0;i<g.pending.length;i++){
     const rank=quality(g.pending[i]);
     if(rank<lowest){idx=i;lowest=rank}
    }
-   if(idx>=0)g.pending[idx]={k,n:Math.min(missed,goods[k][2])}
+   if(idx>=0)g.pending[idx]={k,id,n:Math.min(missed,goods[k][2])}
   }
   g.packAlert=g.t+2.6
  }
- if(n>rem&&k!==7){g.cargoFlash=g.t+1.35;g.cargoMsg=goods[k][0]+' +'+(n-rem)+' · 已装包'}
+ if(n>rem&&k!==7){g.cargoFlash=g.t+1.35;g.cargoMsg=itemName({k,id})+' +'+(n-rem)+' · 已装包'}
  packSync();return n-rem
 }
 function parts(n){return takeCargo(7,n)}
@@ -703,11 +757,11 @@ function cacheDrop(o,ix){
  if(ix===2){
   if(!g.charged[o.f]){g.charged[o.f]=true;battery((o.f+1)+'F 搜空首箱')}
   if(o.rare){takeCargo([2,5,2,1][o.f]);lootAt(o.x,o.f,0,true)}
-  else takeCargo(4,1)
+  else takeCargo([4,5,6,8][chestTier(false,Math.random())],1)
  }
 }
 function patrolDrop(e){
- if(e.elite){takeCargo(1);takeCargo(6);return}
+ if(e.elite){takeCargo(1);takeCargo(Math.random()<.08?8:6);return}
  let roll=Math.random();
  if(roll<.064)takeCargo(0,15);
  else if(roll<.078)takeCargo(3);
@@ -728,18 +782,18 @@ function tally(sums){
 }
 function byQuality(a,b){return quality(b)-quality(a)||a.k-b.k||b.n-a.n}
 function capacityLine(){
- return '<div class="cargoTitle"><strong>背包　'+g.cargo.length+' / '+capBag()+'</strong><div class="flags">'+[3,2,1,0].map(i=>'<span style="--hue:'+hues[i]+'">'+['绿','蓝','紫','黄'][i]+'</span>').join('')+'</div></div>'
+ return '<div class="cargoTitle"><strong>背包　'+used()+' / '+capBag()+'</strong><div class="flags">'+[3,2,1,0].map(i=>'<span style="--hue:'+hues[i]+'">'+['绿','蓝','紫','黄'][i]+'</span>').join('')+'</div></div>'
 }
-function squares(items,size,prefix,selected=-1){
- let html='<div class="squares">';
- for(let i=0;i<size;i++){
-  let o=items[i],click=prefix&&o;
-  let tag=click?'button':'div';
-  html+='<'+tag+' class="square'+(i===selected?' chosen':'')+'" '+(o?'style="--hue:'+hues[quality(o)]+'" title="'+goods[o.k][0]+' × '+o.n+'"':'')+(click?' id="'+prefix+i+'"':'')+'>'+(o?icons19[o.k]+'<span>'+o.n+'</span>':'')+'</'+tag+'>'
- }
- return html+'</div>'
-}
-function cargoHelp(o){let a=goods[o.k];return '<strong style="color:'+hues[a[1]]+'">'+rarity[a[1]]+' · '+a[0]+' '+o.n+'/'+a[2]+'</strong>　'+a[3]}
+
+
+
+
+
+
+
+
+
+
 let packOrigin='run',expandClock=null;
 function openPack(){
  if(!g||g.watch||!['run','pause','departure'].includes(state))return;
@@ -750,28 +804,71 @@ function leavePack(){
  remember();
  if(packOrigin==='pause')pause();else if(packOrigin==='departure')departure();else{close();updateUI()}
 }
-function drawPack(slot=-1,wait=-1){
- g.cargo.sort(byQuality);
- let a=g.cargo[slot],b=g.pending[wait];
- let hint=a?cargoHelp(a):b?'已选 '+goods[b.k][0]+'，再点背包内的一格进行交换。':'点物品查看用途。门币和电池不占格。';
- let spill=g.pending.length?'<div class="spill">待装区 · 撤离时丢弃　先点下方物品再换格</div>'+squares(g.pending,3,'waitSlot',wait):'';
- let status='<div class="chargeLine">缆车电池 '+g.batteries+'/'+NEED+'　'+(g.extra?'无限续战':g.batteries===NEED?'已充满':'首箱搜空或支援各 +1')+'</div>';
- let opts=[];
- if(!g.packWide)opts.push(['观看模拟广告 · 一次扩至 35 格',expandAd,'primary']);
- opts.push([packOrigin==='run'?'继续营救':'返回',leavePack,g.packWide?'primary':'dark']);
- modal('pack','随行背包',status+capacityLine()+squares(g.cargo,capBag(),'carrySlot',slot)+spill+'<div class="packInfo">'+hint+'</div><small>'+g.arm.name+' / '+(g.side?arms[g.side.id].name:'空槽')+'　备用药 '+g.aidBag.length+'/4　工坊碎片 '+g.acquired+'</small>',opts);
- g.pending.forEach((o,i)=>$('waitSlot'+i).onclick=()=>drawPack(-1,i));
- g.cargo.forEach((o,i)=>$('carrySlot'+i).onclick=()=>{
-  if(b){g.cargo[i]=b;g.pending[wait]=o;packSync();remember();tone(740);drawPack()}
-  else drawPack(i)
- })
+function squares(list,count,prefix='',selected=-1){
+ const wait=prefix==='waitSlot';
+ let html='<div class="squares">';
+ for(let i=0;i<count;i++){
+  const idx=wait?i:list.findIndex(o=>footprint(o).includes(i)),o=list[idx],head=o&&(wait||o.pos===i);
+  const art=o&&isPiece(o.k)?gunPic(o.id):o?icons19[o.k]:'';
+  html+='<button class="square'+(o&&isPiece(o.k)?' fragment':'')+(o&&idx===selected?' chosen':'')+'" '+(o?'style="--hue:'+hues[quality(o)]+'" aria-label="'+itemName(o)+' × '+o.n+'"':'aria-label="空格"')+(prefix?' id="'+prefix+i+'"':' disabled')+'>'+(head?art+'<span>'+o.n+'</span>':o?'<span>'+(i%7===o.pos%7?'↑':'←')+'</span>':'')+'</button>'
+ }
+ return html+'</div>'
 }
+function moveLoot(o,pos,rot){
+ if(!fits(o,pos,rot))return false;
+ const j=g.pending.indexOf(o);
+ if(j>=0){g.pending.splice(j,1);g.cargo.push(o)}
+ Object.assign(o,{pos,rot});return true
+}
+function drawPack(slot=-1,wait=-1,turn=null,note=''){
+ const a=g.cargo[slot],o=a||g.pending[wait],rot=turn??!!o?.rot;
+ const hint=o?'<b style="color:'+hues[quality(o)]+'">'+itemName(o)+' × '+o.n+'　'+(1+Math.max(...footprint(o,0,rot).map(c=>c%7)))+' × '+(1+Math.floor(Math.max(...footprint(o,0,rot))/7))+'</b> · '+(note||'点目标左上格放置'):'选物品后可移动、旋转或暂存。箭头指向同件物品的起点。';
+ const spill='<div class="spill">待装区 · 不带出 · 满时优先保留高品质</div>'+squares(g.pending,3,'waitSlot',wait);
+ const opts=[];
+ if(!g.packWide)opts.push(['模拟广告 · 一次扩至 35 格',expandAd,'primary']);
+ opts.push([packOrigin==='run'?'继续营救':'返回',leavePack,'dark']);
+ const controls=o?'<div class="pctrl"><button id="turn">旋转</button><button id="put" '+(a&&g.pending.length===3?'disabled':'')+'>'+(a?'暂存':'丢弃')+'</button><button class="dark" id="cancelP">取消</button></div>':'';
+ modal('pack','随行背包','<div class="chargeLine">电池 '+g.batteries+'/'+NEED+'　法器碎片 '+g.acquired+'　备用药 '+g.aidBag.length+'/4</div>'+capacityLine()+squares(g.cargo,capBag(),'carrySlot',slot)+spill+'<div class="packInfo">'+hint+'</div>'+controls,opts);
+ const done=()=>{packSync();remember();tone(740);drawPack()};
+ if(o){
+  $('cancelP').onclick=()=>drawPack();
+  $('turn').onclick=()=>drawPack(slot,wait,!rot);
+  $('put').onclick=()=>{if(a)g.pending.push(...g.cargo.splice(slot,1));else g.pending.splice(wait,1);done()}
+ }
+ g.pending.forEach((v,i)=>$('waitSlot'+i).onclick=()=>drawPack(-1,i));
+ for(let i=0;i<capBag();i++)$('carrySlot'+i).onclick=()=>{
+  const j=g.cargo.findIndex(v=>footprint(v).includes(i));
+  if(!o)return drawPack(j);
+  if(moveLoot(o,i,rot))return done();
+  if(!a&&j>=0){
+   const old=g.cargo.splice(j,1)[0];
+   if(moveLoot(o,i,rot)){g.pending.push(old);return done()}
+   g.cargo.splice(j,0,old)
+  }
+  drawPack(slot,wait,rot,'空间不足，换格或旋转')
+ }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 function endExpand(done){
  if(state!=='expand')return;
  clearInterval(expandClock);expandClock=null;
  if(done&&!g.packWide){
   g.packWide=true;
-  for(let o of g.pending.splice(0))takeCargo(o.k,o.n);
+  for(let o of g.pending.splice(0))takeCargo(o.k,o.n,o.id);
   tone(630,.28,.08,1450)
  }
  drawPack();remember()
@@ -791,24 +888,24 @@ $('carry').onclick=openPack;
 function bankView(note=''){
  let h=profile.bank,offers=[['coins',150,0,3],['diamonds',3,1,3],['badges',4,2,2],['ice',5,3,4]];
  let cards=offers.map(([key,c,k,r])=>'<section class="reserve">'+icons19[k]+'<span>'+goods[k][0]+' <b>'+h[key]+'</b><small>'+c+' 枚换 '+r+' '+(k===0||k===3?'零件':'碎片')+'</small></span><button id="deal'+k+'" class="dark" '+(h[key]<c?'disabled':'')+'>兑换</button></section>').join('');
- modal('bank','营地仓库','<div class="medals">库存零件 '+profile.fund+'　工坊碎片 '+profile.shards+'</div>'+cards+'<small>'+(note||'撤离后，三色碎片自动折算进工坊。')+'</small>',[['稀有武器工坊',()=>forge('camp'),'primary'],['返回营地',()=>basePage(),'dark']]);
+ modal('bank','营地仓库','<div class="medals">库存零件 '+profile.fund+'　法器碎片 '+totalPieces()+'</div>'+cards+'<small>'+(note||'撤离后，碎片按法器独立入账。兑换碎片时随机抽取法器。')+'</small>',[['稀有武器工坊',()=>forge('camp'),'primary'],['返回营地',()=>basePage(),'dark']]);
  offers.forEach(([key,c,k,r])=>$('deal'+k).onclick=()=>{
   if(state!=='bank'||h[key]<c)return;
   h[key]-=c;let part=k===0||k===3;
-  if(part)profile.fund+=r;else profile.shards+=r;
-  save();tone(660,.16,.06,1090);bankView('已兑换 '+r+' '+(part?'零件':'工坊碎片'))
+  const id=part?null:randomArt(chestTier(false,Math.random()));if(part)profile.fund+=r;else grant(id,r);
+  save();tone(660,.16,.06,1090);bankView('已兑换 '+r+' '+(part?'零件':arms[id].name+'碎片'))
  })
 }
 function deliver(win,pay,summary){
- const carried=g.cargo.filter(o=>win||o.k>=4&&o.k<=6).sort(byQuality);
+ const carried=g.cargo.filter(o=>win||isPiece(o.k)).sort(byQuality);
  let sums=packTotals(carried),h=profile.bank;
  sums[7]=pay;
  h.coins+=sums[0];h.diamonds+=sums[1];h.badges+=sums[2];h.ice+=sums[3];
- profile.shards+=g.acquired+(g.legacyShards||0);
+ const names={};for(const o of carried)if(isPiece(o.k)){grant(o.id,o.n);names[o.id]=(names[o.id]||0)+o.n}
  profile.fund+=pay;if(win)profile.wins++;save();
  let detail='<details><summary>行动报告 · '+g.kills+' 击杀　'+timeStr(g.t)+'</summary>'+summary+buildInfo()+'</details>';
  let html='<div class="chargeLine">第 '+g.level+' 关 · '+chapterName(g.level)+'　'+timeStr(g.t)+'　支援 '+g.jobs+' 项</div>'+capacityLine()+squares(g.cargo.slice().sort(byQuality),capBag())+
- '<div class="receipt">'+(win?'已带回营地':'实际保留 · 已装武器碎片'+(pay?'和封存零件':''))+'</div>'+tally(sums)+'<small>工坊碎片 +'+(g.acquired+(g.legacyShards||0))+'　'+(win?'含撤离奖励 '+(pay-g.parts-(g.legacyParts||0))+' 零件':'其余未带出')+(g.pending.length?'　待装区未带出':'')+'</small>';
+ '<div class="receipt">'+(win?'已带回营地':'实际保留 · 已装武器碎片'+(pay?'和封存零件':''))+'</div>'+tally(sums)+'<small>'+Object.entries(names).map(([id,n])=>arms[id].name+' +'+n).join(' · ')+'<br>专属碎片 +'+g.acquired+'　'+(win?'含撤离奖励 '+(pay-g.parts-(g.legacyParts||0))+' 零件':'其余未带出')+(g.pending.length?'　待装区未带出':'')+'</small>';
  modal('result',win?'成功撤离':'搜救中断',html,[['返回基地',menu,'primary'],...(win?[['下一关 · '+chapterName(g.level+1),()=>{chapter=g.level+1;loadout()},'dark']]:[['重玩本关',start,'dark']])]);
  $('panel').className='result haul'+(win?'':' failed');
  let node=document.createElement('div');node.innerHTML=detail;$('panel').append(node)
@@ -1135,7 +1232,7 @@ function currentPay(){
 }
 function departure(){if(!g.extra&&(g.batteries<NEED||g.rescue<2))return;remember();
  let earned=currentPay();
- modal('departure','缆车已充满','<div class="rescueCard">电池 '+NEED+'/'+NEED+'　已接应 2 人　完成 '+g.jobs+' 项支援<br>当前可带回 '+earned+' 零件</div><p>背包 '+g.cargo.length+'/'+capBag()+' 格'+(g.pending.length?' · 待装物品不会带出':'')+'。现在撤离，或保留全部武器和强化继续战斗。续战没有时间上限，敌人会越来越强。</p><small>续战时在暂停页随时撤离。到站物资封存七成（'+Math.floor(earned*.7)+' 零件），续战倒下也能带回。</small><br>',[
+ modal('departure','缆车已充满','<div class="rescueCard">电池 '+NEED+'/'+NEED+'　已接应 2 人　完成 '+g.jobs+' 项支援<br>当前可带回 '+earned+' 零件</div><p>背包 '+used()+'/'+capBag()+' 格'+(g.pending.length?' · 待装物品不会带出':'')+'。现在撤离，或保留全部武器和强化继续战斗。续战没有时间上限，敌人会越来越强。</p><small>续战时在暂停页随时撤离。到站物资封存七成（'+Math.floor(earned*.7)+' 零件），续战倒下也能带回。</small><br>',[
  ['立即撤离　+'+earned,()=>{if(state==='departure')finish('win')},'primary'],
  ['保留强化 · 无限续战',extraRound,'dark gamble'],['检查背包',openPack,'dark']])
 }
@@ -1162,9 +1259,9 @@ function airDrop(){
 function moreArms(){
  return [
  ['游隼','双弩','#9df6ba',18,.65,282,'双矢','每次射出两箭，优先分射两名敌人。','贯心','第二箭增伤 65%，命中减速 2 秒。'],
- ['熔星','榴弹炮','#ff8864',48,1.38,260,'范围','在命中点引爆，对周围造成 65% 伤害。','余震弹','爆炸扩大并击晕 0.6 秒。'],
+ ['地火莲','莲火','#ff8864',48,1.38,260,'范围','在命中点引爆，对周围造成 65% 伤害。','余震','爆炸扩大并击晕 0.6 秒。'],
  ['堕落圣杯','虹吸','#e49afe',24,.58,244,'收割','击中低于 40% 生命的敌人伤害翻倍。','回流','每次射击恢复 3 生命，斩杀线升至 60%。'],
- ['天穹','轨道炮','#74dbff',43,1.07,378,'穿楼','命中后纵向打击各层同一列的敌人。','天幕','光柱半径从 38 扩至 68，副伤提升至 100%。'],
+ ['天星印','光印','#74dbff',43,1.07,378,'穿楼','命中后纵向打击各层同一列的敌人。','天幕','光柱半径从 38 扩至 68，副伤提升至 100%。'],
  ['斩妖刀','近战','#6ef3d8',21,.26,69,'连斩','快速环斩，每第三击造成双倍伤害。','掠影','第三击再扩大 35 范围，并恢复 4 生命。'],
  ['碎岳','战锤','#ffad65',81,1.04,91,'震击','震开并击晕周围敌人，直接破甲。','地裂','再增 24 范围，眩晕提高到 0.85 秒。'],
  ['银杉','长枪','#b2dcff',54,.64,121,'横扫','前方全伤，背后半伤，命中击退。','回马枪','背后伤害翻倍，枪尖额外造成 50% 伤害。'],
@@ -1279,16 +1376,16 @@ function tactics(){
 function rarityOf(id){return id===24?3:[10,11,16,17,18,21,22,23,25].includes(id)?2:[1,4,5,6,7,8,9,13,14,15,20].includes(id)?1:0}
 function artTile(a){
  const id=a.id,owned=unlocked(id),lv=levelOf(id),cost=owned?artCost(id):forgeCosts[id-16];
- return '<button class="tile q'+rarityOf(id)+(profile.weapon===id?' picked':'')+'" id="art'+id+'"><b>'+a.name+'</b>'+gunPic(id)+'<small>'+(owned?'Lv.'+lv:'未解锁')+' · '+schools[elements(id)]+'</small><span>'+(lv===20?'已满级':'◆ '+profile.shards+'/'+cost)+'</span><i style="width:'+Math.min(100,100*profile.shards/cost)+'%"></i></button>'
+ return '<button class="tile q'+rarityOf(id)+(profile.weapon===id?' picked':'')+'" id="art'+id+'"><b>'+a.name+'</b>'+gunPic(id)+'<small>'+(owned?'Lv.'+lv:'未解锁')+' · '+schools[elements(id)]+'</small><span>'+(lv===20?'已满级':'◆ '+pieces(id)+'/'+cost)+'</span><i style="width:'+Math.min(100,100*pieces(id)/cost)+'%"></i></button>'
 }
 function arsenalPage(origin='loadout',scroll=0){
  const equipped=arms[profile.weapon];
- let html='<div class="artHead"><b>◆ '+profile.shards+' 共用碎片</b>　已装备 '+equipped.name+'</div>';
+ let html='<div class="artHead"><b>◆ '+totalPieces()+' 专属碎片合计</b>　已装备 '+equipped.name+'</div>';
  for(const owned of [true,false]){
   const list=arms.filter(a=>unlocked(a.id)===owned).sort((a,b)=>rarityOf(a.id)-rarityOf(b.id));
   if(list.length)html+='<div class="ribbon">'+(owned?'已拥有':'未拥有')+' · '+list.length+'</div><div class="album">'+list.map(artTile).join('')+'</div>'
  }
- const back=origin==='camp'?()=>basePage(1):menu;
+ const back=origin==='shop'?()=>shop():origin==='camp'?()=>basePage(1):menu;
  modal('loadout','法器收藏',html,[]);
  $('panel').insertAdjacentHTML('beforeend','<div class="artNav"><button class="dark" id="artBack">返回</button><button id="artNext">'+(origin==='camp'?'稀有精锻':'携带 '+equipped.name+' 出发')+'</button></div>');
  $('artBack').onclick=back;$('artNext').onclick=()=>origin==='camp'?forge('camp'):readyRoom();
@@ -1308,10 +1405,10 @@ function inspectArt(id,origin,scroll,engrave=false){
   for(const [k,n] of [['heavy','重锋 · 伤害 +18%'],['swift','流光 · 间隔 −12%']])opts.push([(sigil(id)===k?'✓ ':'')+n,()=>{profile.sigils[id]=k;save();refresh()},'dark',lv<15||!owned])
  }else{
   html+='<div class="ribbon">遗物 · 升级自动装备</div><div class="trinkets">'+perks.map(([n,t,v])=>'<div class="'+(lv>=n?'active':'')+'">'+t+'<br>'+v+'<br>'+(lv>=n?'已装备':'Lv.'+n)+'</div>').join('')+'</div><p><b>'+a.spec+'</b> · '+a.perk+'</p><small>每级基础伤害 +3% · '+(isBlade(a)?'近战主法器加 30 生命，减伤 25%，可格挡':'远程可跨层攻击')+'</small>';
-  if(owned)opts.push([lv>=20?'已满级':'升级 · ◆ '+profile.shards+' / '+cost,()=>{if(gainArt(id))refresh()},'dark',lv>=20||profile.shards<cost]);
-  else opts.push(['解锁 · ◆ '+profile.shards+' / '+cost,()=>{if(unlocked(id)||profile.shards<cost)return;profile.shards-=cost;profile.forge[id-16]=1;save();refresh()},'dark',profile.shards<cost])
+  if(owned)opts.push([lv>=20?'已满级':'升级 · ◆ '+pieces(id)+' / '+cost,()=>{if(gainArt(id))refresh()},'dark',lv>=20||pieces(id)<cost]);
+  else opts.push(['解锁 · ◆ '+pieces(id)+' / '+cost,()=>{if(unlocked(id)||pieces(id)<cost)return;grant(id,-cost);profile.forge[id-16]=1;save();refresh()},'dark',pieces(id)<cost])
  }
- if(owned)opts.push([origin==='camp'?'设为默认法器':'装备并出发',()=>{profile.weapon=id;save();if(origin==='camp')back();else readyRoom()},'primary']);
+ if(owned)opts.push([['camp','shop'].includes(origin)?'设为默认法器':'装备并出发',()=>{profile.weapon=id;save();if(['camp','shop'].includes(origin))back();else readyRoom()},'primary']);
  opts.push(['返回收藏',back,'back']);
  modal('loadout',a.name,html,opts);
  $('art'+id).onclick=back;$('perks').onclick=()=>inspectArt(id,origin,scroll,false);$('etch').onclick=()=>inspectArt(id,origin,scroll,true)
@@ -1420,7 +1517,7 @@ function basePage(page=0){
    events.push(['facility'+i,()=>improve(i)])
   })
  }else if(page===1){
-  events.push(['forgeTab',()=>arsenalPage('camp')]);html+='<button id="forgeTab" class="dark">法器图鉴与升级 · '+profile.shards+' 碎片</button><small>每击败一只敌人 +1，胜利另加 80。每级伤害 +4%，攻击间隔 −2%。点武器设为默认。</small><div class="libraryGrid">';
+  events.push(['forgeTab',()=>arsenalPage('camp')]);html+='<button id="forgeTab" class="dark">法器图鉴与升级 · '+totalPieces()+' 碎片</button><small>每击败一只敌人 +1，胜利另加 80。每级伤害 +4%，攻击间隔 −2%。点武器设为默认。</small><div class="libraryGrid">';
   arms.filter(a=>unlocked(a.id)).forEach(a=>{
    let n=mastery(a.id),v=h.xp[a.id]||0;
    html+='<button class="known '+(profile.weapon===a.id?'fav':'')+'" id="selectArm'+a.id+'">'+gunPic(a.id)+'<span>'+a.name+' · '+n+'级<small>'+(n===5?'已精通':v+' / '+xpSteps[n+1])+'</small></span></button>';
@@ -1488,7 +1585,7 @@ function icefall(h){
  toast('冻伤阻止回血 · 躲过下次冰锥解除')
 }
 
-const runKey='snowline-trail-16';
+const runKey='snowline-trail-17';
 function clearTrail(){try{localStorage.setItem(runKey,'')}catch(e){}}
 function remember(){
  if(!g||g.watch||g.paid||g.hp<=0||!['run','pause','atlas','departure','pack','treasure'].includes(state))return false;
@@ -1618,7 +1715,7 @@ function signpost(){
  $('needle').style.transform='rotate('+a+'rad)';
  $('meters').textContent=(abs(dx)<32&&abs(dy)<3)?'已到站':'撤离 '+Math.ceil(Math.hypot(dx,dy)/10)+'m';
  $('gold').textContent=g.gold;
- let status='<i>'+icon('case')+'</i><span>背包 '+(g.pending.length?'!':'')+'<small>'+g.cargo.length+'/'+capBag()+'</small></span>';
+ let status='<i>'+icon('case')+'</i><span>背包 '+(g.pending.length?'!':'')+'<small>'+used()+'/'+capBag()+'</small></span>';
  if(g.carryText!==status||!$('carry').innerHTML){$('carry').innerHTML=status;g.carryText=status;$('carry').className=g.pending.length?'alertPack':''}
  $('moon').textContent='血月 '+g.moon;
  let timer=Math.max(0,Math.ceil(g.next-g.t));
@@ -2025,14 +2122,14 @@ function walkRescue(dt){
 }
 
 const forgeCosts=[18,30,45,0,0,0,0,0,60,0];
-profile.shards=profile.shards||0;
+
 profile.forge=profile.forge||[0,0,0];
 function rankOf(id){return profile.forge[id-16]||0}
 function unlocked(id){return id<16||id>=19&&id!==24||rankOf(id)>0}
 function rareArms(){return [
- ['极夜','棱镜炮','#7feaff',38,.84,315,'冻结','一次穿透前方所有目标，命中使其减速。','冰棱破裂','每第三发引发冰震，额外造成 80% 伤害并冻结一秒。'],
- ['炽星','脉冲枪','#ff9985',14,.27,240,'三连','每第三发在目标周围引发一次 95% 伤害的爆炸。','双重脉冲','每两发引爆一次，爆炸半径提升至 100。'],
- ['星落','星轨弩','#edb1ff',31,.66,305,'多重','额外追踪两名敌人，分别造成 75% 伤害。孤立目标受双击。','星群锁定','额外锁定四名敌人，附加箭矢无衰减。']
+ ['月牙','月刃','#7feaff',38,.84,315,'冻结','一次穿透前方所有目标，命中使其减速。','冰棱破裂','每第三发引发冰震，额外造成 80% 伤害并冻结一秒。'],
+ ['火灵珠','灵珠','#ff9985',14,.27,240,'三连','每第三发在目标周围引发一次 95% 伤害的爆炸。','双重脉冲','每两发引爆一次，爆炸半径提升至 100。'],
+ ['星落幡','星幡','#edb1ff',31,.66,305,'多重','额外追踪两名敌人，分别造成 75% 伤害。孤立目标受双击。','星群锁定','额外锁定四名敌人，附加箭矢无衰减。']
 ]}
 function relicArt(id,c){
  let a=[],ink='#04112a',l='#f3f8ff',d='#495879';
@@ -2047,15 +2144,15 @@ function forge(origin='loadout'){
  let rows=arms.filter(a=>forgeCosts[a.id-16]>0).map(a=>{
   let n=rankOf(a.id),price=forgeCosts[a.id-16]+n*10;
   return '<section class="anvil"><div>'+gunPic(a.id)+'<strong style="color:'+a.col+'">'+a.name+' · '+a.type+'</strong>　'+(!n?'未解锁':n===1?'已解锁':'精锻 +'+(n-1))+'</div><small>'+a.desc+'</small><div>'+(n?'<button id="take'+a.id+'" class="dark">'+(profile.weapon===a.id?'已装备':'装备')+'</button>':'')+
-    '<button id="make'+a.id+'" '+(n===4||profile.shards<price?'disabled':'')+'>'+(n===4?'已满级':(n?'精锻':'解锁')+' · '+price+' 碎片')+'</button></div></section>'
+    '<button id="make'+a.id+'" '+(n===4||pieces(a.id)<price?'disabled':'')+'>'+(n===4?'已满级':(n?'精锻':'解锁')+' · ' +pieces(a.id)+' / '+price+' 碎片')+'</button></div></section>'
  }).join('');
- modal('forge','稀有武器工坊','<div class="medals">共用碎片 '+profile.shards+'　·　精锻每级 +12% 基础伤害</div>'+rows,[['返回'+(origin==='loadout'?'法器库':'营地'),()=>origin==='loadout'?loadout():basePage(1),'back']]);
+ modal('forge','稀有武器工坊','<div class="medals">专属碎片合计 '+totalPieces()+'　·　精锻每级 +12% 基础伤害</div>'+rows,[['返回'+(origin==='loadout'?'法器库':'营地'),()=>origin==='loadout'?loadout():basePage(1),'back']]);
  for(const i of [16,17,18,24]){
   if(unlocked(i))$('take'+i).onclick=()=>{profile.weapon=i;save();tone(640);if(origin==='loadout')loadout();else forge(origin)};
   $('make'+i).onclick=()=>{
    let n=rankOf(i),price=forgeCosts[i-16]+n*10;
-   if(state!=='forge'||n>=4||profile.shards<price)return;
-   profile.shards-=price;profile.forge[i-16]=n+1;save();tone(440,.45,.08,1300);forge(origin)
+   if(state!=='forge'||n>=4||pieces(i)<price)return;
+   grant(i,-price);profile.forge[i-16]=n+1;save();tone(440,.45,.08,1300);forge(origin)
   }
  }
 }
@@ -2104,7 +2201,7 @@ function supply(k,x,f,n=1){
  if(k==='coin'){lootAt(x,f,n);return}
  lootAt(x,f,0,true);g.loot[g.loot.length-1].prize=k;
  let msg=lootName[k];
- if(k==='shard'){let p=takeCargo(4,n);msg=p?'绿碎片 +'+p+' · 本局折合 '+g.acquired+' 份':'背包已满 · 点左上换格'}
+ if(k==='shard'){const q=chestTier(false,Math.random()),id=randomArt(q),p=takeCargo([4,5,6,8][q],n,id);msg=p?arms[id].name+'碎片 +'+p+' · 本局共 '+g.acquired+' 份':'背包已满 · 点左上换格'}
  if(k==='pill'||k==='kit'){
   const life=k==='kit'?65:25;
   if(g.hp<g.max&&!g.chillLevel){let hp=g.hp;heal(life);msg+=' +'+(g.hp-hp)}
@@ -2481,8 +2578,8 @@ function relicReach(a){return a.range+(levelOf(a.id)>=3?15:0)}
 function artRange(a){return a.range>=1500?'全视野':relicReach(a)}
 function gainArt(id){
  const cost=artCost(id);
- if(!unlocked(id)||levelOf(id)>=20||profile.shards<cost)return false;
- profile.shards-=cost;profile.artLevels[id]=levelOf(id)+1;save();return true
+ if(!unlocked(id)||levelOf(id)>=20||pieces(id)<cost)return false;
+ grant(id,-cost);profile.artLevels[id]=levelOf(id)+1;save();return true
 }
 const pairs={
  '00':['永冻','冻结附近敌人 1.2 秒',1.12,1.2],
@@ -2540,7 +2637,7 @@ function linkHUD(){
  $('linkTitle').textContent=(side?comboInfo(g.arm.id,side.id)[0]+' +'+g.side.level:'法器强化')+' · '+(g.reinforce?'增援 +'+g.reinforce:'噪声 '+g.noise+'/4')
 }
 
-const talismanPixels={
+const talismanPixels={"1":["....ggg....","..ggyyygg..",".gywwywwyg.","gywyygyywyg","rygyygyygyr",".rgyygyygr.","..rgygygr..","...rgbgr...","....gbg....",".....b.....","....rrr...."],"2":[".........cw",".......ccw.","......ccw..","....cccw...","...ccwww...","..cwcc.....",".cwc..cc...",".cc.cc.....","cc.c.......","c..........","..........."],"3":[".....p.....","....pwp....","....pwp....","...ppwpp...","...ppwpp...","..pppwppp..",".....w.....","...ggggg...","....gbg....",".....g.....",".....r....."],"4":[".....w.....","....cwc....","...cwwcc...","..cswwccc..",".ccswwcccs.",".ccscccsss.","..cssscss..","...cssss...","....css....",".....s.....",".....c....."],"5":["..yyyyyyy..","..yggppgy..","..ygppggy..","..yppgggy..","..ypppppy..","..yggppgy..","..ygppggy..","..ypggggy..","..yyyyyyy..","....rrr....","....r.r...."],"6":["......y....",".....yr....","...ryyr.r..","...ryyyrr..","..rrywyrr..","..rywwwyr..","...rywyr...","....ggg....","..gbbbbbg..","...ggggg...","....bbb...."],"9":[".....r.....","....ryr....","..r.ryr.r..",".ryrryrryr.","..ryyyyyr..","..gywwwyg..","...gyyyg...","..gggbggg..","....gbg....",".....b.....",".....r....."],"11":[".....g.....","....gyg....",".g..gyg..g.","..gyyyyyg..","...gyyyg...","..gywcwyg..","...gyyyg...","..gyygyyg..",".g..gyg..g.","....gyg....",".....g....."],"16":["....cccc...","...cwww....","..cwww.....",".cwwc......",".cwwc...w..",".cwwc..wcw.",".ccwwc..w..","..ccwwc...c","...ccwwccc.","....ccccc..","..........."],"17":[".....g.....","...ggrgg...","..grrrrrg..",".grryyrrrg.",".gryywyrrg.",".grryyyrrg.","..grrrrrg..","...ggggg...",".....g.....","....rrr....","....r.r...."],"18":["....ppp....",".p.ppwpp.p.","..pcwwwcp..","..pccwccp..",".ppppppppp.","...pgpgp...","..pgpgpgp..",".p.g.p.g.p.","..g..p..g..",".....p.....",".....g....."],
 7:['...ggggg...','..gyyyyyg..','.gyy...yyg.','gyy...r.yyg','gy...rr..yg','gy..rrr..yg','gy.rryr..yg','gyyryyrryyg','.gyyyyyyyg.','..grrrrrg..','...ggggg...'],
 10:['gg.......gg','ygyyyyyyygy','.gpppppppg.','.gpwpppypg.','..gpppppg..','...ggggg...','....gyg....','....gyg....','...ggggg...','..gyyyyyg..','..ggggggg..'],
 12:['..........w','.........ww','........wws','.......wws.','......wws..','.....wws...','..g.wws....','...gws.....','..rrg......','.rr..g.....','g..........'],
@@ -2563,15 +2660,74 @@ function charmParts(id){
 
 const arms=[
  ['手枪','点射','#ffc071',16,.45,263,'均衡','稳定点射，适合第一次搜救。','四重奏','每两次射击追加四颗各 35% 伤害的子弹。'],
- ['霰弹枪','散射','#ff9560',38,1.06,153,'近战','轰击前方近敌，次要目标受 60% 伤害。','破门弹','射程增加 50，命中击退敌人。'],
- ['雨燕','冲锋枪','#7ceecd',7,.19,205,'速射','高频射击，快速触发命中效果。','曳光弹链','连续开火时射速逐渐提升，最高翻倍。'],
- ['长夜','狙击枪','#b4baff',42,1.51,395,'穿透','贯穿射程内同方向的所有敌人。','猎手瞄具','对满血或重型目标额外造成 55% 伤害。'],
- ['霜降','冷冻枪','#73deff',16,.45,238,'减速','命中减速 55%，连续三次冻住目标。','碎冰震荡','冻结时造成两倍基础伤害的范围冰爆。'],
- ['雷鸣','电弧枪','#cf9bff',21,.68,236,'连锁','电弧可在附近敌人间跳跃两次。','高压回路','额外跳跃两次，电弧不再衰减并短暂眩晕。'],
- ['赤焰','火箭筒','#ff816d',39,1.44,280,'爆破','引爆半径 78，周围敌人受 70% 伤害。','燃烧战斗部','爆炸留下持续 3 秒的火场，每秒造成 18 点伤害。'],
+ ['赤羽扇','扇风','#ff9560',38,1.06,153,'近战','轰击前方近敌，次要目标受 60% 伤害。','逆风','射程增加 50，命中击退敌人。'],
+ ['飞羽','羽刃','#7ceecd',7,.19,205,'速射','高频射击，快速触发命中效果。','疾风','连续开火时射速逐渐提升，最高翻倍。'],
+ ['破夜锥','穿刺','#b4baff',42,1.51,395,'穿透','贯穿射程内同方向的所有敌人。','破甲','对满血或重型目标额外造成 55% 伤害。'],
+ ['寒晶','冰晶','#73deff',16,.45,238,'减速','命中减速 55%，连续三次冻住目标。','碎冰震荡','冻结时造成两倍基础伤害的范围冰爆。'],
+ ['雷符','符咒','#cf9bff',21,.68,236,'连锁','电弧可在附近敌人间跳跃两次。','高压回路','额外跳跃两次，电弧不再衰减并短暂眩晕。'],
+ ['焚香炉','香炉','#ff816d',39,1.44,280,'爆破','引爆半径 78，周围敌人受 70% 伤害。','余烬','爆炸留下持续 3 秒的火场，每秒造成 18 点伤害。'],
  ['焰炎镯','回旋','#c8ec83',24,1.02,190,'回旋','刃轮穿过前方敌人，再沿原路返回，回程伤害为 60%。','逆旋锯齿','回程伤害提高到 120%，回程命中时眩晕 0.4 秒。']
 ,...moreArms(),...rareArms(),...newTools].map(([name,type,col,dmg,rate,range,tag,desc,spec,perk],id)=>({id,name,type,col,dmg,rate,range,tag,desc,spec,perk}));
 if(!arms[profile.weapon]||!unlocked(profile.weapon))profile.weapon=0;
+profile.pieces=profile.pieces||{};
+function pieces(id){return profile.pieces[id]||0}
+function grant(id,n){profile.pieces[id]=pieces(id)+n}
+function totalPieces(){return Object.values(profile.pieces).reduce((n,v)=>n+v,0)}
+function randomArt(q){
+ const pool=arms.filter(a=>rarityOf(a.id)===q);
+ return pool[Math.floor(Math.random()*pool.length)].id
+}
+const prizes=[[1,80,2],[5,150,4],[10,200,8],[20,300,12],[40,500,20]];
+function daily(now=new Date()){
+ const key=now.toDateString();
+ if(profile.shopDay?.key!==key)profile.shopDay={key,ms:0,claimed:[]};
+ return profile.shopDay
+}
+function claim(i){
+ const d=daily(),[min,c,v]=prizes[i];
+ if(d.ms<min*60000||d.claimed.includes(i))return false;
+ d.claimed.push(i);profile.bank.coins+=c;profile.bank.diamonds+=v;save();return true
+}
+function chestTier(rare,r){
+ return (rare?[.42,.74,.94,1]:[.65,.90,.99,1]).findIndex(t=>r<t)
+}
+function openChest(rare){
+ const key=rare?'diamonds':'coins',cost=rare?20:150;
+ if(profile.bank[key]<cost)return null;
+ const q=chestTier(rare,Math.random()),id=randomArt(q),n=rare?8:3;
+ profile.bank[key]-=cost;grant(id,n);save();return {id,n,q}
+}
+let shopStamp=Date.now(),shopVisible=!document.hidden,shopTicks=0;
+function tickShop(){
+ const now=Date.now(),d=daily(new Date(now)),mid=new Date(now).setHours(0,0,0,0);
+ if(shopVisible)d.ms+=Math.max(0,now-Math.max(mid,shopStamp));
+ shopVisible=!document.hidden;shopStamp=now;
+ if(!shopVisible||++shopTicks%10===0)save();
+ if($('clockDay')&&state==='shop'){
+  if($('clockDay').dataset.day!==d.key){shop();return}
+  $('clockDay').textContent='今日前台 '+timeStr(Math.floor(d.ms/1000))+' · 零点刷新';
+  prizes.forEach(([m],i)=>{$('day'+i).disabled=d.ms<m*60000||d.claimed.includes(i)})
+ }
+ $('market').classList.toggle('lit',prizes.some(([m],i)=>d.ms>=60000*m&&!d.claimed.includes(i)))
+}
+function chestPic(rare){
+ const c=rare?'#76e3ff':'#ffd265',d=rare?'#345581':'#98502b';
+ return '<svg viewBox="0 0 64 44" width="82" height="56"><path fill="'+d+'" stroke="#081523" stroke-width="4" d="M6 39V12L14 4H50L58 12V39Z"/><path fill="'+c+'" d="M8 14L15 6H49L56 14H50V37H44V14H20V37H14V14Z"/><path fill="#122133" d="M6 18H58V23H6Z"/><path fill="'+c+'" d="M25 15H39V29H25Z"/><path fill="#182032" d="M30 19H34V25H30Z"/></svg>'
+}
+function shop(receipt){
+ const d=daily(),h=profile.bank;
+ const result=receipt?'<div class="won" style="color:'+hues[receipt.q]+'">'+gunPic(receipt.id)+rarity[receipt.q]+' · '+arms[receipt.id].name+'碎片 × '+receipt.n+'　共 '+pieces(receipt.id)+'</div>':'<small>每箱随机获得一种法器的专属碎片</small>';
+ const boxes=[false,true].map((r,i)=>'<button class="dark" id="boxBuy'+i+'" '+(r?h.diamonds<20?'disabled':'':h.coins<150?'disabled':'')+'>'+chestPic(r)+'<b>'+(r?'高级箱 · 8 片':'普通箱 · 3 片')+'</b><span>'+(r?'20 钻石':'150 金币')+'</span><small>'+(r?'42 / 32 / 20 / 6%':'65 / 25 / 9 / 1%')+'</small></button>').join('');
+ const rows=prizes.map(([m,c,v],i)=>'<div class="dailyRow"><b>'+m+' 分</b><span>'+c+' 金币　'+v+' 钻石</span><button id="day'+i+'" disabled>'+(d.claimed.includes(i)?'已领':'领取')+'</button></div>').join('');
+ modal('shop','营地商店','<div class="medals">金币 '+h.coins+'　 ·　钻石 '+h.diamonds+'</div>'+result+'<div class="boxes">'+boxes+'</div><small>概率依次为绿、蓝、紫、金 · 同品质等概率</small><div class="ribbon" id="clockDay"></div>'+rows,[['法器收藏',()=>arsenalPage('shop'),'dark'],['返回',menu,'dark']]);
+ $('clockDay').dataset.day=d.key;
+ prizes.forEach((_,i)=>$('day'+i).onclick=()=>{if(claim(i)){tone(760);shop()}});
+ for(let i of [0,1])$('boxBuy'+i).onclick=()=>{if(state!=='shop')return;const r=openChest(i);if(r){tone(620,.28,.08,1280);shop(r)}};
+ tickShop()
+}
+$('market').onclick=()=>shop();
+setInterval(tickShop,1000);document.addEventListener('visibilitychange',tickShop);
+window.addEventListener('pagehide',()=>{tickShop();shopVisible=false;save()});window.addEventListener('pageshow',tickShop);
 function powerOf(a){return a.dmg*(1+.03*(levelOf(a.id)-1)+(levelOf(a.id)>=10?.10:0)+(sigil(a.id)==='heavy'?.18:0))*(1+.12*Math.max(0,rankOf(a.id)-1))*(1+profile.gun*3/16)}
 // Pixel illustrations for the loadout and the in-world weapons use the same parts.
 const partCache=[];function gunParts(id){return partCache[id]||(partCache[id]=makeArt(id))}
@@ -2600,7 +2756,7 @@ let watchNext=false,records={wins:0,best:0,fast:0};
 try{Object.assign(records,JSON.parse(localStorage.getItem('snow-aurora-14')||'{}'))}catch(err){}
 const nights=[
  ['林线来客',7,1.65],['薄荷伏击',10,1.34],['破冰先锋',11,1.38],
- ['双线急袭',15,1.06],['硬糖重围',17,.98],['极夜双王',20,.92]
+ ['双线急袭',15,1.06],['硬糖重围',17,.98],['月牙双王',20,.92]
 ];
 function watchBrief(){
  watchNext=true;
@@ -2695,7 +2851,7 @@ function roundEnd(){
  ['shield','加固塔身','信标上限 +35，修复 65 点',()=>{g.cap+=35;g.tower=Math.min(g.cap,g.tower+65)}],
  ['case','蜂鸟僚机','自动射击靠近信标的敌人，重复选可增伤',()=>g.drone++],
  ['cross','急救背心','生命上限 +24，恢复 70 点生命',()=>{g.max+=24;heal(70)}],
- ['time','快拆枪机','开火间隔缩短 18%，可叠加',()=>g.rate*=.82],
+ ['time','迅捷符','攻击间隔缩短 18%，可叠加',()=>g.rate*=.82],
  ['bolt',g.arm.spec,g.arm.perk,()=>g.spec=true]
  ];
  let pools=[[3,0,2],[6,5,4],[2,1,3],[5,0,4],[1,2,3]][g.round-1];
@@ -3179,7 +3335,7 @@ function modal(mode,title,desc,buttons){
 function close(){state=g?'run':'home';$('overlay').hidden=true}
 function menu(){markHome();watchNext=false;g=null;close();$('game').hidden=true;$('home').hidden=false;art.hidden=false}
 function help(){modal('help','行动手册',
- '<p><b>探索</b>　拖动场景或左下摇杆移动，楼梯旁上下推。点本层地面也可行走。停在调查点旁会连续搜索，移动随时打断，已完成的层数会保留。远程可穿楼，近战加生命、减伤和格挡。</p><p><b>门与门币</b>　逐枚支付门币，离开可保留进度。门开启后可无限维修，每秒恢复 200 耐久，耐久上限 12000，完全修复约需 60 秒。部分房间要从别层的支梯绕行。</p><p><b>战利品</b>　箱子可搜三次，越稀有耗时越长。法器技能开启副法器位，再次获得可升级。胶囊回复 25，医疗箱回复 65，满血时最多储备四份，药包满后医疗箱优先替换胶囊，溢出转为门币。搜查和击杀都可能获得碎片，装进背包的碎片结算时无论成败都会带回工坊。</p><p><b>特殊奖励房</b>　靠近金色播放标记，完成五秒离线计数后进门调查，每间仅可从三项高品质强化中选择一项，每局最多三间。</p><p><b>背包</b>　左上角查看 21 格背包。看完一次 5 秒模拟广告，本局直接扩满 35 格。满包后最多暂存 3 堆，待装物品不带走。营地金币、钻石、犬章、冰晶可在营地仓库兑换。绿、蓝、紫碎片分别折合 1、2、4 份工坊碎片。门币只用于本局开门和改装。</p><p><b>撤离</b>　每层第一次搜空一个箱子获得 1 枚缆车电池。救回两名队员后在四楼呼叫缆车，点击任务条或按 R 寻路。每项支援补充 1 枚，集齐 '+NEED+' 枚返回四楼，随时撤离或无限续战。缆车电池与改装电芯分开。续战可在暂停页结算。</p><p><b>血月</b>　每 90 秒提升一级，新一波敌人更强。击破橙色攻城兽防止它快速拆门，优先处理给同伴治疗的青伞菌，粉色疾刺蓄力后会冲刺。红区出现时横移躲避。支援阶段被冰锥命中会冻伤，躲过下一次解除。</p><p><b>深搜</b>　第二、三层搜索分别加 1、2 噪声。满 4 时下一波会增援。搜空首箱可选副法器。密箱提高共鸣伤害。点法器栏查看搭配和强化。救回医护员后可折返一楼寻找幼犬。</p><p><b>续战</b>　首批到站物资封存七成，续战中倒下也能带回。主动放弃损失所有物资。续战 1 分钟后收到首次空投，此后每两分钟选一次支援。</p>',[['返回',()=>g?pause():menu(),'primary']])}
+ '<p><b>探索</b>　拖动场景或左下摇杆移动，楼梯旁上下推。点本层地面也可行走。停在调查点旁会连续搜索，移动随时打断，已完成的层数会保留。远程可穿楼，近战加生命、减伤和格挡。</p><p><b>门与门币</b>　逐枚支付门币，离开可保留进度。门开启后可无限维修，每秒恢复 200 耐久，耐久上限 12000，完全修复约需 60 秒。部分房间要从别层的支梯绕行。</p><p><b>战利品</b>　箱子可搜三次，越稀有耗时越长。法器技能开启副法器位，再次获得可升级。胶囊回复 25，医疗箱回复 65，满血时最多储备四份，药包满后医疗箱优先替换胶囊，溢出转为门币。搜查和击杀都可能获得碎片，装进背包的碎片结算时无论成败都会带回工坊。</p><p><b>特殊奖励房</b>　靠近金色播放标记，完成五秒离线计数后进门调查，每间仅可从三项高品质强化中选择一项，每局最多三间。</p><p><b>背包</b>　左上角查看 21 格背包。看完一次 5 秒模拟广告，本局直接扩满 35 格。满包后最多暂存 3 堆，待装物品不带走。营地金币、钻石、犬章、冰晶可在营地仓库兑换。专属碎片只用于对应法器。点选物品后可旋转，再点目标左上格放置。门币只用于本局开门和改装。</p><p><b>撤离</b>　每层第一次搜空一个箱子获得 1 枚缆车电池。救回两名队员后在四楼呼叫缆车，点击任务条或按 R 寻路。每项支援补充 1 枚，集齐 '+NEED+' 枚返回四楼，随时撤离或无限续战。缆车电池与改装电芯分开。续战可在暂停页结算。</p><p><b>血月</b>　每 90 秒提升一级，新一波敌人更强。击破橙色攻城兽防止它快速拆门，优先处理给同伴治疗的青伞菌，粉色疾刺蓄力后会冲刺。红区出现时横移躲避。支援阶段被冰锥命中会冻伤，躲过下一次解除。</p><p><b>深搜</b>　第二、三层搜索分别加 1、2 噪声。满 4 时下一波会增援。搜空首箱可选副法器。密箱提高共鸣伤害。点法器栏查看搭配和强化。救回医护员后可折返一楼寻找幼犬。</p><p><b>续战</b>　首批到站物资封存七成，续战中倒下也能带回。主动放弃损失所有物资。续战 1 分钟后收到首次空投，此后每两分钟选一次支援。</p>',[['返回',()=>g?pause():menu(),'primary']])}
 function showTutorial(step){
  const pages=[
  ['第一步 · 移动与搜索','拖动左下摇杆或按住方向键移动。靠近宝箱后会自动搜索；每个普通箱可调查三次。宝箱边框和光效颜色代表品质。'],
