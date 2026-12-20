@@ -427,3 +427,13 @@ test('shop enforces funds, daily limits, individual fragments, one timed swap an
  d.key='yesterday';assert.equal(a.buyOffer(d,1),false);
  assert.equal(a.buyOffer(a.daily(),-1),true);
 });
+
+test('lobby wallet starts at the browser edge and shares its bottom with the shop',()=>{
+ const css=html.split('</style>')[0];
+ assert.match(css,/main\{--lobby-inset:0px\}/);
+ assert.match(css,/display-mode:fullscreen.*--lobby-inset:var\(--safe-t\)/);
+ assert.doesNotMatch(css,/#home\{top:var\(--safe-t\)/);
+ for(const rule of ['.wallet{height:', '#overlay.lobby{top:', '#expedition{position:absolute;inset:']){
+  assert.ok(css.includes(rule+'calc(var(--lobby-inset) + var(--wallet))'));
+ }
+});

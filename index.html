@@ -339,10 +339,12 @@ main{position:fixed;inset:0;width:100%;height:100%;background:linear-gradient(10
 @supports(height:100dvh){main{height:100dvh}}
 #art{inset:0;width:100%;height:100%;background:#091d18}
 #home,#game,#overlay{top:var(--safe-t);bottom:var(--safe-b);left:var(--safe-l);right:var(--safe-r);width:auto;height:auto}
+/* Browser chrome already clears the status bar. Only inset the controls in immersive modes. */
+main{--lobby-inset:0px}
+@media(display-mode:fullscreen),(display-mode:standalone){main{--lobby-inset:var(--safe-t)}}
+main:fullscreen,:fullscreen main{--lobby-inset:var(--safe-t)}
 #home{top:0}
-#home header{padding-top:max(var(--safe-t),min(3.7vh,36px))}
-@media(max-height:510px){#home header{padding-top:max(var(--safe-t),6px)}}
-@media(max-aspect-ratio:4/5){#home #title{top:max(14%,calc(var(--safe-t) + 49px))}}
+
 
 html{-webkit-text-size-adjust:100%}
 #panel{-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y}
@@ -480,8 +482,9 @@ html{-webkit-text-size-adjust:100%}
 @media(prefers-reduced-motion:reduce){#prize *{animation:none}}
 
 main{--rail:clamp(60px,10vh,86px);--wallet:clamp(48px,8vh,66px);--paper:#f1cf90;--ink:#151312;--grain:repeating-linear-gradient(116deg,#fff3bf04 0 1px,transparent 1px 5px)}
-#home{top:var(--safe-t);background:var(--grain),radial-gradient(ellipse at 50% 40%,#56392888,#1d1715e8 77%);font-weight:900;text-shadow:0 2px 1px #120e0a}
+#home{background:var(--grain),radial-gradient(ellipse at 50% 40%,#56392888,#1d1715e8 77%);font-weight:900;text-shadow:0 2px 1px #120e0a}
 .wallet,#dock{position:absolute;inset:0 0 auto;height:var(--wallet);background:var(--grain),linear-gradient(#272822,#151714);border-bottom:3px solid #0c0c09;box-shadow:0 2px #b88d5455;display:flex;align-items:center;justify-content:center;gap:clamp(5px,2vw,18px)}
+.wallet{height:calc(var(--lobby-inset) + var(--wallet));padding-top:var(--lobby-inset)}
 .wallet>span{background:#0a0b09a8;border:1px solid #74604166;border-radius:30px;width:min(24%,132px);display:flex;align-items:center;gap:6px;height:30px;font-size:clamp(13px,4vw,18px)}
 .cash,.gem,.nut{display:inline-block;width:1.5em;height:1.5em;flex:none;vertical-align:middle;filter:drop-shadow(0 2px 1px #0008)}
 .cash{background:radial-gradient(circle,#854815 19%,#eeb54b 21% 45%,#ad6a25 47% 52%,#ffe59d 55% 64%,#965220 66%);border-radius:50%;border:1px solid #1c1810}
@@ -493,7 +496,7 @@ main{--rail:clamp(60px,10vh,86px);--wallet:clamp(48px,8vh,66px);--paper:#f1cf90;
 #dock svg{height:56%;width:80%;stroke:#0d0b0a;stroke-width:2.5;stroke-linejoin:round;filter:drop-shadow(0 2px 0 #0009)}
 #dock button.active{color:#fff4cc;background:linear-gradient(#a88b5288,#524630);box-shadow:inset 0 3px #ffdb88}
 #dock .active svg{transform:scale(1.11) translateY(-4%)}#dock .lit:after{content:"";position:absolute;top:6%;right:16%;width:11px;height:11px;border-radius:50%;background:#ff4835;border:2px solid #421912}
-#expedition{position:absolute;inset:var(--wallet) 0 var(--rail);display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;gap:1vh;justify-items:center;padding:1.5vh 0 2vh;text-align:center}
+#expedition{position:absolute;inset:calc(var(--lobby-inset) + var(--wallet)) 0 var(--rail);display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;gap:1vh;justify-items:center;padding:1.5vh 0 2vh;text-align:center}
 .heading small,#routeHome small{display:block;margin:0;font-size:clamp(12px,1.8vh,16px);color:#ffda93;letter-spacing:2px}
 .heading strong{font-size:clamp(21px,3.5vh,34px);color:#fff7e5;text-shadow:0 3px #190f0e}
 .portrait{height:100%;max-width:96%;aspect-ratio:340/388;position:relative;min-height:0}
@@ -510,7 +513,7 @@ main{--rail:clamp(60px,10vh,86px);--wallet:clamp(48px,8vh,66px);--paper:#f1cf90;
 .pup{transform-origin:170px 350px;animation:breathe 4s ease-in-out infinite}
 @keyframes breathe{50%{transform:scaleY(.982)}}
 @media(prefers-reduced-motion:reduce){.pup{animation:none}}
-#overlay.lobby{top:calc(var(--safe-t) + var(--wallet));bottom:calc(var(--safe-b) + var(--rail));padding:0;background:var(--grain),radial-gradient(ellipse at top,#454438,#22231e);backdrop-filter:none}
+#overlay.lobby{top:calc(var(--lobby-inset) + var(--wallet));bottom:calc(var(--safe-b) + var(--rail));padding:0;background:var(--grain),radial-gradient(ellipse at top,#454438,#22231e);backdrop-filter:none}
 #overlay.lobby #panel{display:block;width:min(100%,570px);height:100%;max-height:100%;background:none;border:0;box-shadow:none;padding:12px;border-radius:0;text-align:center}
 .lobby #panel h2,.lobby #panel .ribbon{background:linear-gradient(90deg,#907240 13%,#ceaa6b 14%,#f3d99e 50%,#ceaa6b 86%,#907240 87%);clip-path:polygon(0 9%,14% 13%,14% 0,50% 7%,86% 0,86% 13%,100% 9%,96% 50%,100% 90%,86% 84%,86% 95%,50% 100%,14% 95%,14% 84%,0 90%,4% 50%);color:#332417;font-size:19px;padding:10px 0;margin:3px auto 11px;width:88%;text-shadow:0 1px #ffe4ac}
 .lobby #panel h2:before{display:none}.lobby #panel .ribbon{width:72%;font-size:15px;margin:12px auto}
