@@ -485,6 +485,29 @@ html{-webkit-text-size-adjust:100%}
 #panel .square.fragment svg{width:140%;left:-20%;height:86%;top:-6%}
 #panel .square[style]{background:color-mix(in srgb,var(--hue) 15%,#0a1e2a)}
 #panel .square.chosen{background:#39635d}
+#panel.unboxing{text-align:center;border-color:#b99257;background:radial-gradient(ellipse at 50% 32%,#234453,#0a1a29 70%)}
+.unboxing h2{justify-content:center;color:#ffe6b7}
+#prize{position:relative;height:282px;overflow:hidden;color:var(--gem)}
+#prize .coffer{position:absolute;left:50%;margin-left:-60px;top:108px;width:120px;height:90px;overflow:visible;animation:rattle .36s}
+#prize .lid{transform-origin:50% 42%;transform:translateY(-5px) scaleY(.42);animation:openLid .4s .32s backwards}
+.rays,.dropArt,#prize i{position:absolute;left:50%;top:100px;pointer-events:none}
+.rays{margin:-100px;width:200px;height:200px;background:repeating-conic-gradient(var(--gem) 0deg 9deg,transparent 10deg 30deg);mask-image:radial-gradient(black,transparent 70%);opacity:.46;animation:beams 1.6s .32s backwards}
+#prize i{width:5px;height:5px;background:var(--gem);box-shadow:0 0 7px currentColor;transform:rotate(var(--angle)) translateY(var(--dist));opacity:0;animation:scatter .8s .35s backwards}
+.dropArt{margin:-86px -51px;width:102px;height:94px;display:grid;place-items:center;filter:drop-shadow(0 0 9px var(--gem));animation:rise .55s .33s backwards}
+#prize .dropArt svg{width:166px;height:85px;position:absolute}
+.rewardText{position:absolute;bottom:9px;width:100%;font-size:14px;animation:appear .25s .55s backwards}
+.rewardText strong{font-size:19px}
+.shardMeter{height:6px;margin:10px auto 6px;width:70%;background:#06121e}
+.shardMeter div{height:100%;background:var(--gem);transform-origin:left;animation:fillMeter .44s .72s backwards}
+@keyframes fillMeter{from{transform:scaleX(0)}}
+@keyframes rattle{25%,75%{transform:rotate(6deg)}50%{transform:rotate(-6deg)}}
+@keyframes openLid{from{transform:none}65%{transform:translateY(-14px) scaleY(.2)}}
+@keyframes beams{from{transform:scale(.1) rotate(-38deg);opacity:0}}
+@keyframes scatter{from{opacity:1;transform:rotate(var(--angle)) translateY(0)}55%{opacity:1}}
+@keyframes rise{from{opacity:0;transform:translateY(92px) scale(.1)}72%{transform:translateY(-7px) scale(1.12)}}
+@keyframes appear{from{opacity:0;transform:translateY(8px)}}
+#prize.instant *{animation:none}
+@media(prefers-reduced-motion:reduce){#prize *{animation:none}}
 </style></head><body>
 <main>
 <canvas id="art"></canvas>
@@ -836,7 +859,7 @@ function drawPack(slot=-1,wait=-1,turn=null,note=''){
  if(!g.packWide)opts.push(['模拟广告 · 一次扩至 35 格',expandAd,'primary']);
  opts.push([packOrigin==='run'?'继续营救':'返回',leavePack,'dark']);
  const controls=o?'<div class="pctrl"><button id="turn">旋转</button><button id="put" '+(a&&g.pending.length===3?'disabled':'')+'>'+(a?'暂存':'丢弃')+'</button><button class="dark" id="cancelP">取消</button></div>':'';
- modal('pack','随行背包','<div class="chargeLine">电池 '+g.batteries+'/'+NEED+'　法器碎片 '+g.acquired+'　备用药 '+g.aidBag.length+'/4</div>'+capacityLine()+squares(g.cargo,capBag(),'carrySlot',slot)+spill+'<div class="packInfo">'+hint+'</div>'+controls,opts);
+ modal('pack','随行背包','<div class="chargeLine">电池 '+g.batteries+'/'+NEED+'　法器碎片 '+g.acquired+'　深搜 '+((g.clearedBoxes||0)%3)+'/3</div>'+capacityLine()+squares(g.cargo,capBag(),'carrySlot',slot)+spill+'<div class="packInfo">'+hint+'</div>'+controls+'<small>每搜空 3 箱掉落 2 枚专属碎片　备用药 '+g.aidBag.length+'/4</small>',opts);
  const done=()=>{packSync();remember();tone(740);drawPack()};
  if(o){
   $('cancelP').onclick=()=>drawPack();
@@ -1742,6 +1765,7 @@ function signpost(){
  else if(!critical&&g.packAlert>g.t)msg='背包已满 · 点左上换格或扩容';
  else if(!critical&&g.cargoFlash>g.t&&!interact)msg=g.cargoMsg;
  if(!critical&&g.linkUntil>g.t)msg=g.linkText;
+ if(!critical&&g.findUntil>g.t)msg=g.findText;
  $('feed').textContent=msg||chapterName(g.level)+'　·　'+(g.ops?phases[shiftPhase()][0]:'停在调查点旁自动搜索');
  $('feed').className=critical?($('signal').className==='precise'?'precise':'red'):'';
  $('prompt').hidden=g.ops;$('prompt').textContent=objective();
@@ -2386,10 +2410,46 @@ function missionInit(){initTrail();
  }
  toast('每层搜空首箱得 1 电池 · 左上查看背包');notice=5
 }
+function finishSearch(o){
+ if(!o.done||o.counted||g.watch)return;
+ o.counted=true;
+ g.clearedBoxes=(g.clearedBoxes||0)+1;
+ if(g.clearedBoxes%3)return;
+ const q=chestTier(true,Math.random()),id=randomArt(q),amount=takeCargo([4,5,6,8][q],2,id);
+ g.findText='深搜奖励 · '+arms[id].name+'碎片 '+(amount===2?'× 2':amount?'装入 1 · 背包已满':'背包已满');
+ g.findUntil=g.t+2.8;
+ o.flashHue=hues[q];
+}
+function crateLight(o,x,y,color){
+ const t=g.t-o.flashAt;
+ const scanning=interact?.o===o;
+ if(scanning){
+  const p=clamp(interact.t/interact.len,0,1);
+  box(x-16,y-23+19*p,32,2,'#fff7cd');
+  box(x-16,y-23+19*p,32,1,color)
+ }
+ if(!(t>=0&&t<.72)&&!o.done)return;
+ const hue=o.flashHue||color;
+ const p=clamp(t/.72,0,1),still=lowMotion();
+ if(o.done){
+  box(x-18,y-25,36,13,'#091827');box(x-16,y-23,32,6,'#324354');
+  box(x-18,y-14,36,3,'#738796')
+ }
+ if(!(t>=0&&t<.72)||still)return;
+ ctx.save();ctx.globalAlpha*=1-p;
+ glow(x,y-19,38,hue+'aa');
+ for(let i=0;i<9;i++){
+  const dx=(i-4)*6*p,dy=-17-(15+i%3*11)*Math.sin(Math.PI*p);
+  box(x+dx-1,y+dy,3,3,i%2?hue:'#ffe69c')
+ }
+ box(x-16,y-23-7*Math.sin(p*Math.PI),32,4,hue);ctx.restore()
+}
 function searchLoot(o){
  if(o.hits>=3)return;
  const ix=o.hits++,cells=[o.n,2,1][ix],parts=[1,1,2][ix];
  o.done=o.hits===3;o.auto=false;g.searches++;g.energy+=cells;takeCargo(7,parts);cacheDrop(o,ix);
+ o.flashAt=g.t;finishSearch(o);
+ if(!g.watch)tone(365+ix*110,.15,.035,640+ix*165,'triangle');
  fx(o.x,o.f,'+'+cells+' 电芯','#ffdc77');
  lootAt(o.x,o.f,[3,4,5][ix],false);if(ix>0)g.deep++;
  toast((ix===2?'搜空':'调查 '+o.hits+'/3')+' · 门币 +'+[3,4,5][ix]+'　零件 +'+parts);
@@ -2719,8 +2779,25 @@ function tickShop(){
  $('market').classList.toggle('lit',prizes.some(([m],i)=>d.ms>=60000*m&&!d.claimed.includes(i)))
 }
 function chestPic(rare){
- const c=rare?'#76e3ff':'#ffd265',d=rare?'#345581':'#98502b';
- return '<svg viewBox="0 0 64 44" width="82" height="56"><path fill="'+d+'" stroke="#081523" stroke-width="4" d="M6 39V12L14 4H50L58 12V39Z"/><path fill="'+c+'" d="M8 14L15 6H49L56 14H50V37H44V14H20V37H14V14Z"/><path fill="#122133" d="M6 18H58V23H6Z"/><path fill="'+c+'" d="M25 15H39V29H25Z"/><path fill="#182032" d="M30 19H34V25H30Z"/></svg>'
+ const c=rare?'#83efff':'#ffd477',d=rare?'#365ba3':'#9b502b';
+ return '<svg class="coffer" viewBox="0 0 64 48" width="82" height="56"><g stroke="#081523" stroke-width="3" fill="'+d+'"><path d="M6 23H58V43H6Z"/><path fill="'+c+'" d="M12 23H20V43H12ZM44 23H52V43H44Z"/><path fill="#132131" d="M7 20H57V25H7Z"/></g><g class="lid"><path fill="'+d+'" stroke="#081523" stroke-width="3" d="M5 21V12L13 5H51L59 12V21Z"/><path fill="'+c+'" d="M8 13L15 7H49L56 13H51V20H44V13H20V20H13V13Z"/><path fill="'+c+'" stroke="#192235" stroke-width="2" d="M25 16H39V30H25Z"/><path fill="#162234" d="M30 20H34V26H30Z"/></g></svg>'
+}
+const lowMotion=()=>window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+function revealChest(rare){
+ if(state!=='shop')return;
+ const r=openChest(rare);if(!r)return;
+ const {id,n,q}=r,a=arms[id],total=pieces(id);
+ const cost=unlocked(id)?artCost(id):forgeCosts[id-16];
+ const ready=levelOf(id)<20&&total>=cost;
+ const sparks=Array.from({length:16},(_,i)=>'<i style="--angle:'+i*22.5+'deg;--dist:'+(62+i%3*18)+'px"></i>').join('');
+ const scene='<div id="prize" style="--gem:'+hues[q]+'"><div class="rays"></div>'+sparks+chestPic(rare)+'<div class="dropArt">'+gunPic(id)+'</div><div class="rewardText"><strong>'+rarity[q]+' · '+a.name+'碎片 × '+n+'</strong><div class="shardMeter"><div style="width:'+Math.min(100,total/cost*100)+'%"></div></div>持有 '+total+(levelOf(id)>=20?' · 已满级':' / '+cost+(ready?unlocked(id)?' · 可升级':' · 可解锁':''))+'</div></div>';
+ modal('unboxing',rare?'高级宝箱':'普通宝箱',scene,[['收下',()=>shop(r),'primary'],['查看'+a.name,()=>inspectArt(id,'shop',0),'dark']]);
+ const el=$('prize');
+ tone(235,.15,.05,430,'triangle');
+ if(!lowMotion()){
+  el.onclick=()=>el.classList.add('instant');
+  setTimeout(()=>{if(el.isConnected)tone(530+q*100,.32,.05,920+q*200)},360)
+ }
 }
 function shop(receipt){
  const d=daily(),h=profile.bank;
@@ -2730,7 +2807,7 @@ function shop(receipt){
  modal('shop','营地商店','<div class="medals">金币 '+h.coins+'　 ·　钻石 '+h.diamonds+'</div>'+result+'<div class="boxes">'+boxes+'</div><small>概率依次为绿、蓝、紫、金 · 同品质等概率</small><div class="ribbon" id="clockDay"></div>'+rows,[['法器收藏',()=>arsenalPage('shop'),'dark'],['返回',menu,'dark']]);
  $('clockDay').dataset.day=d.key;
  prizes.forEach((_,i)=>$('day'+i).onclick=()=>{if(claim(i)){tone(760);shop()}});
- for(let i of [0,1])$('boxBuy'+i).onclick=()=>{if(state!=='shop')return;const r=openChest(i);if(r){tone(620,.28,.08,1280);shop(r)}};
+ for(let i of [0,1])$('boxBuy'+i).onclick=()=>revealChest(i);
  tickShop()
 }
 $('market').onclick=()=>shop();
@@ -3343,7 +3420,7 @@ function modal(mode,title,desc,buttons){
 function close(){state=g?'run':'home';$('overlay').hidden=true}
 function menu(){markHome();watchNext=false;g=null;close();$('game').hidden=true;$('home').hidden=false;art.hidden=false}
 function help(){modal('help','行动手册',
- '<p><b>探索</b>　拖动场景或左下摇杆移动，楼梯旁上下推。点本层地面也可行走。停在调查点旁会连续搜索，移动随时打断，已完成的层数会保留。远程可穿楼，近战加生命、减伤和格挡。</p><p><b>门与门币</b>　逐枚支付门币，离开可保留进度。门开启后可无限维修，每秒恢复 200 耐久，耐久上限 12000，完全修复约需 60 秒。部分房间要从别层的支梯绕行。</p><p><b>战利品</b>　箱子可搜三次，越稀有耗时越长。法器技能开启副法器位，再次获得可升级。胶囊回复 25，医疗箱回复 65，满血时最多储备四份，药包满后医疗箱优先替换胶囊，溢出转为门币。搜查和击杀都可能获得碎片，装进背包的碎片结算时无论成败都会带回工坊。</p><p><b>特殊奖励房</b>　靠近金色播放标记，完成五秒离线计数后进门调查，每间仅可从三项高品质强化中选择一项，每局最多三间。</p><p><b>背包</b>　左上角查看 21 格背包。看完一次 5 秒模拟广告，本局直接扩满 35 格。满包后最多暂存 3 堆，待装物品不带走。营地金币、钻石、犬章、冰晶可在营地仓库兑换。专属碎片只用于对应法器。点选物品后可旋转，再点目标左上格放置。门币只用于本局开门和改装。</p><p><b>撤离</b>　每层第一次搜空一个箱子获得 1 枚缆车电池。救回两名队员后在四楼呼叫缆车，点击任务条或按 R 寻路。每项支援补充 1 枚，集齐 '+NEED+' 枚返回四楼，随时撤离或无限续战。缆车电池与改装电芯分开。续战可在暂停页结算。</p><p><b>血月</b>　每 90 秒提升一级，新一波敌人更强。击破橙色攻城兽防止它快速拆门，优先处理给同伴治疗的青伞菌，粉色疾刺蓄力后会冲刺。红区出现时横移躲避。支援阶段被冰锥命中会冻伤，躲过下一次解除。</p><p><b>深搜</b>　第二、三层搜索分别加 1、2 噪声。满 4 时下一波会增援。搜空首箱可选副法器。密箱提高共鸣伤害。点法器栏查看搭配和强化。救回医护员后可折返一楼寻找幼犬。</p><p><b>续战</b>　首批到站物资封存七成，续战中倒下也能带回。主动放弃损失所有物资。续战 1 分钟后收到首次空投，此后每两分钟选一次支援。</p>',[['返回',()=>g?pause():menu(),'primary']])}
+ '<p><b>探索</b>　拖动场景或左下摇杆移动，楼梯旁上下推。点本层地面也可行走。停在调查点旁会连续搜索，移动随时打断，已完成的层数会保留。远程可穿楼，近战加生命、减伤和格挡。</p><p><b>门与门币</b>　逐枚支付门币，离开可保留进度。门开启后可无限维修，每秒恢复 200 耐久，耐久上限 12000，完全修复约需 60 秒。部分房间要从别层的支梯绕行。</p><p><b>战利品</b>　每搜空 3 箱额外掉落 2 枚同种随机法器碎片。箱子可搜三次，越稀有耗时越长。法器技能开启副法器位，再次获得可升级。胶囊回复 25，医疗箱回复 65，满血时最多储备四份，药包满后医疗箱优先替换胶囊，溢出转为门币。搜查和击杀都可能获得碎片，装进背包的碎片结算时无论成败都会带回工坊。</p><p><b>特殊奖励房</b>　靠近金色播放标记，完成五秒离线计数后进门调查，每间仅可从三项高品质强化中选择一项，每局最多三间。</p><p><b>背包</b>　左上角查看 21 格背包。看完一次 5 秒模拟广告，本局直接扩满 35 格。满包后最多暂存 3 堆，待装物品不带走。营地金币、钻石、犬章、冰晶可在营地仓库兑换。专属碎片只用于对应法器。点选物品后可旋转，再点目标左上格放置。门币只用于本局开门和改装。</p><p><b>撤离</b>　每层第一次搜空一个箱子获得 1 枚缆车电池。救回两名队员后在四楼呼叫缆车，点击任务条或按 R 寻路。每项支援补充 1 枚，集齐 '+NEED+' 枚返回四楼，随时撤离或无限续战。缆车电池与改装电芯分开。续战可在暂停页结算。</p><p><b>血月</b>　每 90 秒提升一级，新一波敌人更强。击破橙色攻城兽防止它快速拆门，优先处理给同伴治疗的青伞菌，粉色疾刺蓄力后会冲刺。红区出现时横移躲避。支援阶段被冰锥命中会冻伤，躲过下一次解除。</p><p><b>深搜</b>　第二、三层搜索分别加 1、2 噪声。满 4 时下一波会增援。搜空首箱可选副法器。密箱提高共鸣伤害。点法器栏查看搭配和强化。救回医护员后可折返一楼寻找幼犬。</p><p><b>续战</b>　首批到站物资封存七成，续战中倒下也能带回。主动放弃损失所有物资。续战 1 分钟后收到首次空投，此后每两分钟选一次支援。</p>',[['返回',()=>g?pause():menu(),'primary']])}
 function showTutorial(step){
  const pages=[
  ['第一步 · 移动与搜索','拖动左下摇杆或按住方向键移动。靠近宝箱后会自动搜索；每个普通箱可调查三次。宝箱边框和光效颜色代表品质。'],
@@ -3873,11 +3950,12 @@ function item(o){if(!shared(o.f,g.x,o.x)||behindVault(o.f,o.x))return;
  if(!o.done)glow(x,y-16,40,color+'88');
  box(x-19,y-24,38,24,'#06172c');box(x-17,y-22,34,19,color);box(x-14,y-18,28,13,'#223751');box(x-18,y-15,36,3,'#091932');box(x-5,y-18,10,8,color);
  if(!o.done){for(let j of [-13,11])box(x+j,y-23,3,22,quality>=2?'#fff1b5':'#26374a');box(x-3,y-28,6,5,quality===3?'#fff4b8':color)}
- if(o.done){box(x-17,y-25,34,9,'#17283f');return}
+ if(o.done){if(k==='box')crateLight(o,x,y,tints[quality]);else box(x-17,y-25,34,9,'#17283f');return}
  box(x-14,y-21,28,2,'#fffad4');box(x-2,y-15,4,4,'#fff6da');
  for(let j of [-14,10])box(x+j,y-13,3,9,color);
  if(k==='box'&&tex.bar)ctx.drawImage(tex.bar,50,110,260,210,x-9,y-20,18,15);
  if(k==='box'){
+  crateLight(o,x,y,color);
   glow(x,y-48,13,color+'aa');
   for(let j=0;j<=quality;j++){let dx=(j-quality/2)*8;box(x+dx-2,y-51,5,5,'#071629');box(x+dx-1,y-50,3,3,color);box(x+dx,y-49,1,1,'#fff')}
   box(x-8,y-40,16,2,color);box(x-6,y-38,12,2,'#fff2b0');
@@ -4246,6 +4324,7 @@ function sweet(e){
 
 loadArt();
 window.snowBack=function(){
+ if(state==='unboxing'){shop();return true}
  if(state==='pack'){leavePack();return true}if(state==='expand'){endExpand(false);return true}if(state==='bank'){basePage();return true}if(state==='vault'){adCancel();return true}if(state==='treasure'){close();return true}if(state==='forge'){loadout();return true}if(state==='home')return false;
  if(state==='tags'){loadout();return true}
  if(state==='run')pause();
