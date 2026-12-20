@@ -123,3 +123,50 @@ test('rescue framing changes smoothly across tablet and phone aspect ratios', ()
     assert.ok(800/scaleFor(w,800) >= 302);
   }
 });
+
+function wallEncounter() {
+  const src = scripts[0][1];
+  const g = { f:0, x:90, walls:[100,150], foes:[], flits:[], glints:[],
+    drone:1, droneCD:0, droneBeam:0, fire:0 };
+  const foe = { f:0, x:110, hp:30, seen:true, mint:true, cast:.05, aim:90, timer:0 };
+  g.foes.push(foe);
+  const scope = {g, cam:0, vw:240, abs:Math.abs, floor:()=>380,
+    hit:(e,n)=>{e.hp-=n}, takeHit:n=>{g.damageTaken=n}, burst:()=>{},
+    reach:()=>200, shoot:group=>{g.selected=group[0]}};
+  const names = ['roomId','shared','visibleEnemy','canTargetEnemy','inFrame','assist','pressure','targetRange','shootElsewhere'];
+  const functions = names.map(name=>{
+    const start = src.indexOf('function '+name+'(');
+    if (start < 0) return '';
+    const line = src.slice(start,src.indexOf('\n',start));
+    return line.endsWith('}') ? line : src.slice(start,src.indexOf('\n}',start)+2);
+  });
+  const api = new Script(functions.join('\n')+'\n;({assist,pressure,visibleEnemy,shootElsewhere})').runInNewContext(scope);
+  return {g,foe,...api};
+}
+
+test('a visible enemy behind a permanent wall cannot hit or be hit by the drone', () => {
+  const {g,foe,assist,pressure,visibleEnemy}=wallEncounter();
+  assert.ok(visibleEnemy(foe));
+  assist(.1);
+  pressure(.1);
+  assert.equal(foe.hp,30);
+  assert.equal(g.damageTaken,undefined);
+  assert.equal(foe.cast,0);
+  assert.ok(foe.timer>=1);
+});
+
+test('same-room combat and ranged shots on another floor still work', () => {
+  const {g,foe,assist,pressure,shootElsewhere}=wallEncounter();
+  foe.x=80;
+  assist(.1);
+  pressure(.1);
+  assert.equal(foe.hp,20);
+  assert.equal(g.damageTaken,9);
+  foe.f=1;
+  g.blade=true;
+  shootElsewhere();
+  assert.equal(g.selected,undefined);
+  g.blade=false;
+  shootElsewhere();
+  assert.equal(g.selected,foe);
+});
