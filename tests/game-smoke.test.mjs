@@ -503,3 +503,28 @@ test('five coin marks amplify damage by 30 percent until expiry',()=>{
  const hit=new Script(src.slice(src.indexOf('function hit(e,n)'),src.indexOf('function burst(x,f,color'))+';hit').runInNewContext({g});
  hit(e,10);assert.equal(e.hp,87);g.t=3;hit(e,10);assert.equal(e.hp,77)
 });
+
+test('three independent secondary timers preserve primary weapon and skip dead targets',()=>{
+ const src=scripts[0][1],g={side:{id:1,fire:0,level:0},reserves:[{id:2,fire:1,level:0},{id:3,fire:0,level:0}],arm:{id:0},fire:.6,x:0,rate:1,damage:10};
+ const fired=[],one=()=>1;
+ const tick=new Script(src.slice(src.indexOf('function sideTeam('),src.indexOf('function sidePick('))+';sideShot').runInNewContext({g,arms:[0,1,2,3].map(id=>({id})),mastery:one,isBlade:()=>false,powerOf:one,artRate:one,reach:one,abs:Math.abs,shoot(group){fired.push([g.arm.id,group.length]);group[0].hp--;g.fire=2}});
+ tick(.1,[{x:0,hp:1},{x:0,hp:2}]);
+ assert.deepEqual(fired,[[1,2],[3,1]]);
+ assert.equal(g.reserves[0].fire,.9);
+ assert.equal(g.arm.id,0);assert.equal(g.fire,.6);assert.equal(g.damage,10);
+});
+
+test('overlapping poison pools give warning, respect walls, expire and never stack',()=>{
+ const src=scripts[0][1],g={t:0,x:0,f:0,acid:[0,1,2].map(x=>({x,f:0,start:0}))};
+ let hits=0,open=false;
+ const tick=new Script(src.slice(src.indexOf('function acidTick('),src.indexOf('function battle(dt)'))+';acidTick').runInNewContext({g,abs:Math.abs,shared:()=>open,takeHit(){hits++},toast(){}});
+ for(const t of [.5,1,2,2.5,3,5]){g.t=t;open=t!==1;tick()}
+ assert.equal(hits,2);assert.equal(g.acid.length,0)
+});
+
+test('gold exchange rejects insufficient balances and debits once',()=>{
+ const src=scripts[0][1],bank={diamonds:45,coins:20};
+ const buy=new Script(src.slice(src.indexOf('const goldPacks='),src.indexOf('function shop(receipt'))+';exchangeGold').runInNewContext({});
+ assert.ok(buy(bank,1));assert.equal(buy(bank,1),false);
+ assert.deepEqual(bank,{diamonds:0,coins:520})
+});
