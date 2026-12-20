@@ -653,7 +653,11 @@ function takeCargo(k,n=1){
  if(rem){
   let missed=fillSlots(g.pending,k,rem,3);
   if(missed){
-   let idx=g.pending.findIndex(o=>quality(o)<goods[k][1]);
+   let idx=-1,lowest=goods[k][1];
+   for(let i=0;i<g.pending.length;i++){
+    const rank=quality(g.pending[i]);
+    if(rank<lowest){idx=i;lowest=rank}
+   }
    if(idx>=0)g.pending[idx]={k,n:Math.min(missed,goods[k][2])}
   }
   g.packAlert=g.t+2.6
