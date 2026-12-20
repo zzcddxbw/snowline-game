@@ -2072,7 +2072,7 @@ let adClock=null;
 function showVault(d){
  if(d.open||d.declined||g.claimedVaults>=3||state!=='run')return;
  d.declined=true;target=interact=null;
- modal('vault','特殊奖励房','<div class="medals">本局还可开启 '+(3-g.claimedVaults)+' 次</div><p>完成模拟后，进门调查金箱，获得全部可用强化各一次。计数期间战斗暂停，中途取消不扣次数。</p><div id="movie">离线模拟 · 5 秒</div>',[
+ modal('vault','特殊奖励房','<div class="medals">本局还可开启 '+(3-g.claimedVaults)+' 次</div><p>完成模拟后，进门调查金箱，从最多三项高品质强化中选择一项。计数期间战斗暂停，中途取消不扣次数。</p><div id="movie">离线模拟 · 5 秒</div>',[
  ['观看模拟广告',()=>{
   if(adClock!==null||state!=='vault')return;
   let i=1;
