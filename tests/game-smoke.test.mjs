@@ -562,3 +562,16 @@ test('rescue aircraft descends to the beacon and stays after the countdown',()=>
  assert.ok(path(5).dx>path(2).dx);assert.ok(path(2).lift>0);assert.equal(path(5).dust,0);
  for(const t of [0,-5])assert.deepEqual({...path(t)},{dx:0,lift:0,dust:1})
 });
+
+test('save status recovers independently for profile and archive writes',()=>{
+ const src=scripts[0][1],failed=new Set(),stored=new Map();
+ const profile={fund:42},book={marks:3};
+ const code=src.slice(src.indexOf('let persistent=true'),src.indexOf('let audio,bgmClock'))+'\n'+src.slice(src.indexOf('function storeBook()'),src.indexOf('function timeStr('))+'\n({save,storeBook,status:()=>persistent})';
+ const api=new Script(code).runInNewContext({profile,book,localStorage:{setItem(k,v){if(failed.has(k))throw Error('storage unavailable');stored.set(k,v)}}});
+ failed.add('snow-7-v1');assert.equal(api.save(),false);assert.equal(api.status(),false);
+ assert.equal(api.storeBook(),true);assert.equal(api.status(),false);
+ failed.delete('snow-7-v1');assert.equal(api.save(),true);assert.equal(api.status(),true);
+ failed.add('snow-echo-13');assert.equal(api.storeBook(),false);assert.equal(api.save(),true);assert.equal(api.status(),false);
+ failed.clear();assert.equal(api.storeBook(),true);assert.equal(api.status(),true);
+ assert.deepEqual(JSON.parse(stored.get('snow-7-v1')),profile);assert.deepEqual(JSON.parse(stored.get('snow-echo-13')),book);
+});
