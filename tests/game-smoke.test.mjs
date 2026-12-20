@@ -483,3 +483,23 @@ test('three sealed crates activate once, defeat loses the find, and extraction b
  }
  assert.deepEqual(drops,[[0,2],[0,2],[0,2]]);
 });
+
+test('relic volleys respect rooms, freeze and repeat only once per bolt',()=>{
+ const src=scripts[0][1], tick=src.slice(src.indexOf('function tickRelics('),src.indexOf('function statusTick('));
+ const foe=x=>({x,f:0,hp:100,stun:0}),a=foe(50),b=foe(75),blocked=foe(80);
+ const g={foes:[a,b,blocked],x:0,fx:[]};
+ const run=new Script(tick+';tickRelics').runInNewContext({g,Math:{...Math,max:Math.max,random:()=>0},abs:Math.abs,canTargetEnemy:e=>e!==blocked,shared:()=>true,targetRange:e=>e.x,floor:()=>0,burst(){},hit(e,n){e.hp-=n}});
+ const cast={x:50,f:0,wait:0,count:3,dmg:5,point:0,lv:10,range:350};
+ g.casts=[{...cast,wood:true}];
+ for(let i=0;i<3;i++)run(.28);
+ assert.deepEqual([a.hp,b.hp,a.stun,b.chill,blocked.hp],[90,95,2,2,100]);
+ g.casts=[{...cast,count:2}];
+ for(let i=0;i<5;i++)run(.33);
+ assert.deepEqual([a.hp,b.hp,blocked.hp,g.casts.length],[70,75,100,0]);
+});
+
+test('five coin marks amplify damage by 30 percent until expiry',()=>{
+ const src=scripts[0][1],g={t:1},e={hp:100,coins:5,coinUntil:3};
+ const hit=new Script(src.slice(src.indexOf('function hit(e,n)'),src.indexOf('function burst(x,f,color'))+';hit').runInNewContext({g});
+ hit(e,10);assert.equal(e.hp,87);g.t=3;hit(e,10);assert.equal(e.hp,77)
+});
