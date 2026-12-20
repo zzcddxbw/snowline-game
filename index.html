@@ -351,7 +351,7 @@ html{-webkit-text-size-adjust:100%}
 #game #carry{font-size:13px;cursor:pointer;text-align:left;background:#16393f;border:1px solid #54958a;border-radius:5px;padding:1px 7px;min-height:38px;gap:5px;box-shadow:inset 0 -3px #0b252b}
 #carry small{margin:0;color:#d5ffed;font-size:12px;font-variant-numeric:tabular-nums}
 #carry i{color:#ffdc8b;font-size:17px;line-height:1}
-#game #carry.alertPack{border-color:#f2b764;color:#ffcc83}
+#game #carry.alertPack{position:relative;overflow:visible}#carry sup{position:absolute;top:-5px;right:-6px;background:#d23135;color:white;border:1px solid #ffbf89;font:900 11px/16px sans-serif;width:18px;border-radius:50%;text-align:center}#game #carry.alertPack{border-color:#f2b764;color:#ffcc83}
 #game #purse:before{content:"门币";width:auto;height:auto;border-radius:0;background:none;box-shadow:none;font-size:12px;color:#e4bf84}
 #game #power:before{content:"电芯 ";font-size:12px}
 #game #supplies [title="电芯"] svg,#game #supplies .looseParts{display:none}
@@ -1011,11 +1011,23 @@ function moveLoot(o,pos,rot){
  if(j>=0){g.pending.splice(j,1);g.cargo.push(o)}
  Object.assign(o,{pos,rot});return true
 }
+function packWaiting(){
+ let moved=0;
+ for(const o of [...g.pending].sort(byQuality)){
+  const rest=fillSlots(g.cargo,o.k,o.n,capBag(),o.id);
+  moved+=o.n-rest;o.n=rest
+ }
+ g.pending=g.pending.filter(o=>o.n>0);packSync();return moved
+}
 function drawPack(slot=-1,wait=-1,turn=null,note=''){
  const a=g.cargo[slot],o=a||g.pending[wait],rot=turn??!!o?.rot;
- const hint=o?'<b style="color:'+hues[quality(o)]+'">'+itemName(o)+' × '+o.n+'　'+(1+Math.max(...footprint(o,0,rot).map(c=>c%7)))+' × '+(1+Math.floor(Math.max(...footprint(o,0,rot))/7))+'</b> · '+(note||'点目标左上格放置'):'选物品后可移动、旋转或暂存。箭头指向同件物品的起点。';
+ const hint=o?'<b style="color:'+hues[quality(o)]+'">'+itemName(o)+' × '+o.n+'　'+(1+Math.max(...footprint(o,0,rot).map(c=>c%7)))+' × '+(1+Math.floor(Math.max(...footprint(o,0,rot))/7))+'</b> · '+(note||'点目标左上格放置'):(note||'选物品后可移动、旋转或暂存。箭头指向同件物品的起点。');
  const spill='<div class="spill">待装区 · 不带出 · 满时优先保留高品质</div>'+squares(g.pending,3,'waitSlot',wait);
  const opts=[];
+ if(g.pending.length)opts.push(['一键装入 · 高品质优先',()=>{
+  if(state!=='pack')return;
+  const n=packWaiting();remember();drawPack(-1,-1,null,n?'已装入 '+n+' 件 · 待装 '+g.pending.length+' 组':'没有合适空位，试试旋转或调换物品')
+ },'primary']);
  if(!g.packWide)opts.push(['模拟广告 · 一次扩至 35 格',expandAd,'primary']);
  opts.push([packOrigin==='run'?'继续营救':'返回',leavePack,'dark']);
  const controls=o?'<div class="pctrl"><button id="turn">旋转</button><button id="put" '+(a&&g.pending.length===3?'disabled':'')+'>'+(a?'暂存':'丢弃')+'</button><button class="dark" id="cancelP">取消</button></div>':'';
@@ -1325,7 +1337,7 @@ function shiftHud(){
  let el=$('dispatch');
  el.hidden=!g.ops;
  if(!g.ops)return;
- let j=g.job,p=aimSite(),q=g.returning?'回到缆车':j?calls[j.type]:'补给已到';
+ let j=g.job,p=aimSite(),q=g.returning?(boardingTime()===null?'呼叫缆车':boardingTime()?'等待救援':'立即登车'):j?calls[j.type]:'补给已到';
  if(!g.returning&&j){
   if(j.type===1)q=j.i?'送达电池':'领取电池';
   if(j.type===3)q+=' '+(j.i+1)+'/3';
@@ -1377,6 +1389,20 @@ function runJob(dt){
   else {tone(530,.2,.05,830);heal(6);toast(j.type===1?'已取电池 · 点任务条去交付':'线路接通 · 赶往下一处')}
  }
 }
+const rescueWait=21;
+function boardingTime(){
+ return g.returning&&g.arrival!=null?Math.max(0,Math.ceil(g.arrival-g.t)):null
+}
+function atStation(){
+ return g.returning&&g.batteries>=NEED&&g.rescue>=2&&!g.reveal&&!g.climb&&g.hp>0&&g.f===3&&abs(g.x-g.exitX)<66&&shared(3,g.x,g.exitX)
+}
+function callRescue(){
+ if(!atStation())return false;
+ if(g.arrival==null){
+  g.arrival=g.t+rescueWait;toast('救援已呼叫 · 可以离站迎敌，计时继续');tone(530);remember()
+ }
+ return boardingTime()===0
+}
 function shiftTick(dt){
  const n=stageOfRun();
  let p=shiftPhase();
@@ -1390,7 +1416,7 @@ function shiftTick(dt){
  }
  if(!g.extra&&g.batteries>=NEED){
   if(!g.returning){g.returning=true;g.job=null;target=null;toast('电池已齐 · 点任务条返回四楼');notice=4}
-  if(!g.reveal&&!g.climb&&g.f===3&&g.rescue===2&&shared(3,g.x,g.exitX)&&abs(g.x-g.exitX)<66&&g.hp>0){
+  if(callRescue()){
    departure();return
   }
  }else{
@@ -1429,9 +1455,9 @@ function deployArt(){
 function currentPay(){
  return g.parts+(g.legacyParts||0)+(g.storm?11:5)+(g.companion?6:0)+Math.min(50,g.jobs)
 }
-function departure(){if(!g.extra&&(g.batteries<NEED||g.rescue<2))return;remember();
+function departure(){if(!atStation()||boardingTime()!==0)return;remember();
  let earned=currentPay();
- modal('departure','缆车已充满',relicCard(g.arm.id,g.tag,g)+'<div class="rescueCard">电池 '+NEED+'/'+NEED+'　已接应 2 人　完成 '+g.jobs+' 项支援<br>当前可带回 '+earned+' 零件</div><p>背包 '+used()+'/'+capBag()+' 格'+(g.pending.length?' · 待装物品不会带出':'')+'。现在撤离，或保留全部武器和强化继续战斗。续战没有时间上限，敌人会越来越强。</p><small>续战时在暂停页随时撤离。到站物资封存七成（'+Math.floor(earned*.7)+' 零件），续战倒下也能带回。</small><br>',[
+ modal('departure','救援缆车已抵达',relicCard(g.arm.id,g.tag,g)+'<div class="rescueCard">电池 '+NEED+'/'+NEED+'　已接应 2 人　完成 '+g.jobs+' 项支援<br>当前可带回 '+earned+' 零件</div><p>背包 '+used()+'/'+capBag()+' 格'+(g.pending.length?' · 待装物品不会带出':'')+'。现在撤离，或保留全部武器和强化继续战斗。续战没有时间上限，敌人会越来越强。</p><small>续战时在暂停页随时撤离。到站物资封存七成（'+Math.floor(earned*.7)+' 零件），续战倒下也能带回。</small><br>',[
  ['立即撤离　+'+earned,()=>{if(state==='departure')finish('win')},'primary'],
  ['保留强化 · 无限续战',extraRound,'dark gamble'],['检查背包',openPack,'dark']])
 }
@@ -1878,7 +1904,7 @@ function resumeTrail(){
  if(!d.level)g.level=0;syncPlot();afterLoad();restorePack(d);chapter=g.level;g.autoTime=g.t+15;g.rescuing=g.items[d.npc]||null;
  g.pet=g.items.find(o=>o.kind==='pup')||null;
  g.move=0;target=interact=null;resize();camera(true);updateUI();draw();
- if(!g.reveal&&g.returning&&g.batteries>=NEED&&g.f===3&&shared(3,g.x,g.exitX)&&abs(g.x-g.exitX)<66&&!g.climb)departure();
+ if(atStation()&&boardingTime()===0)departure();
  else toast('已接续上次行动')
 }
 function rescueEntry(){
@@ -1973,14 +1999,18 @@ function signpost(){
  $('needle').style.transform='rotate('+a+'rad)';
  $('meters').textContent=(abs(dx)<32&&abs(dy)<3)?'已到站':'撤离 '+Math.ceil(Math.hypot(dx,dy)/10)+'m';
  $('gold').textContent=g.gold;
- let status='<i>'+icon('case')+'</i><span>背包 '+(g.pending.length?'!':'')+'<small>'+used()+'/'+capBag()+'</small></span>';
+ let status='<i>'+icon('case')+'</i><span>背包 '+(g.pending.length?'<sup>'+g.pending.length+'</sup>':'')+'<small>'+used()+'/'+capBag()+'</small></span>';
  if(g.carryText!==status||!$('carry').innerHTML){$('carry').innerHTML=status;g.carryText=status;$('carry').className=g.pending.length?'alertPack':''}
  $('moon').textContent='血月 '+g.moon;
  let timer=Math.max(0,Math.ceil(g.next-g.t));
  $('incoming').textContent='第 '+(g.waveNo+1)+' 波 · '+timer+'s';
  $('incoming').className=timer<=3?'soon':'';
  const warning=$('waveCall');
- warning.hidden=timer>3||timer<1;
+ const left=boardingTime();
+ warning.hidden=left===null&&(timer>3||timer<1);
+ warning.style.color=left===0?'#72ffd4':left>5?'#ffda7c':'#ff6654';
+ if(left!==null)warning.textContent=left?'救援即将到达  '+left:'救援已到 · 返回四楼';
+ else
  if(!warning.hidden)warning.textContent=(g.reinforce?'增援即将到达':'下一波敌人')+'  '+timer;
  $('where').textContent='关 '+g.level+' · '+(g.f+1)+'F';
  let critical=$('signal').className==='alert'||$('signal').className==='precise';
@@ -4174,7 +4204,12 @@ function item(o){if(!shared(o.f,g.x,o.x)||behindVault(o.f,o.x))return;
  if(k==='cable'){
  box(x-38,y-65,76,64,'#09182d');box(x-33,y-59,66,57,'#bc4b29');box(x-30,y-56,60,30,'#72b4ca');
  for(let i=-12;i<=12;i+=24)box(x+i,y-58,4,56,'#3e3340');box(x-32,y-23,64,4,'#ffc085');
- label(g.returning?'缆车站':g.ops?'待发车':'撤离点',x,y-75,'#91ffd9');return}
+ const remaining=boardingTime();
+ if(remaining!==null){
+  box(x-34,y-91,68,5,'#051b29');box(x-33,y-90,66*(1-remaining/rescueWait),3,'#65ffe4');
+  if(!remaining)glow(x,y-32,56,'#5fffe477')
+ }
+ label(g.returning?(remaining===null?'呼叫救援':remaining?'等待 '+remaining+' 秒':'可以登车'):g.ops?'待发车':'撤离点',x,y-75,'#91ffd9');return}
  if(o.done&&k==='npc')return;
  if(k==='npc'){if(g.rescuing===o)rescueZone(o);sprite(suit,x+(g.rescuing===o?-30:0),y,1.68,-1,{...base,o:'#53d697',r:'#25877a',d:'#155256',y:'#8aefbc'});glow(x,y-28,32,'#58ffc13e');if(g.rescuing!==o)label(o.f===1?'医护员':'通讯员',x,y-70,'#7fffc4');return}
  let quality=grade(o),color=o.done?'#516880':tints[quality];

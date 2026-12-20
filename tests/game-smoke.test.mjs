@@ -528,3 +528,21 @@ test('gold exchange rejects insufficient balances and debits once',()=>{
  assert.ok(buy(bank,1));assert.equal(buy(bank,1),false);
  assert.deepEqual(bank,{diamonds:0,coins:520})
 });
+
+test('rescue waits for game time, survives leaving the station and requires a safe return',()=>{
+ const src=scripts[0][1],g={returning:true,batteries:9,rescue:2,hp:1,f:3,x:10,exitX:10,t:50};
+ let saves=0,open=false;
+ const call=new Script(src.slice(src.indexOf('const rescueWait='),src.indexOf('function shiftTick('))+';callRescue').runInNewContext({g,NEED:9,abs:Math.abs,shared:()=>open,remember(){saves++},toast(){},tone(){}});
+ assert.equal(call(),false);assert.equal(saves,0);
+ open=true;assert.equal(call(),false);assert.equal(g.arrival,71);
+ g.t=70.99;assert.equal(call(),false);
+ g.t=71;g.f=2;assert.equal(call(),false);
+ g.f=3;g.climb=true;assert.equal(call(),false);
+ g.climb=false;assert.equal(call(),true);assert.equal(saves,1);
+});
+
+test('quick pack prefers higher rarity and keeps overflow intact',()=>{
+ const src=scripts[0][1],g={pending:[{k:1,n:5},{k:2,n:3}],cargo:[]};
+ const pack=new Script(src.slice(src.indexOf('function packWaiting('),src.indexOf('function drawPack('))+';packWaiting').runInNewContext({g,byQuality:(a,b)=>b.k-a.k,capBag:()=>1,packSync(){},fillSlots(list,k,n){if(list.length)return n;list.push(k);return n-2}});
+ assert.equal(pack(),2);assert.deepEqual(g.cargo,[2]);assert.deepEqual(g.pending.map(o=>o.n),[5,1]);assert.equal(pack(),0);
+});
