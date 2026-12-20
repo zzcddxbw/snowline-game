@@ -589,3 +589,18 @@ test('failed trail autosave warns the player and retries without changing the pr
  assert.equal(remember(),false);assert.equal(g.autoTime,70);assert.equal(stored,'previous checkpoint');assert.match(messages[0],/保存失败/);
  fail=false;g.t=70;assert.equal(remember(),true);assert.equal(g.autoTime,85);assert.equal(JSON.parse(stored).weapon,'test');assert.equal(messages.length,1);
 });
+
+test('all 26 relics use unique scalable silhouettes in the inventory and battle',()=>{
+ const src=scripts[0][1];
+ const art=new Script(src.slice(src.indexOf('function inkArt('),src.indexOf('function paintIcon('))+';({inkArt,gunPic})').runInNewContext({});
+ const icons=Array.from({length:26},(_,i)=>art.gunPic(i));
+ assert.equal(new Set(icons).size,26);
+ for(const [id,svg] of icons.entries()){
+  assert.ok(svg.includes(art.inkArt(id)));
+  assert.match(svg,/viewBox="0 0 64 64"/);
+  assert.doesNotMatch(svg,/NaN|undefined|crispEdges/);
+ }
+ assert.match(src,/art\['arm'\+a.id\]=inkArt\(a.id\)/);
+ assert.match(src,/paintIcon\('arm'\+g.arm.id/);
+ assert.match(src,/paintIcon\('arm'\+a.id/)
+});
