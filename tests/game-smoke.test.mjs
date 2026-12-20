@@ -201,3 +201,38 @@ test('vault choice checkpoints the reward and chest together exactly once', () =
   assert.equal(saved.items[0].done,true);
   assert.equal(g.mods.length,1);
 });
+
+test('rescue warning prioritizes the earliest reachable cast and cues a ready bark', () => {
+  const src = scripts[0][1];
+  const ui = {};
+  const late = {f:0,x:80,hp:10,cast:1.3,elite:true};
+  const soon = {f:0,x:75,hp:10,cast:.5};
+  const g = {f:0,t:10,cool:6,barkTime:0,foes:[
+    {...late,x:150,cast:.1}, {...late,climb:{},cast:.2},
+    {...late,hp:0,cast:.3}, {...late,f:1,cast:.4}, late, soon
+  ]};
+  const ctx = {g, perfectWindow:.5, round:Math.round, canTargetEnemy:e=>e.x<100,
+    $:id=>ui[id]??={style:{},dataset:{},setAttribute(){}}};
+  const start = src.indexOf('function skillUI(');
+  const refresh = new Script(src.slice(start,src.indexOf('function dropped(',start)) +
+    '\nskillUI').runInNewContext(ctx);
+  refresh();
+  assert.match(ui.signal.textContent,/薄荷怪.*0\.5s/);
+  assert.equal(ui.barkLabel.textContent,'完美打断');
+  g.barkTime=.2;
+  refresh();
+  assert.equal(ui.bark.disabled,true);
+  assert.match(ui.signal.textContent,/离开红区/);
+  g.barkTime=0;
+  soon.cast=0;
+  refresh();
+  assert.equal(ui.barkLabel.textContent,'打断');
+  late.cast=0;
+  refresh();
+  assert.equal(ui.barkLabel.textContent,'吠叫');
+  g.climb={};
+  soon.cast=.3;
+  refresh();
+  assert.equal(ui.barkLabel.textContent,'攀爬');
+  assert.notEqual(ui.signal.className,'precise');
+});
