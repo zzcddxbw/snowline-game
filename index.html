@@ -1880,7 +1880,7 @@ function remember(){
   d.droneBeam=0;d.follow=false;
   localStorage.setItem(runKey,JSON.stringify(d));
   g.autoTime=g.t+15;return true
- }catch(e){g.autoTime=g.t+30;return false}
+ }catch(e){g.autoTime=g.t+30;toast('行动进度保存失败 · 请勿关闭游戏，稍后重试');return false}
 }
 function savedTrail(){
  try{

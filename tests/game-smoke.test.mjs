@@ -580,3 +580,12 @@ test('save status recovers independently for profile and archive writes',()=>{
  failed.clear();assert.equal(api.storeBook(),true);assert.equal(api.status(),true);
  assert.deepEqual(JSON.parse(stored.get('snow-7-v1')),profile);assert.deepEqual(JSON.parse(stored.get('snow-echo-13')),book);
 });
+
+
+test('failed trail autosave warns the player and retries without changing the previous checkpoint',()=>{
+ const src=scripts[0][1],g={arm:{id:'test'},items:[],hp:10,t:40},messages=[];
+ let fail=true,stored='previous checkpoint';
+ const remember=new Script(src.slice(src.indexOf("const runKey='snowline-trail-17'"),src.indexOf('function savedTrail()'))+';remember').runInNewContext({g,state:'run',toast:m=>messages.push(m),localStorage:{setItem(k,v){if(fail)throw Error('storage unavailable');stored=v}}});
+ assert.equal(remember(),false);assert.equal(g.autoTime,70);assert.equal(stored,'previous checkpoint');assert.match(messages[0],/保存失败/);
+ fail=false;g.t=70;assert.equal(remember(),true);assert.equal(g.autoTime,85);assert.equal(JSON.parse(stored).weapon,'test');assert.equal(messages.length,1);
+});
