@@ -189,10 +189,14 @@ h2:before{content:"";width:25px;height:16px;background:repeating-linear-gradient
 #home .brand{background:#11271bbf;padding:4px 10px 4px 7px;color:#ffe7bc;border:1px solid #ffd18c55;border-radius:5px;font-weight:800;min-height:40px;font-size:14px;gap:6px}
 #home .brand svg{width:26px;height:26px}
 #logbook span{color:#ffc681;font-size:20px}
-.stamps,.journal{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#panel.journal{display:flex;flex-direction:column;overflow:hidden;min-width:0}
+#panel.journal>h2,#panel.journal>button{flex:none}
+.journalBody{overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;min-height:0}
+.journalBody .stamps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.stamps,.journalRow{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .stamps{margin:8px 0 20px}.stamps div{text-align:center;flex:1;padding:13px 3px;background:#091929;font-weight:bold;font-size:15px;border-radius:5px}
 .stamps svg{display:block;margin:0 auto 8px;width:25px;height:25px}
-.stamps small{color:inherit;font-size:12px}.journal span{color:#bad4e5;font-size:13px}
+.stamps small{color:inherit;font-size:12px}.journalRow span{color:#bad4e5;font-size:13px}
 @media(max-width:420px){#supplies .stat{margin-right:4px}#bark{margin-right:5px}.tag i{margin-right:7px}}
 #goal,#signal,#toast{pointer-events:none}
 #signal.precise{background:#6c431e;color:#fff3be;border-color:#ffdb70}
@@ -3008,8 +3012,8 @@ function pressure(dt){
  }
 }
 function journal(){
- const built=[0,1].map(i=>'<div class="journal"><b>'+(i?'暴雪':'常规')+'</b><span>'+(book.expedition[i]?'最快 '+timeStr(book.expedition[i]):'尚未全员撤离')+'</span></div><div class="stamps">'+tags.map((t,k)=>{const earned=book.marks&stamp(k,!!i);return '<div style="color:'+(earned?t.c:'#8b9ba5')+'">'+icon(t.icon)+t.name+'<small>'+(earned?'已点亮':'待点亮')+'</small></div>'}).join('')+'</div>').join('');
- modal('journal','搜救档案','<p>全员撤离 <b>'+profile.wins+'</b> 次　最高连击 <b>'+book.best+'</b></p>'+built+'<small>使用对应流派全员撤离即可点亮。</small><br>',[['关闭档案',()=>{close();$('home').hidden=false;$('game').hidden=true},'primary']])
+ const built=[0,1].map(i=>'<div class="journalRow"><b>'+(i?'暴雪':'常规')+'</b><span>'+(book.expedition[i]?'最快 '+timeStr(book.expedition[i]):'尚未全员撤离')+'</span></div><div class="stamps">'+tags.map((t,k)=>{const earned=book.marks&stamp(k,!!i);return '<div style="color:'+(earned?t.c:'#8b9ba5')+'">'+icon(t.icon)+t.name+'<small>'+(earned?'已点亮':'待点亮')+'</small></div>'}).join('')+'</div>').join('');
+ modal('journal','搜救档案','<div class="journalBody"><p>全员撤离 <b>'+profile.wins+'</b> 次　最高连击 <b>'+book.best+'</b></p>'+built+'<small>使用对应流派全员撤离即可点亮。</small></div>',[['关闭档案',menu,'primary']])
 }
 $('logbook').onclick=journal;
 

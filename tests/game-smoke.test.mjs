@@ -361,3 +361,10 @@ test('single rescue lobby keeps the three support actions and removes night defe
   assert.doesNotMatch(html,/守夜|watchNext|id="watch"|resumeWatch|sendWave\(/);
   assert.match(html,/\$\('play'\)\.onclick=rescueEntry/);
 });
+
+test('journal scrolls its contents separately from the close button',()=>{
+  assert.match(html,/#panel\.journal\{[^}]*flex-direction:column/);
+  assert.match(html,/\.journalBody\{[^}]*overflow-y:auto/);
+  assert.match(html,/\.stamps,\.journalRow\{/);
+  assert.match(html,/搜救档案','<div class="journalBody">.*<\/div>',\[\['关闭档案',menu,'primary'/);
+});
