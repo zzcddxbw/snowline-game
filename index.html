@@ -3286,15 +3286,18 @@ function label(str,x,y,c='#ebfaff',size=12,bg=true){
  if(bg){let width=ctx.measureText(str).width+10;box(x-width/2,y-size*.72,width,size*1.45,'#071225e8')}
  ctx.fillStyle=c;ctx.fillText(str,x,y+.5)}
 const rescueViewGain=1.08, rescueActorScale=.90;
+function rescueScale(width,height){
+ // Keep portrait framing, then widen gradually as more horizontal space opens up.
+ const aspect=width/height;
+ const span=Math.max(235,Math.min(520*aspect,416+180*(aspect-.8)));
+ return Math.min(width/span,height/280)/rescueViewGain
+}
 function resize(){resetStick();
  portrait=innerWidth/innerHeight<.8;let res=Math.max(1.45,Math.min(innerHeight/290,innerWidth/330));
  W=art.width=back.width=round(innerWidth/res);H=art.height=back.height=round(innerHeight/res);landscape();
  if(g){let rect=world.getBoundingClientRect();$('toast').style.bottom='calc(var(--bottom) + '+(rect.height>rect.width*1.32?'46':'12')+'px)';let dpi=Math.min(devicePixelRatio||1,2);
  world.width=round(rect.width*dpi);world.height=round(rect.height*dpi);
- scale=rect.height<=510?Math.min(world.height/198,world.width/525):Math.min(world.height/221,Math.max(world.width/871,Math.min(world.width/309,world.height/(portrait?505:455))));
- if(!g.watch)scale=portrait?Math.min(world.width/235,world.height/520):Math.min(Math.max(world.width/1675,Math.min(world.width/1215,world.height/167)),world.height/113);
- if(!g.watch)scale/=rescueViewGain;
- if(g.watch)scale=Math.min(world.height/175,Math.max(world.width/820,world.width/(portrait?303:585)));
+ scale=g.watch?Math.min(world.height/175,Math.max(world.width/820,world.width/(portrait?303:585))):rescueScale(world.width,world.height);
  vw=world.width/scale;vh=world.height/scale;camera(true);if(g.watch)bakeRidge();else{cacheRoom();cacheSky()}draw()}
 }
 function camera(jump=false){
@@ -3303,7 +3306,7 @@ function camera(jump=false){
  if(!g.watch){
   const level=g.f+(g.climb?(g.climb.to-g.f)*g.climb.time/.57:0);
   // Bias tall screens towards the building, including during stair travel.
-  const bias=portrait?clamp(vh*.18-35,0,84):0;
+  const bias=clamp(vh*.18-35,0,84)*clamp((vh-365)/175,0,1);
   yy=floor(level)-vh*.5-35-bias*clamp(1.5-level,-1,1)
  }
  cam+=(xx-cam)*(jump?1:.105);cy+=(yy-cy)*(jump?1:.09)
