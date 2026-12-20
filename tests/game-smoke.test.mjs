@@ -31,3 +31,10 @@ test('touch controls clean up interrupted pointer gestures', () => {
 test('an app switch pauses an active rescue run', () => {
   assert.match(html, /document\.addEventListener\('visibilitychange',[\s\S]{0,100}if\(document\.hidden&&state==='run'\)pause\(\)/);
 });
+
+test('special vault copy matches its one-choice high-quality reward', () => {
+  assert.match(html, /从最多三项高品质强化中选择一项/);
+  assert.doesNotMatch(html, /获得全部可用强化各一次/);
+  assert.match(html, /slice\(0,Math\.min\(3,pool\.length\)\)/);
+  assert.match(html, /选择一项高品质强化/);
+});
