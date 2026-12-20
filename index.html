@@ -554,6 +554,26 @@ main{--rail:48px;--wallet:44px}
 #panel .artNav button{min-height:44px}
 #home .portrait{width:min(94vw,48vh);max-width:100%}
 @media(max-height:530px) and (min-aspect-ratio:1/1){#home .portrait{width:100%}}
+#panel .offer{display:flex;flex-direction:column;gap:4px;border:2px solid #171412;border-radius:7px;background:var(--grain),radial-gradient(ellipse at 50% 38%,#ffffff33,transparent 70%),var(--bg);padding:7px 3px 4px;margin:0;box-shadow:inset 0 0 0 2px #fff4bf33}
+#panel .offer b{font-size:clamp(12px,3.7vw,16px);color:#fff7dd;text-shadow:0 2px #302519}
+#panel .offer small{color:#fff;font-size:12px;margin:0}
+#panel .offer .gunPic{width:85%;height:48px;max-height:none;filter:drop-shadow(0 3px 1px #0007)}
+#panel .offer strong,#panel #reroll,#panel #harvest{font-size:14px;font-weight:900;border-radius:5px;padding:5px 0;border:2px solid #2e2014;background:#ffbf60;color:#322112;min-height:36px;display:flex;justify-content:center;align-items:center;gap:5px;width:100%}
+#panel .gift{--bg:#397360}
+#panel .gift>.cash{width:42px;height:42px;margin:3px}
+#panel .gift strong,#panel #reroll{background:#95eadb}
+#panel .offer:disabled{opacity:.87;filter:none}
+#panel .offer:disabled strong{background:#c8bb9e}
+.swapLine{display:flex;align-items:center;justify-content:space-between;font-size:13px;color:#ffdea4}
+#panel #reroll{width:auto;padding:4px 9px;margin:0;font-size:12px}
+#panel #reroll:disabled,#panel #harvest:disabled{opacity:1;background:#4b483b;color:#e0d7bd}
+#panel #harvest{margin:8px 0;min-height:42px}
+#panel .rooms .bin{width:98%;padding:6px 1px;font-size:clamp(10px,3vw,13px);font-weight:700;color:#fff0c4;background:linear-gradient(90deg,#346956 var(--fill,0%),#292c27 var(--fill,0%));border:1px solid #6e6b51;border-radius:4px}
+.received{font-size:14px;font-weight:bold;color:#a5f4c9;animation:arrive .28s ease-out}
+@keyframes arrive{from{opacity:.3;transform:translateY(5px)}}
+#panel #toBoxes{background:#624c2c;color:#ffdfa1;width:auto;font-size:13px;margin:0;border:1px solid #ba9453;min-height:38px;padding:3px 7px;border-radius:5px}
+#panel #harvest{position:sticky;top:0;z-index:2;box-shadow:0 2px 5px #100e09aa}
+@media(max-width:340px){#panel #reroll{padding:4px}.swapLine{font-size:12px}}
 </style></head><body>
 <main>
 <canvas id="art"></canvas>
@@ -1594,7 +1614,7 @@ function payRequest(i){
 function improve(i){
  let h=profile.camp,[k,,,base]=bases[i],lv=h[k],cost=base+lv*94;
  if(state!=='camp'||lv>=3||profile.fund<cost||k==='kennel'&&!profile.reunions)return;
- profile.fund-=cost;h[k]++;save();tone(340,.3,.09,1040);basePage(0)
+ tickShop();profile.fund-=cost;h[k]++;save();tone(340,.3,.09,1040);basePage(0)
 }
 function homeScene(){
  let h=profile.camp,s='<svg class="village" viewBox="0 0 328 90" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges" aria-label="雪山营地">';
@@ -1631,17 +1651,17 @@ function homeScene(){
  if(profile.reunions){r(299,72,12,7,'#b66c33');r(306,68,8,8,'#ffba5e');r(310,70,2,2,'#211d29');r(305,74,6,2,'#30c8cd');r(296,70,3,5,'#ffcf73')}
  return s+'</svg>'
 }
-function basePage(page=0){
+function basePage(page=0,note=''){
  let h=profile.camp;
  const tasks=requestList(),due=tasks.filter((q,i)=>q[2]>=q[3]&&!h.claimed.includes(i)).length;
  let html=homeScene()+'<div class="campFunds"><strong>零件 '+profile.fund+'</strong><span>小栗归队 '+(profile.reunions||0)+' 次</span></div>'+
  '<div class="rack">'+['营建设施','武器精通','委托'+(due?' •'+due:''),'装备'].map((s,i)=>'<button id="baseTab'+i+'" class="'+(page===i?'on':'')+'">'+s+'</button>').join('')+'</div>';
  let events=[['bankButton',()=>bankView()]];html+='<button id="bankButton" class="dark">营地仓库　金币 '+profile.bank.coins+'　钻石 '+profile.bank.diamonds+'</button>';
  if(page===0){
-  html+='<small>升级设施点亮营地 · 每座最高 3 级</small><div class="rooms">';
+  html+='<button id="harvest">一键收取营地物资</button><div class="received" role="status">'+note+'</div><small>前台生产 · 最多存 5 批 · 每级提速 25%</small><div class="rooms">';
   bases.forEach(([k,name,desc,n,color],i)=>{
    const lv=h[k],price=n+94*lv,locked=i===3&&!profile.reunions;
-   html+='<button id="facility'+i+'" class="campRow" style="--tone:'+color+'" '+(locked||lv===3||price>profile.fund?'disabled':'')+'>'+facilityScene(i)+'<span>'+name+'　Lv.'+lv+'<small>'+(locked?'先救回一楼的幼犬并全员撤离':desc)+'</small></span><em>'+(locked?'未解锁':lv===3?'满级':price+' 零件')+'</em></button>';
+   html+='<button id="facility'+i+'" class="campRow" style="--tone:'+color+'" '+(locked||lv===3||price>profile.fund?'disabled':'')+'>'+facilityScene(i)+'<span>'+name+'　Lv.'+lv+'<small>'+(locked?'先救回一楼的幼犬并全员撤离':desc)+'</small></span><em>'+(locked?'未解锁':lv===3?'满级':price+' 零件')+'</em><div class="bin" id="bin'+i+'"></div></button>';
    events.push(['facility'+i,()=>improve(i)])
   })
   html+='</div>'
@@ -1661,6 +1681,14 @@ function basePage(page=0){
   })
  }
  modal('camp','七号营地',html,[['返回营火',menu,'primary']]);
+ if(page===0){
+  $('harvest').onclick=()=>{
+   const y=$('panel').scrollTop;
+   tickShop();const got=collectStock();if(!got.length)return;
+   tone(720);basePage(0,got.join('　'));$('panel').scrollTop=y;campBadge()
+  };
+  refreshBins()
+ }
  for(let [key,fn] of events)$(key).onclick=fn;
  for(let i=0;i<4;i++)$('baseTab'+i).onclick=()=>i===3?gear():basePage(i)
 }
@@ -1763,8 +1791,7 @@ function stash(){
  else modal('pause','保存失败','<p>设备存储空间可能不足，进度仍在本次游戏中。</p>',[['返回战斗',close]])
 }
 function markHome(){
- let ready=requestList().some((q,i)=>q[2]>=q[3]&&!profile.camp.claimed.includes(i));
- $('gear').classList.toggle('lit',ready);dashboard('home');showStation(chapter)
+ campBadge();dashboard('home');showStation(chapter)
 }
 
 const stations=[
@@ -2839,6 +2866,98 @@ function randomArt(q){
  const pool=arms.filter(a=>rarityOf(a.id)===q);
  return pool[Math.floor(Math.random()*pool.length)].id
 }
+// Store progress as fractions of a production cycle. Upgrades only affect future time.
+const outputRules=[['金币',60,15],['零件',120,2],['钻石',300,1],['碎片',180,1]];
+function stock(){
+ return profile.production??=[0,0,0,0]
+}
+function cycleMs(i){
+ return outputRules[i][1]*1000/(1+.25*profile.camp[bases[i][0]])
+}
+function produce(ms){
+ const bins=stock();
+ outputRules.forEach((_,i)=>{
+  if(i!==3||profile.reunions)bins[i]=Math.min(5,bins[i]+ms/cycleMs(i))
+ })
+}
+function readyStock(){return stock().some(v=>v>=1)}
+function collectStock(){
+ const got=[];
+ stock().forEach((v,i)=>{
+  const batches=Math.floor(v);
+  if(!batches)return;
+  stock()[i]-=batches;
+  const [name,,size]=outputRules[i],n=size*batches;
+  if(i===0)profile.bank.coins+=n;
+  if(i===1)profile.fund+=n;
+  if(i===2)profile.bank.diamonds+=n;
+  if(i===3){
+   for(let j=0;j<n;j++){
+    const id=randomArt(chestTier(false,Math.random()));
+    grant(id,1);got.push(arms[id].name+'碎片 +1')
+   }
+  }else got.push(name+' +'+n)
+ });
+ if(got.length)save();
+ return got
+}
+function refreshBins(){
+ const btn=$('harvest');
+ if(!btn||state!=='camp')return;
+ btn.disabled=!readyStock();
+ outputRules.forEach(([name,,size],i)=>{
+  const v=stock()[i],count=Math.floor(v);
+  const el=$('bin'+i);
+  if(i===3&&!profile.reunions){el.textContent='救回小栗后开启生产';return}
+  el.style.setProperty('--fill',v*20+'%');
+  el.textContent=name+' '+count*size+'/'+5*size+' · '+(v>=5?'已满':timeStr(Math.ceil((1-v+count)*cycleMs(i)/1000)))
+ })
+}
+function campBadge(){
+ const due=requestList().some((q,i)=>q[2]>=q[3]&&!profile.camp.claimed.includes(i));
+ $('gear').classList.toggle('lit',readyStock()||due)
+}
+// A daily assortment stays fixed across reloads. Refresh only rotates paid slots.
+function assortment(d,previous=[]){
+ if(!d.offers){
+  const used=new Set();
+  d.offers=[0,0,1,1,Math.random()<.12?3:2].map((q,i)=>{
+   const pool=arms.filter(a=>rarityOf(a.id)===q&&!used.has(a.id));
+   const fresh=pool.filter(a=>!previous.some(o=>o.id===a.id));
+   const choices=fresh.length?fresh:pool;
+   const id=choices[Math.floor(Math.random()*choices.length)].id;
+   used.add(id);
+   return {id,n:[2,3,2,3,1][i],currency:i<3?'coins':'diamonds',price:[60,85,110,10,q===3?24:8][i]}
+  });
+  save()
+ }
+ return d.offers
+}
+function buyOffer(day,i){
+ const d=daily();
+ if(d!==day)return false;
+ if(i===-1){
+  if(d.gift)return false;
+  d.gift=true;profile.bank.coins+=60
+ }else{
+  const o=d.offers?.[i];
+  if(!o||o.sold||profile.bank[o.currency]<o.price)return false;
+  profile.bank[o.currency]-=o.price;grant(o.id,o.n);o.sold=true
+ }
+ save();return true
+}
+function rotateOffers(day){
+ const d=daily();
+ if(d!==day||d.rotated||d.ms<600000)return false;
+ const previous=d.offers;d.rotated=true;delete d.offers;assortment(d,previous);return true
+}
+function counter(d){
+ const cards=assortment(d).map(({id,n,currency,price,sold},i)=>{
+  const coin=currency==='coins';
+  return '<button id="deal'+i+'" class="offer q'+rarityOf(id)+'" '+(sold||profile.bank[currency]<price?'disabled':'')+'><b>'+arms[id].name+'</b>'+gunPic(id)+'<small>专属碎片 × '+n+'</small><strong>'+(sold?'已售罄':'<i class="'+(coin?'cash':'gem')+'"></i> '+price)+'</strong></button>'
+ }).join('');
+ return '<div class="swapLine"><span>零点更新</span><button id="toBoxes">去开箱 ↓</button><button id="reroll" disabled></button></div><div class="dailyGrid"><button class="offer gift" id="deal-1" '+(d.gift?'disabled':'')+'><b>每日赠礼</b><i class="cash"></i><small>金币 × 60</small><strong>'+(d.gift?'已领':'免费领取')+'</strong></button>'+cards+'</div>'
+}
 const prizes=[[1,80,2],[5,150,4],[10,200,8],[20,300,12],[40,500,20]];
 function daily(now=new Date()){
  const key=now.toDateString();
@@ -2862,15 +2981,21 @@ function openChest(rare){
 let shopStamp=Date.now(),shopVisible=!document.hidden,shopTicks=0;
 function tickShop(){
  const now=Date.now(),d=daily(new Date(now)),mid=new Date(now).setHours(0,0,0,0);
- if(shopVisible)d.ms+=Math.max(0,now-Math.max(mid,shopStamp));
+ if(shopVisible){
+  d.ms+=Math.max(0,now-Math.max(mid,shopStamp));
+  if(profile.camp)produce(Math.max(0,now-shopStamp))
+ }
+ if(profile.camp&&!$('home')?.hidden){refreshBins();campBadge()}
  shopVisible=!document.hidden;shopStamp=now;
  if(!shopVisible||++shopTicks%10===0)save();
  if($('clockDay')&&state==='shop'){
   if($('clockDay').dataset.day!==d.key){shop();return}
+  $('reroll').disabled=!!d.rotated||d.ms<600000;
+  $('reroll').textContent=d.rotated?'今日已换货':d.ms>=600000?'免费换货一次':timeStr(Math.ceil((600000-d.ms)/1000))+'后换货';
   $('clockDay').textContent='今日前台 '+timeStr(Math.floor(d.ms/1000))+' · 零点刷新';
   prizes.forEach(([m],i)=>{$('day'+i).disabled=d.ms<m*60000||d.claimed.includes(i)})
  }
- $('market').classList.toggle('lit',prizes.some(([m],i)=>d.ms>=60000*m&&!d.claimed.includes(i)))
+ $('market').classList.toggle('lit',!d.gift||prizes.some(([m],i)=>d.ms>=60000*m&&!d.claimed.includes(i)))
 }
 function chestPic(rare){
  const c=rare?'#83efff':'#ffd477',d=rare?'#365ba3':'#9b502b';
@@ -2893,15 +3018,22 @@ function revealChest(rare){
   setTimeout(()=>{if(el.isConnected)tone(530+q*100,.32,.05,920+q*200)},360)
  }
 }
-function shop(receipt){
+function shop(receipt,note=''){
  const d=daily(),h=profile.bank;
  const result=receipt?'<div class="won" style="color:'+hues[receipt.q]+'">'+gunPic(receipt.id)+rarity[receipt.q]+' · '+arms[receipt.id].name+'碎片 × '+receipt.n+'　共 '+pieces(receipt.id)+'</div>':'<small>每箱随机获得一种法器的专属碎片</small>';
  const boxes=[false,true].map((r,i)=>'<button class="dark" id="boxBuy'+i+'" '+(r?h.diamonds<20?'disabled':'':h.coins<150?'disabled':'')+'>'+chestPic(r)+'<b>'+(r?'高级箱 · 8 片':'普通箱 · 3 片')+'</b><span>'+(r?'20 钻石':'150 金币')+'</span><small>'+(r?'42 / 32 / 20 / 6%':'65 / 25 / 9 / 1%')+'</small></button>').join('');
  const rows=prizes.map(([m,c,v],i)=>'<div class="dailyRow"><b>'+m+' 分钟</b><span><i class="cash"></i>'+c+'</span><span><i class="gem"></i>'+v+'</span><button id="day'+i+'" disabled>'+(d.claimed.includes(i)?'已领':'领取')+'</button></div>').join('');
- modal('shop','每日补给','<div id="clockDay"></div><div class="dailyGrid">'+rows+'<div class="dailyRow"><b>今日进度</b>'+chestPic(true)+'<span>'+d.claimed.length+' / '+prizes.length+'</span></div></div><div class="ribbon">法器宝箱</div>'+result+'<div class="boxes">'+boxes+'</div><small>掉率顺序为绿、蓝、紫、金，同品质等概率</small>',[['法器收藏',()=>arsenalPage('shop'),'dark'],['返回',menu,'dark']]);
+ modal('shop','特惠商店',counter(d)+'<div class="received" role="status">'+note+'</div><div class="ribbon">在线补给</div><div id="clockDay"></div><div class="dailyGrid">'+rows+'<div class="dailyRow"><b>今日进度</b>'+chestPic(true)+'<span>'+d.claimed.length+' / '+prizes.length+'</span></div></div><div class="ribbon">法器宝箱</div>'+result+'<div class="boxes">'+boxes+'</div><small>掉率顺序为绿、蓝、紫、金，同品质等概率</small>',[['法器收藏',()=>arsenalPage('shop'),'dark'],['返回',menu,'dark']]);
  if(receipt)$('panel').querySelector('.won').scrollIntoView({block:'center'});
  $('clockDay').dataset.day=d.key;
- prizes.forEach((_,i)=>$('day'+i).onclick=()=>{if(claim(i)){tone(760);shop()}});
+ for(let i=-1;i<5;i++)$('deal'+i).onclick=()=>{
+  if(!buyOffer(d,i)){shop();return}
+  tone(780);const o=d.offers[i];
+  shop(null,i<0?'金币 +60':arms[o.id].name+'碎片 +'+o.n+' · 现有 '+pieces(o.id)+' 片')
+ };
+ $('toBoxes').onclick=()=>$('panel').querySelector('.boxes').scrollIntoView({block:'center'});
+ $('reroll').onclick=()=>{if(rotateOffers(d))shop(null,'新货已到 · 免费赠礼每日限领一次')};
+ prizes.forEach((_,i)=>$('day'+i).onclick=()=>{if(claim(i)){const y=$('panel').scrollTop;tone(760);shop();$('panel').scrollTop=y}});
  for(let i of [0,1])$('boxBuy'+i).onclick=()=>revealChest(i);
  tickShop()
 }

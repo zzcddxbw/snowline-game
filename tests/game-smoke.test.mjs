@@ -388,3 +388,42 @@ test('station selection survives browsing the shop and collection and respects l
  saved={weapon:0};api.showStation(2);api.rescueEntry();
  assert.equal($('test').mode,'savedTrail');
 });
+
+function supplyEconomy(){
+ const profile={camp:{bed:0,lab:0,grid:0,kennel:0},fund:0,bank:{coins:0,diamonds:0}};
+ const arms=Array.from({length:16},(_,id)=>({id,name:'tool'+id}));
+ const src=scripts[0][1];
+ const api=new Script(src.slice(src.indexOf('profile.pieces='),src.indexOf('function chestPic('))+
+ ';({produce,collectStock,stock,cycleMs,assortment,daily,buyOffer,rotateOffers,totalPieces,pieces})').runInNewContext({
+  profile,arms,rarityOf:id=>id%4,bases:[['bed'],['lab'],['grid'],['kennel']],save(){},document:{hidden:false}
+ });
+ return {profile,...api}
+}
+
+test('facility stores cap at five batches, preserve partial work, gate companion and pay once',()=>{
+ const a=supplyEconomy(),p=a.profile;
+ a.produce(90000);a.collectStock();
+ assert.equal(p.bank.coins,15);assert.equal(a.stock()[0],.5);
+ p.camp.bed=1;
+ assert.equal(a.cycleMs(0),48000);
+ a.produce(24000);a.collectStock();assert.equal(p.bank.coins,30);
+ a.produce(3600000);a.collectStock();
+ assert.equal(p.bank.coins,105);assert.equal(p.bank.diamonds,5);assert.equal(p.fund,10);
+ assert.equal(a.totalPieces(),0);assert.equal(a.collectStock().length,0);
+ p.reunions=1;a.produce(180000);a.collectStock();assert.equal(a.totalPieces(),1);
+});
+
+test('shop enforces funds, daily limits, individual fragments, one timed swap and day rollover',()=>{
+ const a=supplyEconomy(),d=a.daily(),offers=a.assortment(d);
+ assert.equal(new Set(offers.map(o=>o.id)).size,5);
+ assert.equal(a.buyOffer(d,0),false);
+ assert.equal(a.buyOffer(d,-1),true);assert.equal(a.buyOffer(d,-1),false);
+ assert.equal(a.buyOffer(d,0),true);assert.equal(a.pieces(offers[0].id),2);
+ assert.equal(a.totalPieces(),2);assert.equal(a.profile.bank.coins,0);
+ a.profile.bank.coins=200;
+ assert.equal(a.buyOffer(d,0),false);assert.equal(a.rotateOffers(d),false);
+ d.ms=600000;assert.equal(a.rotateOffers(d),true);assert.equal(a.rotateOffers(d),false);
+ assert.equal(a.buyOffer(d,-1),false);assert.notEqual(d.offers[0].id,offers[0].id);
+ d.key='yesterday';assert.equal(a.buyOffer(d,1),false);
+ assert.equal(a.buyOffer(a.daily(),-1),true);
+});
