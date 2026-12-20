@@ -353,5 +353,11 @@ test('every third depleted rescue crate grants two matching pieces only once',()
   assert.equal(g.clearedBoxes,i);assert.equal(drops.length,Math.floor(i/3))
  }
  assert.deepEqual(drops,[[4,2,0],[4,2,0]]);
- g.watch=true;finish({done:true});assert.equal(g.clearedBoxes,6)
+});
+
+test('single rescue lobby keeps the three support actions and removes night defence',()=>{
+  const menu=html.split('<div id="menu">')[1].split('</div>')[0];
+  assert.deepEqual([...menu.matchAll(/id="(\w+)"/g)].map(m=>m[1]),['play','market','gear','help']);
+  assert.doesNotMatch(html,/守夜|watchNext|id="watch"|resumeWatch|sendWave\(/);
+  assert.match(html,/\$\('play'\)\.onclick=rescueEntry/);
 });

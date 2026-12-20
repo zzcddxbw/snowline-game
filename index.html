@@ -194,44 +194,12 @@ h2:before{content:"";width:25px;height:16px;background:repeating-linear-gradient
 .stamps svg{display:block;margin:0 auto 8px;width:25px;height:25px}
 .stamps small{color:inherit;font-size:12px}.journal span{color:#bad4e5;font-size:13px}
 @media(max-width:420px){#supplies .stat{margin-right:4px}#bark{margin-right:5px}.tag i{margin-right:7px}}
-#watch{background:linear-gradient(115deg,#113d49,#124349 55%,#106253);border:2px solid #6dead4;border-radius:5px;color:#d2fff0;font-size:18px;letter-spacing:2px;font-weight:900;box-shadow:inset 0 -3px #072c36,0 3px #051d26;gap:6px;min-height:52px}
-#watch svg{color:#8fffd0}
-#menu{grid-template-columns:1fr 1fr;column-gap:10px;row-gap:12px}
-#menu #play,#menu #watch{grid-column:auto;min-height:54px;margin:0;font-size:18px;letter-spacing:1px;padding:5px;gap:4px}
-#menu #play svg,#menu #watch svg{width:20px}
-.watchcard{display:flex;align-items:center;color:#d2fff1;padding:12px 14px;gap:12px;background:linear-gradient(115deg,#0a2d43,#0e5459);border:1px solid #56aaab;font-weight:800}
-.skylogo{font-size:32px;color:#a0ffe9;padding-right:9px}
-#beaconHP{color:#94ffdc;font-weight:bold;font-size:14px;display:none}
-.watching #beaconHP{display:inline}
-.watching #supplies{display:none}
 #goal,#signal,#toast{pointer-events:none}
-.watching #action:not(:disabled){background:#86f4d4;border-color:#c9ffed;box-shadow:0 4px #258b81,inset 0 -3px #60d5b5}
-.watching #action:disabled{color:#95d4d8}
 #signal.precise{background:#6c431e;color:#fff3be;border-color:#ffdb70}
-#panel.rest button.choice{padding:10px}
-@media (max-width:365px),(max-height:510px){#menu #play,#menu #watch{font-size:15px;min-height:43px}#menu{gap:9px}}
-@media(max-height:510px) and (min-width:600px){
- #panel.rest,#panel.brief{display:grid;grid-template-columns:1fr 1.36fr;column-gap:14px;align-items:center;width:min(760px,98%)}
- #panel.rest h2,#panel.rest .medals,#panel.rest p,#panel.brief h2,#panel.brief .watchcard,#panel.brief .kit{grid-column:1}
- #panel.rest button,#panel.brief button,#panel.brief p{grid-column:2}
- #panel.rest h2,#panel.brief h2{grid-row:1}
- #panel.rest .medals,#panel.brief .watchcard{grid-row:2}
- #panel.rest p,#panel.brief .kit{grid-row:3}
- #panel.rest button:nth-of-type(1),#panel.brief p:first-of-type{grid-row:1}
- #panel.rest button:nth-of-type(2),#panel.brief p:last-of-type{grid-row:2}
- #panel.rest button:nth-of-type(3),#panel.brief button.primary{grid-row:3}
- #panel.rest button:nth-of-type(4),#panel.brief button.dark{grid-row:4}
- #panel.brief p:nth-of-type(2){grid-row:4;grid-column:1} #panel.brief button.back{grid-column:1;grid-row:5}
- #panel.rest button,#panel.brief button{margin:3px 0}
- #panel.brief p{font-size:13px;margin:3px 0}
-}
-.watching #beaconHP{margin-right:10px;white-space:nowrap}
-.watching #toast{max-width:96%;font-size:clamp(12px,3.5vw,15px);white-space:normal;text-align:center}
-@media(max-aspect-ratio:4/5){.watching #toast{bottom:calc(var(--bottom) + (100% - var(--top) - var(--bottom)) * .155);transform:translate(-50%,50%)}}
-#game:not(.watching) #goal{pointer-events:auto;cursor:pointer;padding:6px 9px}
-#game:not(.watching) #goal b{margin-right:7px}
-#game:not(.watching) #supplies{column-gap:8px}
-#game:not(.watching) #toast{max-width:95%;white-space:normal;text-align:center}
+#game #goal{pointer-events:auto;cursor:pointer;padding:6px 9px}
+#game #goal b{margin-right:7px}
+#game #supplies{column-gap:8px}
+#game #toast{max-width:95%;white-space:normal;text-align:center}
 #panel.atlas{border-top:3px solid #74e4d3;padding:15px}
 .overview{background:#091726;padding:7px 10px;border-radius:5px}
 .deck{display:flex;align-items:center;font:700 13px monospace;color:#849bb1;height:22px}
@@ -245,16 +213,16 @@ h2:before{content:"";width:25px;height:16px;background:repeating-linear-gradient
 #panel.atlas>button{min-height:40px;padding:6px;margin-top:3px;font-size:15px}
 #panel.atlas button:disabled{opacity:.52}
 @media(max-height:510px){#panel.atlas{width:96%;display:grid;grid-template-columns:1fr 1.3fr;column-gap:16px}#panel.atlas>*{grid-column:1}#panel.atlas .routeList{grid-column:2;grid-row:1/4;margin:0 0 4px}#panel.atlas>button{grid-column:2}#panel.atlas .medals{grid-row:4/6}#panel.atlas h2{font-size:18px}}
-@media(max-width:370px){#game:not(.watching) #goal{font-size:12px}#game:not(.watching) #supplies{font-size:13px}#hud{padding:0 8px}#hp{width:78px}}
-#game:not(.watching) #goal{border-color:#578a99;box-shadow:0 3px #051125}
-#game:not(.watching) #goal:active{background:#1e3c50}
-#game:not(.watching) #supplies{margin-right:7px}
+@media(max-width:370px){#game #goal{font-size:12px}#game #supplies{font-size:13px}#hud{padding:0 8px}#hp{width:78px}}
+#game #goal{border-color:#578a99;box-shadow:0 3px #051125}
+#game #goal:active{background:#1e3c50}
+#game #supplies{margin-right:7px}
 #panel.atlas .rail i{display:block;font-style:normal;background-image:none}
 #panel.atlas .rail b{font:700 13px monospace}
-@media(max-height:510px){#game:not(.watching) #goal{padding:3px 8px}#game:not(.watching) #toast{padding:3px 6px;font-size:13px}}
+@media(max-height:510px){#game #goal{padding:3px 8px}#game #toast{padding:3px 6px;font-size:13px}}
 #net{display:flex;flex:0 0 82px;min-height:53px;background:#0d3240;border:1px solid #5ee1d0;flex-direction:column;border-radius:6px;color:#a5ffea;font-size:14px;line-height:1.35;font-weight:800;padding:4px 1px;gap:1px}
 #net small{font-size:11px;color:#c3ebdf;margin:0}#net.hunted{background:#6d2637;border-color:#ff7857}#net.hunted small,#net.noisy small{color:#ffcd66}
-#net:disabled #nets{color:#839eae}.watching #net{display:none}
+#net:disabled #nets{color:#839eae}
 #panel #fetch{border-color:#eab468;color:#ffe8b6;min-height:39px}
 #panel .gamble{border-color:#fd7b6c;color:#ffcd9c}.rescueCard{padding:12px;color:#c3fff1;background:#11383b;border-left:4px solid #78f3da;line-height:1.7}
 .rack,.campFunds{display:flex;align-items:center;justify-content:space-between;gap:5px}
@@ -277,7 +245,7 @@ h2:before{content:"";width:25px;height:16px;background:repeating-linear-gradient
 #panel.loadout #inspect small{display:block;font-size:13px}
 #panel.loadout #inspect p{font-size:14px;margin:4px 0}
 #panel.loadout h2,#panel.camp h2{margin:0 0 8px}
-@media(max-width:780px){#game:not(.watching) #tip{display:none}#bar{gap:5px}#game:not(.watching) #pad{flex:1;min-width:0}#net{flex-basis:67px;font-size:13px}}
+@media(max-width:780px){#game #tip{display:none}#bar{gap:5px}#game #pad{flex:1;min-width:0}#net{flex-basis:67px;font-size:13px}}
 @media(max-width:420px){#net{margin-right:5px}#panel .rack button{font-size:13px}#net small{font-size:10px}#pad{font-size:11px}}
 @media(max-width:355px){#net{flex-basis:57px;font-size:12px}#bar{gap:3px}#panel .rack button{font-size:12px}}
 @media(max-height:510px){#net{min-height:40px;padding:1px}#panel.loadout .slot{min-height:38px}#panel.loadout .slot small{font-size:10px}#panel.loadout #inspect{margin:0;padding:0}}
@@ -285,14 +253,14 @@ h2:before{content:"";width:25px;height:16px;background:repeating-linear-gradient
 #dispatch{position:absolute;top:calc(var(--top) + 48px);left:50%;transform:translateX(-50%);background:#102035ed;border:1px solid #81cfc0;border-radius:4px;white-space:nowrap;font-size:14px;padding:6px 15px;font-weight:bold;z-index:2}
 #dispatch:not([hidden])~#signal{top:calc(var(--top) + 86px)}
 @media(max-height:510px){#dispatch{top:calc(var(--top) + 29px);padding:3px 9px;font-size:12px}#dispatch:not([hidden])~#signal{top:calc(var(--top) + 54px)}}
-#game:not(.watching){--h:52px;--r:60px;--msg:26px;--top:calc(var(--h) + var(--r));--bottom:99px}
-#game:not(.watching) #hud{height:var(--h);padding:0 12px;box-sizing:border-box;gap:8px;border:0}
-#game:not(.watching) #hp{width:clamp(82px,22vw,186px);min-width:66px}
-#game:not(.watching) #pause{width:36px;height:36px;min-height:32px}
-#game:not(.watching) #supplies,#game:not(.watching) #hp>div,#game:not(.watching) .stat{font-size:14px;gap:3px}
-#game:not(.watching) #supplies{gap:10px;white-space:nowrap}
-#game:not(.watching) .stat svg{width:15px;height:16px}
-#game:not(.watching) #goal,#game:not(.watching) #action,#game:not(.watching) #signal,#game:not(.watching) #toast,.watching #track17,.watching #feed,.watching #purse{display:none!important}
+#game{--h:52px;--r:60px;--msg:26px;--top:calc(var(--h) + var(--r));--bottom:99px}
+#game #hud{height:var(--h);padding:0 12px;box-sizing:border-box;gap:8px;border:0}
+#game #hp{width:clamp(82px,22vw,186px);min-width:66px}
+#game #pause{width:36px;height:36px;min-height:32px}
+#game #supplies,#game #hp>div,#game .stat{font-size:14px;gap:3px}
+#game #supplies{gap:10px;white-space:nowrap}
+#game .stat svg{width:15px;height:16px}
+#game #goal,#game #action,#game #signal,#game #toast{display:none!important}
 #track17,#feed{position:absolute;left:0;right:0;background:#0e1c2d;color:#c5e1eb;font-size:13px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
 #track17{top:var(--h);height:var(--r);border-top:1px solid #30445b}
 #threat,#route{display:flex;align-items:center;height:50%;gap:14px;justify-content:center}
@@ -303,15 +271,15 @@ h2:before{content:"";width:25px;height:16px;background:repeating-linear-gradient
 #clock17{color:#ffc986}#purse{color:#ffdc7a}#purse:before{content:"";width:10px;height:10px;background:#ffc04d;box-shadow:inset 2px 1px #fff5ad,0 2px #bb721d;border-radius:50%;margin-right:3px}
 #purse.gained{filter:brightness(1.5);transform:scale(1.1)}
 #game #dispatch{position:static;transform:none;min-height:0;margin:0;padding:0 9px;box-shadow:none;height:100%;border:0;border-radius:0;font-size:13px;background:#153642}
-#game:not(.watching) #bar{height:calc(var(--bottom) - var(--msg));padding-bottom:0;box-sizing:border-box;justify-content:space-evenly;gap:10px}
+#game #bar{height:calc(var(--bottom) - var(--msg));padding-bottom:0;box-sizing:border-box;justify-content:space-evenly;gap:10px}
 #feed{bottom:calc(var(--bottom) - var(--msg));height:var(--msg);line-height:var(--msg);text-align:center;overflow:hidden;text-overflow:ellipsis;padding:0 5px;color:#aae5d4;font-size:12px}
 #feed.red{background:#632436;color:#ffedde}
 #feed.precise{background:#60400f;color:#fff3ba}
-#game:not(.watching) #bark[data-cue="interrupt"]{background:#613043;border-color:#ff9878;color:#fff!important}
-#game:not(.watching) #bark[data-cue="perfect"]{background:#ffdb75;color:#382405!important;border-color:#fff3c1;box-shadow:0 0 10px #ffc14066}
+#game #bark[data-cue="interrupt"]{background:#613043;border-color:#ff9878;color:#fff!important}
+#game #bark[data-cue="perfect"]{background:#ffdb75;color:#382405!important;border-color:#fff3c1;box-shadow:0 0 10px #ffc14066}
 #bark[data-cue="perfect"] #barkLabel{font-size:12px;white-space:nowrap}
-#game:not(.watching) #pad{flex:1;max-width:250px}
-#game:not(.watching) #bark,#game:not(.watching) #net{flex:1;max-width:155px}
+#game #pad{flex:1;max-width:250px}
+#game #bark,#game #net{flex:1;max-width:155px}
 #panel .roundTitle{display:flex;align-items:center;justify-content:space-between;color:#b9e7f9}
 #panel .roundTitle button{background:#183448;border:1px solid #436378;min-height:32px;width:44px;font-size:23px;margin:0;padding:0 4px;border-radius:4px}
 .places{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}
@@ -322,14 +290,14 @@ h2:before{content:"";width:25px;height:16px;background:repeating-linear-gradient
 .briefing{border-left:3px solid var(--c);padding:7px 12px;color:var(--c);background:#081624}
 @media(max-width:420px){
 #threat{gap:9px;font-size:12px}
-#game:not(.watching) #supplies{gap:7px}
-#game:not(.watching) #hud{padding:0 7px;gap:4px}
-#game:not(.watching) .stat,#game:not(.watching) #hp>div{font-size:12px;gap:1px}
+#game #supplies{gap:7px}
+#game #hud{padding:0 7px;gap:4px}
+#game .stat,#game #hp>div{font-size:12px;gap:1px}
 #panel .place{font-size:14px;gap:6px;min-height:68px}
 }
-@media(max-width:355px){#threat{gap:5px;font-size:11px}#game:not(.watching) #supplies{gap:4px}#panel .place{font-size:13px}#game #dispatch{font-size:12px}#feed{font-size:11px}}
+@media(max-width:355px){#threat{gap:5px;font-size:11px}#game #supplies{gap:4px}#panel .place{font-size:13px}#game #dispatch{font-size:12px}#feed{font-size:11px}}
 @media(max-height:510px) and (min-width:550px){
-#game:not(.watching){--h:41px;--r:30px;--msg:21px;--bottom:71px}
+#game{--h:41px;--r:30px;--msg:21px;--bottom:71px}
 #track17{display:flex;justify-content:space-around;align-items:center;font-size:12px}#threat,#route{height:100%;gap:7px}
 #game #dispatch{font-size:12px;padding:0 6px}
 #panel.chapters{width:min(750px,100%);padding:9px 14px}
@@ -339,7 +307,7 @@ h2:before{content:"";width:25px;height:16px;background:repeating-linear-gradient
 #panel.chapters>button{display:inline-flex;width:48%;min-height:39px;margin:6px 1% 4px;font-size:15px}
 .briefing{font-size:12px;padding:3px 7px}.briefing small{margin:0;font-size:11px}
 }
-#game:not(.watching) #hp,.watching #carry{display:none}
+#game #hp{display:none}
 #carry{font-size:12px;font-weight:800;white-space:nowrap;color:#a7f4e0;line-height:1.25;max-width:34vw}
 #carry small{font-size:11px;color:#f6c476;display:block;margin:0}
 #panel .rack #rareKit{color:#f8cb77}
@@ -351,16 +319,16 @@ h2:before{content:"";width:25px;height:16px;background:repeating-linear-gradient
 #panel #movie{height:72px;background:#071628;border-radius:7px;color:#8bc3cb;font-weight:bold}
 #movie em{display:grid;place-items:center;width:15%;height:42px;border-radius:5px;background:#233b51;font:800 20px monospace}
 #movie .lit{background:#ffca79;color:#312337}
-@media(max-width:365px){#carry{font-size:11px}#carry small{font-size:10px}#game:not(.watching) #supplies{gap:5px}}
-#game:not(.watching) #threat,#game:not(.watching) #route,#game:not(.watching) #supplies{gap:0}
+@media(max-width:365px){#carry{font-size:11px}#carry small{font-size:10px}#game #supplies{gap:5px}}
+#game #threat,#game #route,#game #supplies{gap:0}
 #threat>*+*{margin-left:clamp(5px,2.4vw,14px)}
 #clock17{padding-right:9px;border-right:1px solid #48617c;margin-right:9px}
-#game:not(.watching) #supplies .stat+.stat{margin-left:clamp(4px,1.7vw,10px)}
-#game:not(.watching) #pause{margin-left:4px}
-#game:not(.watching) #net{margin-right:5px}
+#game #supplies .stat+.stat{margin-left:clamp(4px,1.7vw,10px)}
+#game #pause{margin-left:4px}
+#game #net{margin-right:5px}
 #meters{margin-left:2px}
-@media(max-width:360px),(max-height:510px){#threat>*+*{margin-left:5px}#clock17{margin-right:5px;padding-right:5px}#game:not(.watching) #hud{gap:2px}}
-@media(max-width:340px){#game:not(.watching) #supplies .stat{margin-right:0}#carry{font-size:10px}#game:not(.watching) #supplies .stat+.stat{margin-left:3px}}
+@media(max-width:360px),(max-height:510px){#threat>*+*{margin-left:5px}#clock17{margin-right:5px;padding-right:5px}#game #hud{gap:2px}}
+@media(max-width:340px){#game #supplies .stat{margin-right:0}#carry{font-size:10px}#game #supplies .stat+.stat{margin-left:3px}}
 /* Paint the entire visible viewport. Reserve cutout insets inside the content only. */
 html,body{width:100%;height:100%;margin:0;overflow:hidden;overscroll-behavior:none;background:#091d18}
 main{position:fixed;inset:0;width:100%;height:100%;background:linear-gradient(100deg,#102833,#172f3d);--safe-t:env(safe-area-inset-top,0px);--safe-b:env(safe-area-inset-bottom,0px);--safe-l:env(safe-area-inset-left,0px);--safe-r:env(safe-area-inset-right,0px)}
@@ -374,13 +342,13 @@ main{position:fixed;inset:0;width:100%;height:100%;background:linear-gradient(10
 
 html{-webkit-text-size-adjust:100%}
 #panel{-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y}
-#game:not(.watching) #carry{font-size:13px;cursor:pointer;text-align:left;background:#16393f;border:1px solid #54958a;border-radius:5px;padding:1px 7px;min-height:38px;gap:5px;box-shadow:inset 0 -3px #0b252b}
+#game #carry{font-size:13px;cursor:pointer;text-align:left;background:#16393f;border:1px solid #54958a;border-radius:5px;padding:1px 7px;min-height:38px;gap:5px;box-shadow:inset 0 -3px #0b252b}
 #carry small{margin:0;color:#d5ffed;font-size:12px;font-variant-numeric:tabular-nums}
 #carry i{color:#ffdc8b;font-size:17px;line-height:1}
-#game:not(.watching) #carry.alertPack{border-color:#f2b764;color:#ffcc83}
-#game:not(.watching) #purse:before{content:"门币";width:auto;height:auto;border-radius:0;background:none;box-shadow:none;font-size:12px;color:#e4bf84}
-#game:not(.watching) #power:before{content:"电芯 ";font-size:12px}
-#game:not(.watching) #supplies [title="电芯"] svg,#game:not(.watching) #supplies .looseParts{display:none}
+#game #carry.alertPack{border-color:#f2b764;color:#ffcc83}
+#game #purse:before{content:"门币";width:auto;height:auto;border-radius:0;background:none;box-shadow:none;font-size:12px;color:#e4bf84}
+#game #power:before{content:"电芯 ";font-size:12px}
+#game #supplies [title="电芯"] svg,#game #supplies .looseParts{display:none}
 #clock17{color:#beff92;font-variant-numeric:tabular-nums}
 #panel.pack,#panel.haul,#panel.bank{padding:13px 14px 16px;background:linear-gradient(140deg,#203e47,#142d39 54%,#102432);border:2px solid #688487;box-shadow:inset 0 3px #9cb8b5,inset 0 -5px #091925,0 7px 0 #080f19}
 #panel.pack h2,#panel.haul h2,#panel.bank h2{text-align:center;margin:4px 0 7px;font-size:22px;letter-spacing:.14em;color:#fff2d3;text-shadow:0 2px #12202e}
@@ -415,7 +383,7 @@ html{-webkit-text-size-adjust:100%}
 #panel #bankButton{border:1px solid #eec470;color:#ffe7ac;font-size:15px;min-height:40px;margin:3px 0}
 #panel.haul>button,#panel.pack>button{min-height:42px;font-size:16px;padding:7px 4px}
 #panel.haul summary{text-align:center;font-size:14px;cursor:pointer;color:#b1dfed;padding:7px}
-@media(max-width:360px){#panel.pack,#panel.haul,#panel.bank{padding:10px 8px 14px}.squares{gap:2px;padding:3px}#panel .tally svg{width:18px;height:18px}#panel .tally span{font-size:13px}#game:not(.watching) #carry{padding:1px 4px}#game:not(.watching) #carry i{display:none}}
+@media(max-width:360px){#panel.pack,#panel.haul,#panel.bank{padding:10px 8px 14px}.squares{gap:2px;padding:3px}#panel .tally svg{width:18px;height:18px}#panel .tally span{font-size:13px}#game #carry{padding:1px 4px}#game #carry i{display:none}}
 @media(max-height:510px) and (min-width:600px){#panel.pack,#panel.haul{width:96%;max-width:730px;display:grid;column-gap:14px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-content:start;align-items:center}#panel.pack>*,#panel.haul>*{grid-column:2}#panel.pack .cargoTitle,#panel.haul .cargoTitle{grid-column:1;grid-row:1}#panel.pack .cargoTitle+.squares,#panel.haul .cargoTitle+.squares{grid-column:1;grid-row:2/8;align-self:start}#panel.pack h2,#panel.haul h2{grid-row:1;font-size:18px;line-height:32px}#panel.haul>button,#panel.pack>button{min-height:34px;font-size:15px;margin:5px 0}#panel.haul .receipt{margin-top:0}#panel.haul .chargeLine{margin-bottom:2px}}
 #overlay{z-index:20}
 #game #dispatch{z-index:auto}
@@ -447,13 +415,13 @@ html{-webkit-text-size-adjust:100%}
 .trinkets{grid-template-columns:repeat(3,1fr);text-align:center}
 .trinkets div{background:#081926;padding:7px 0;font-size:12px;line-height:1.45;color:#96acbb;border:1px solid #40535d}
 .trinkets .active{background:#224943;color:#a8fdd5;border-color:#72d6af}
-#game:not(.watching) #tip,.watching #relics{display:none}
+#game #tip{display:none}
 #relics{display:flex;position:relative;flex:1.8;min-width:0;flex-direction:column;gap:2px;height:90%;background:#102e38;color:#ffe1a2;border:1px solid #66989a;overflow:hidden;padding:2px;font-size:12px}
 #pairArt,#pairArt i{display:flex;align-items:center;font-size:12px;font-style:normal;white-space:nowrap;gap:3px}
 #pairArt .gunPic{width:36px;height:20px}
 #linkBar{position:absolute;left:0;bottom:0;height:3px;background:#ffcb62}
 #linkTitle{font-size:11px}
-#game:not(.watching) #pad{flex:.85;min-width:60px}
+#game #pad{flex:.85;min-width:60px}
 @media(max-width:355px){#pairArt .gunPic{width:26px}#pairArt i{font-size:11px}}
 @media(max-height:510px){#relics{flex-direction:row;gap:9px}}
 
@@ -461,8 +429,6 @@ html{-webkit-text-size-adjust:100%}
 #panel.haul h2:before{display:none}
 
 
-#market{background:#243841;color:#ffcf76;border:1px solid #cf9b57;min-height:36px;font-size:15px;padding:4px 10px;margin-right:8px}
-#market.lit:after{content:' •';color:#ff8463}
 #panel.shop{background:linear-gradient(155deg,#203c48,#0e202d);border:2px solid #98805c;padding:14px}
 .shop h2,.shop small,.won{text-align:center;display:block}
 .shop small{font-size:12px;color:#c2d5d9;margin:6px 0}
@@ -508,15 +474,42 @@ html{-webkit-text-size-adjust:100%}
 @keyframes appear{from{opacity:0;transform:translateY(8px)}}
 #prize.instant *{animation:none}
 @media(prefers-reduced-motion:reduce){#prize *{animation:none}}
+
+#home header{padding: max(var(--safe-t),2.5vh) 5% 0}
+#home .brand,#home #sound{min-height:44px;background:#211c18e8;border:1px solid #e9b96d99;border-radius:9px}
+#home #sound{width:44px}
+#home #menu{width:min(90vw,400px);grid-template-columns:repeat(3,minmax(0,1fr));gap:13px 9px}
+#home #play{grid-column:1/-1;min-height:62px;border-radius:10px;font-size:22px;gap:10px;letter-spacing:3px;background:linear-gradient(#ffdb86,#ffac48)}
+#menu .dark{position:relative;flex-direction:column;gap:5px;min-height:70px;padding:7px 0;margin:0;font-size:14px;letter-spacing:0;border:1px solid #c89d67;border-radius:9px;background:linear-gradient(#493521fa,#271e17fa)}
+#menu .dark svg{width:22px;height:22px;color:#ffd17d}
+#market.lit:after{content:"";position:absolute;top:7px;right:8px;width:9px;height:9px;border-radius:50%;background:#ff6448;border:1px solid #ffe5ae}
+@media(max-aspect-ratio:4/5){
+ #home #title{bottom:9%;top:max(13%,calc(var(--safe-t) + 64px))}
+ #home #menu{margin:0}
+ #home{background:linear-gradient(transparent 57%,#100e0a99)}
+}
+@media(min-aspect-ratio:4/5){
+ #home #menu{width:clamp(300px,36vw,390px)}
+}
+@media(max-height:510px){
+ #home header{padding-top:max(var(--safe-t),5px)}
+ #home #title{top:calc(50% + 23px);bottom:auto;transform:translateY(-50%);left:6%;align-items:flex-start}
+ #home #menu{width:min(88vw,310px);margin-top:4vh;row-gap:10px}
+ #home #play{min-height:44px;font-size:18px;margin:0}
+ #menu .dark{min-height:44px;flex-direction:row;font-size:13px}
+ #menu .dark svg{width:16px;height:16px}
+ #home footer{display:none}
+}
 </style></head><body>
 <main>
 <canvas id="art"></canvas>
 <section class="full" id="home">
 <header><button class="brand" id="logbook"><i data-i="peak"></i>搜救档案 <span>›</span></button><div class="spacer"></div>
 
-<button id="market">商店</button><button class="icon" id="sound" aria-label="音效"></button></header>
+<button class="icon" id="sound" aria-label="音效"></button></header>
 <div id="title"><div><h1>雪线<span>失联</span></h1><div class="eng"><i class="stripe"></i>满载归途<i class="stripe"></i></div></div>
-<div id="menu"><button id="play" class="primary"><i data-i="play"></i>营救行动</button><button id="watch"><i data-i="bolt"></i>极光守夜</button>
+<div id="menu"><button id="play" class="primary"><i data-i="play"></i>营救行动</button>
+<button class="dark" id="market"><i data-i="shop"></i>商店</button>
 <button class="dark" id="gear"><i data-i="case"></i>营地养成</button>
 <button class="dark" id="help"><i data-i="book"></i>行动手册</button></div></div>
 <footer><i data-i="pin"></i>七号观测站　·　搜救犬小队</footer>
@@ -524,7 +517,7 @@ html{-webkit-text-size-adjust:100%}
 <section id="game" class="full" hidden>
 <canvas id="world"></canvas>
 <div id="hud"><button id="carry" aria-label="打开背包"></button><div id="hp"><div><i data-i="heart"></i><span id="hptext"></span></div><div class="track"><div id="life"></div></div></div>
-<div class="spacer"></div><span id="beaconHP"></span><div id="supplies"><span class="stat" id="purse" title="门币"><span id="gold">0</span></span><span class="stat" style="color:#ffbd58" title="电芯"><i data-i="bolt"></i><span id="power"></span></span><span class="stat looseParts" style="color:#76e3ff" title="零件"><i data-i="case"></i><span id="scrap"></span></span><span class="stat" style="color:#7cf9bf" title="队员"><i data-i="user"></i><span id="saved"></span>/2</span></div>
+<div class="spacer"></div><div id="supplies"><span class="stat" id="purse" title="门币"><span id="gold">0</span></span><span class="stat" style="color:#ffbd58" title="电芯"><i data-i="bolt"></i><span id="power"></span></span><span class="stat looseParts" style="color:#76e3ff" title="零件"><i data-i="case"></i><span id="scrap"></span></span><span class="stat" style="color:#7cf9bf" title="队员"><i data-i="user"></i><span id="saved"></span>/2</span></div>
 <button id="pause" class="icon" aria-label="暂停"><i data-i="pause"></i></button></div>
 <div id="goal"></div><div id="track17">
  <div id="threat"><span id="where"></span><span id="moon"></span><strong id="incoming"></strong>
@@ -543,6 +536,7 @@ const $=id=>document.getElementById(id), paths={
 peak:'M1 19 9 5l4 7 3-5 7 12H1ZM6 11l3 2 2-4M12 19l4-7 4 7',
 download:'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',
 book:'M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14',
+shop:'M3 10l2-6h14l2 6q-2 4-6 1-3 3-6 0-4 3-6-1M5 13v7h14v-7M10 20v-5h4v5',
 case:'M3 7h18v14H3ZM8 7V4h8v3M3 12h18m-12-2v4m6-4v4',
 pin:'M20 10Q20 15 12 22 4 15 4 10a8 8 0 1 1 16 0M15 10a3 3 0 1 1-6 0 3 3 0 0 1 6 0',
 heart:'M12 21 3 12C-2 4 7 0 12 6 17 0 26 4 21 12Z',
@@ -745,7 +739,6 @@ function packSync(){
 
 
 function takeCargo(k,n=1,id=isPiece(k)?randomArt(goods[k][1]):undefined){
- if(g.watch){if(k===7)g.parts+=n;return n}
  let rem=fillSlots(g.cargo,k,n,capBag(),id);
  if(rem){
   let missed=fillSlots(g.pending,k,rem,3,id);
@@ -827,7 +820,7 @@ function capacityLine(){
 
 let packOrigin='run',expandClock=null;
 function openPack(){
- if(!g||g.watch||!['run','pause','departure'].includes(state))return;
+ if(!g||!['run','pause','departure'].includes(state))return;
  packOrigin=state;remember();drawPack()
 }
 function leavePack(){
@@ -1084,7 +1077,6 @@ function petArt(o){
  kitArt(x,y-4,1,false);label('小栗 · 救援',x,y-69,'#ffca83',11)
 }
 function trailArt(){
- if(g.watch)return;
 
 
 
@@ -1147,7 +1139,7 @@ function aimSite(){
  return null
 }
 function routeNow(){
- if(!g||state!=='run'||g.climb||g.watch)return;
+ if(!g||state!=='run'||g.climb)return;
  const p=aimSite();if(!p)return;
  interact=null;g.unlock=null;target={x:p.x,f:p.f};
  tone(700,.06,.025,880);
@@ -1325,7 +1317,7 @@ function battleKit(){
  g.mainId=a.id;g.damage*=1+.04*lv;g.rate=artRate(a)*(1-.02*lv);
  if(g.tag===0)g.shield=Math.min(4,g.shield+1);else if(g.tag===1)g.damage*=1.09;else g.rate*=.92;
  if(g.blade){g.hp+=30;g.max+=30}
- if(!g.watch){
+ {
   g.energy=hq.lab;g.linkBonus=(hq.grid||0)*.06;
   g.hp+=hq.bed*10;g.max+=hq.bed*10;
  }
@@ -1333,7 +1325,7 @@ function battleKit(){
 function reach(){return relicReach(g.arm)+g.reach+(g.arm.id===1&&g.spec?50:0)+(g.arm.id===13&&g.spec?24:0)}
 function targetRange(e){return Math.hypot(g.x-e.x,(e.f-g.f)*96)}
 function shootElsewhere(){
- if(g.watch||g.blade||g.fire>0||g.climb)return;
+ if(g.blade||g.fire>0||g.climb)return;
  let foes=g.foes.filter(e=>e.hp>0&&e.f!==g.f&&!e.climb&&inFrame(e)&&visibleEnemy(e)&&targetRange(e)<=reach());
  if(!foes.length)return;
  foes.sort((a,b)=>targetRange(a)-targetRange(b));const f=foes[0].f;
@@ -1397,7 +1389,7 @@ function tactics(){
  let cards=[
  ['bolt','应激反应','受伤后移速和攻速提升 2 秒',()=>g.focus+=2],
  ['heart','战场回收','每 14 次击杀获得一层护盾，上限 4 层',()=>g.scavenge++],
- ...(!g.watch&&g.side?[[ 'time','合鸣','共鸣所需蓄力减少 1 格',()=>g.linkSpeed=(g.linkSpeed||0)+1],['bolt','灵潮','共鸣伤害提高 25 个百分点',()=>g.linkBonus=(g.linkBonus||0)+.25],['aim','扩阵','共鸣范围增加 20',()=>g.linkRadius=(g.linkRadius||0)+20]]:[]),
+ ...(g.side?[[ 'time','合鸣','共鸣所需蓄力减少 1 格',()=>g.linkSpeed=(g.linkSpeed||0)+1],['bolt','灵潮','共鸣伤害提高 25 个百分点',()=>g.linkBonus=(g.linkBonus||0)+.25],['aim','扩阵','共鸣范围增加 20',()=>g.linkRadius=(g.linkRadius||0)+20]]:[]),
  ['aim','收割协议','对生命低于 30% 的敌人额外造成 50% 伤害',()=>g.finisher+=.5]
  ];
  if(g.blade)cards.push(['shield','镜面护手','格挡恢复速度提高 35%，反击伤害 +26',()=>g.deflect++],['aim','加长握柄','近战攻击范围 +22',()=>g.reach+=22]);
@@ -1484,7 +1476,7 @@ function requestList(){
  ['拆箱高手','搜空橙色密箱',h.packs,4,12],
  ['武器收藏家','将不同武器练到精通 1',h.xp.filter(n=>n>=xpSteps[1]).length,3,15],
  ['不舍昼夜','从无限续战中撤离',profile.drops||0,1,18],
- ['雪山常客','全员撤离或守夜胜利',h.runs,(h.bounty+1)*3,12]
+ ['雪山常客','全员撤离',h.runs,(h.bounty+1)*3,12]
  ]
 }
 function payRequest(i){
@@ -1568,7 +1560,7 @@ function basePage(page=0){
 }
 
 function killLoot(e){
- if(!g.watch){dropTable(e);patrolDrop(e)}
+ {dropTable(e);patrolDrop(e)}
  if(g.blade&&g.kills%2===0)heal(2);
  if(g.scavenge&&g.kills%14===0)g.shield=Math.min(4,g.shield+g.scavenge);
  if(g.companion){
@@ -1619,7 +1611,7 @@ function icefall(h){
 const runKey='snowline-trail-17';
 function clearTrail(){try{localStorage.setItem(runKey,'')}catch(e){}}
 function remember(){
- if(!g||g.watch||g.paid||g.hp<=0||!['run','pause','atlas','departure','pack','treasure'].includes(state))return false;
+ if(!g||g.paid||g.hp<=0||!['run','pause','atlas','departure','pack','treasure'].includes(state))return false;
  try{
   const d=Object.assign({},g,{weapon:g.arm.id,npc:g.rescuing?g.items.indexOf(g.rescuing):-1});
   for(let k of 'carryText paths arm gunArt loot fx flits glints cuts discs pet rescuing unlock netMemo banner droneEnd'.split(' '))delete d[k];
@@ -1638,7 +1630,7 @@ function savedTrail(){
 function resumeTrail(){
  const d=savedTrail();if(!d){menu();return}
  let old=[profile.weapon,book.tag,book.storm];
- watchNext=false;profile.weapon=d.weapon;book.tag=d.tag;book.storm=d.storm;
+ profile.weapon=d.weapon;book.tag=d.tag;book.storm=d.storm;
  start();[profile.weapon,book.tag,book.storm]=old;
  Object.assign(g,d);g.mainId=g.arm.id;
  if(d.mainId==null){
@@ -1660,7 +1652,7 @@ function rescueEntry(){
  ['继续营救',resumeTrail,'primary'],['重新出发',()=>modal('replaceTrail','放弃上次行动？','<p>这局的临时强化、武器碎片和随身零件会丢失。</p>',[['保留进度',rescueEntry,'primary'],['放弃并重新出发',()=>{clearTrail();chapterPage(profile.frontier||1)}]])],['返回营地',menu]])
 }
 function stash(){
- if(!g||g.watch||state!=='pause')return;
+ if(!g||state!=='pause')return;
  if(remember())menu();
  else modal('pause','保存失败','<p>设备存储空间可能不足，进度仍在本次游戏中。</p>',[['返回战斗',close]])
 }
@@ -1726,7 +1718,7 @@ function objective(){
  return roomHint()
 }
 function atlas(){
- if(!g||g.watch||g.climb||!['run','atlas','pause'].includes(state))return;
+ if(!g||g.climb||!['run','atlas','pause'].includes(state))return;
  let html='<div class="medals">可用电芯 '+Math.max(0,avail())+'　门币 '+g.gold+'<br>已预留未开启的门费</div><p>改装限本局生效。可用门币 '+Math.max(0,freeMoney())+'，多余门币可以换成法器强化。</p>';
  modal('atlas','法器组合',buildInfo()+'<p>'+linkSummary()+'</p>'+html,[
  ['3 电芯 · 补充两层盾　'+g.shield+'/4',()=>craft(0),'dark',avail()<3||g.shield>=4],
@@ -1772,7 +1764,7 @@ function signpost(){
  $('clock17').textContent=rescueClock();
 }
 function arrowPing(){
- if(!g||state!=='run'||g.watch)return;
+ if(!g||state!=='run')return;
  toast('每层搜空首箱 +1 · 完成支援 +1 · 集齐后返回四楼');
 }
 $('vector').onclick=arrowPing;
@@ -1838,7 +1830,6 @@ function decorate(f){
 }
 
 function bloodScale(e){
- if(g.watch)return;
  const amp=1+levelBonus(g.level),k=1+.089*(g.moon-1)+.026*Math.max(0,g.moon-7)**2;
  e.hp=e.max=Math.ceil(e.max*1.32*k*amp*(e.elite?1.24:1));
  e.speed*=1+Math.min(.52,(g.moon-1)*.043+sector(g.level)*.045);
@@ -2025,7 +2016,7 @@ function layRooms(){
 function roomId(f,x){return 2*f+Number(x>(g.walls[f]===undefined?2000:g.walls[f]))}
 function shared(f,x,y){return !g.walls||roomId(f,x)===roomId(f,y)}
 // A solid wall blocks combat even when the next room is on screen.
-function canTargetEnemy(e){return g.watch||shared(e.f,g.x,e.x)}
+function canTargetEnemy(e){return shared(e.f,g.x,e.x)}
 function visibleEnemy(e){return canTargetEnemy(e)||(e.f===g.f&&inFrame(e))}
 function buildRoutes(){
  const edges=Array.from({length:8},()=>[]);
@@ -2047,7 +2038,7 @@ function waypoint(f,x,to){
  return id===dest?to:g.paths[id][dest]||null
 }
 function blocked(f,x,y,gap){
- if(g.watch||!g.walls)return y;
+ if(!g.walls)return y;
  let w=g.walls[f];if(w===undefined)return y;
  return x<w?Math.min(w-gap,y):Math.max(w+gap,y)
 }
@@ -2189,7 +2180,7 @@ function forge(origin='loadout'){
  }
 }
 function sideShot(dt,group){
- const s=g.side;if(!s||g.watch||g.climb||(s.fire-=dt)>0)return;
+ const s=g.side;if(!s||g.climb||(s.fire-=dt)>0)return;
  let a=arms[s.id],lv=mastery(a.id),old={};
  for(let k of ['arm','fire','shots','damage','rate','lastShot','spin','blade','spec','kick','dir'])old[k]=g[k];
  try{
@@ -2249,7 +2240,7 @@ function dropTable(e){
  if(k)supply(k,e.x,e.f,k==='coin'&&e.breed?2:1)
 }
 function suppliesTick(dt){
- if(g.watch||g.hp<=0||state!=='run')return;
+ if(g.hp<=0||state!=='run')return;
  g.treatCD-=dt;
  if(g.aidBag.length&&g.treatCD<=0&&!g.chillLevel){
   let missing=g.max-g.hp;
@@ -2370,7 +2361,7 @@ function roomArt(){
  }
 }
 function playerBar(x,y){
- if(g.hp>=g.max||g.watch)return;
+ if(g.hp>=g.max)return;
  let r=clamp(g.hp/g.max,0,1);
  box(x-19,y-42,38,6,'#07132a');box(x-18,y-41,36,4,'#662f40');box(x-18,y-41,36*r,4,r>.55?'#6cf3ab':r>.25?'#ffb652':'#ff6056')
 }
@@ -2399,7 +2390,7 @@ function prizeArt(v,t){
  ctx.restore()
 }
 
-const extent=()=>g&&g.watch?760:1520;
+const extent=()=>1520;
 const district=[['旧庭院','暖棚'],['医疗站','低温舱'],['机房','雷达台'],['缆车站','雪桥']];
 const locationName=()=>district[g.f][+(g.x>=760)];
 function missionInit(){initTrail();
@@ -2411,7 +2402,7 @@ function missionInit(){initTrail();
  toast('每层搜空首箱得 1 电池 · 左上查看背包');notice=5
 }
 function finishSearch(o){
- if(!o.done||o.counted||g.watch)return;
+ if(!o.done||o.counted)return;
  o.counted=true;
  g.clearedBoxes=(g.clearedBoxes||0)+1;
  if(g.clearedBoxes%3)return;
@@ -2449,7 +2440,7 @@ function searchLoot(o){
  const ix=o.hits++,cells=[o.n,2,1][ix],parts=[1,1,2][ix];
  o.done=o.hits===3;o.auto=false;g.searches++;g.energy+=cells;takeCargo(7,parts);cacheDrop(o,ix);
  o.flashAt=g.t;finishSearch(o);
- if(!g.watch)tone(365+ix*110,.15,.035,640+ix*165,'triangle');
+ tone(365+ix*110,.15,.035,640+ix*165,'triangle');
  fx(o.x,o.f,'+'+cells+' 电芯','#ffdc77');
  lootAt(o.x,o.f,[3,4,5][ix],false);if(ix>0)g.deep++;
  toast((ix===2?'搜空':'调查 '+o.hits+'/3')+' · 门币 +'+[3,4,5][ix]+'　零件 +'+parts);
@@ -2486,12 +2477,11 @@ function rescueZone(o){
 // On very wide displays the enemies cross the outer boundary instead of spawning inside the room.
 function entryPoint(request,elite){
  let side=request<extent()/2?-1:1;
- if(!g.watch&&!g.final&&g.dirSeed++%3===1)side*=-1;
+ if(!g.final&&g.dirSeed++%3===1)side*=-1;
  const span=extent(),vw0=vw||330;
  let nextCam=vw0>=span?(span-vw0)/2:clamp(g.x-vw0/2,-9,span+9-vw0);
  const margin=elite?86:64;
  let lo=Math.min(cam,nextCam)-margin,hi=Math.max(cam,nextCam)+vw0+margin;
- if(g.watch)return side<0?Math.min(30,lo):Math.max(730,hi);
  let l=Math.min(lo,g.x-260),r=Math.max(hi,g.x+260);
  if(l<15&&side<0&&r<span-15)side=1;
  if(r>span-15&&side>0&&l>15)side=-1;
@@ -2509,7 +2499,6 @@ function craft(type){
 }
 function inFrame(e){return e.x>=cam+9&&e.x<=cam+vw-9}
 function incoming(dt){
- if(g.watch)return;
  trailTick(dt);
  for(const e of g.foes){
   if(inFrame(e)&&e.f===g.f)e.seen=true;
@@ -2665,7 +2654,7 @@ function pairKey(a,b){return [elements(a),elements(b)].sort().join('')}
 function comboInfo(a,b){return pairs[pairKey(a,b)]}
 function chargeLimit(){return 8-(g.linkSpeed||0)}
 function castLink(target){
- if(!g.side||g.watch)return;
+ if(!g.side)return;
  const side=g.arm.id===g.side.id;
  g.linkMask=(g.linkMask||0)|(side?2:1);
  g.linkPower=Math.min(chargeLimit(),(g.linkPower||0)+(g.arm.rate>=1?2:1));
@@ -2695,7 +2684,6 @@ function linkSummary(){
  return p[0]+' · '+p[1]+'<br>主副都需出手，间隔 ≥1 秒的法器每次蓄 2 格，其余 1 格。共鸣冷却 2.4 秒。<br>蓄力 '+(g.linkPower||0)+' / '+chargeLimit()+'　共鸣增伤 '+round(100*((g.linkBonus||0)+g.side.level*.05))+'%'
 }
 function linkHUD(){
- if(g.watch)return;
  const side=g.side&&arms[g.side.id],key=[g.arm.id,side?.id,g.side?.level].join('/');
  if($('relics').dataset.k!==key){
   $('relics').dataset.k=key;
@@ -2836,191 +2824,10 @@ function makeArt(id){
 function gunPic(id){
  return '<svg class="gunPic" viewBox="0 0 72 31" shape-rendering="crispEdges" aria-hidden="true">'+gunParts(id).map(([x,y,w,h,c])=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+c+'"/>').join('')+'</svg>'
 }
-// Night watch has its own progression. The same weapon, dog tag and parts wallet carry across.
-let watchNext=false,records={wins:0,best:0,fast:0};
-try{Object.assign(records,JSON.parse(localStorage.getItem('snow-aurora-14')||'{}'))}catch(err){}
-const nights=[
- ['林线来客',7,1.65],['薄荷伏击',10,1.34],['破冰先锋',11,1.38],
- ['双线急袭',15,1.06],['硬糖重围',17,.98],['月牙双王',20,.92]
-];
-function watchBrief(){
- watchNext=true;
- if(slotOK()){continueCard();return}
- const a=arms[profile.weapon],t=tags[book.tag];
- modal('brief','极光守夜','<div class="watchcard"><div class="skylogo">✦</div><div>北岭信标　/　六波防守<small>最高守住 '+records.best+' 波　·　胜利 '+records.wins+' 次</small></div></div>'+
- '<p>守住中央信标。每击败 <b>3 只</b>敌人，点右下角<b>脉冲</b>震退全场敌人，并修复信标。</p><p>第 2 波起，<b>5 秒内跑到冰雷旁</b>自动拆雷。漏拆一次，信标损失 25 点。</p><p>每波结束可改装一次。守完第 3 波起，可以带着零件撤离。第 6 波迎战两位布丁王。</p>'+
- '<div class="kit">'+gunPic(a.id)+'<b>'+a.name+'　×　'+t.name+'</b></div>',
- [['开始守夜',()=>start(),'primary'],['更换法器或流派',loadout],['返回营地',menu,'back']])
-}
-$('watch').onclick=watchBrief;
 function setupAdventure(){
- Object.assign(g,{watch:watchNext,drone:0,droneCD:0,droneEnd:null,droneBeam:0,boxes:0,perfect:0,supplies:[],boost:0,ward:0,glints:[]});
- $('game').className=g.watch?'full watching':'full';
- $('pad').innerHTML=g.watch?'<span>拖动移动</span><small>左右守塔</small>':'<span>拖动移动</span><small>楼梯旁上下推</small>';
- if(!g.watch){
+ Object.assign(g,{drone:0,droneCD:0,droneEnd:null,droneBeam:0,boxes:0,perfect:0,supplies:[],boost:0,ward:0,glints:[]});
   plot(chapter);
-  missionInit();return
- }
- Object.assign(g,{storm:false,x:380,items:[],tower:150,cap:150,round:0,won:0,load:0,energy:0,shock:0,crack:0,powerUp:0,disarmed:0});
- for(const door of g.doors){door.hp=0;door.open=true}
- newWave()
-}
-function newWave(){
- g.round++;g.mine=null;g.mineAt=g.t+3;g.traps=0;g.sent=0;g.next=g.t+1.35;g.rush=g.wave=g.guard=0;
- g.discs=[];g.zones=[];g.fx=[];g.flits=[];g.glints=[];g.lastKill=-9;g.chain=0;g.hurt=0;
- target=interact=null;g.x=380;g.fire=.1;g.droneCD=0;checkpoint();
- close();toast('第 '+g.round+' 波 · '+nights[g.round-1][0]);updateUI()
-}
-function sendWave(dt){
- iceTick(dt);
- let n=g.round,i=g.sent;
- if(i>=nights[n-1][1]||g.t<g.next)return;
- const boss=(n===3&&i===4)||(n===6&&(i===3||i===12));
- const side=n===1?(i%2?1:-1):n===4?(i%4<2?-1:1):((i+n)%2?1:-1);
- spawn(0,side===1?730:30,boss);
- const e=g.foes[g.foes.length-1];
- e.shell=!boss&&n>1&&(i%6===2||n===5&&i%4===0);
- e.mint=!boss&&!e.shell&&(n===2?i%3===1:n>=3&&i%6===4);
- e.fast=!boss&&!e.mint&&!e.shell&&i%3===2;
- e.speed=boss?41:e.fast?94:e.shell?40:51+n*3;
- e.hp=e.max=boss?(n===3?315:440):Math.round((28+n*8)*(e.fast?.75:e.shell?1.55:1));
- e.armor=e.shell?2:0;
- e.timer=boss?2:1;
- g.sent++;g.next=g.t+nights[n-1][2]*(n===4&&i%2===0?.5:1);
- if(boss)toast('布丁王出现 · 留意红区')
-}
-function moveRaider(e,dt){
- let dist=abs(e.x-380),dir=Math.sign(380-e.x)||1;
- e.dir=dir;
- if(dist<(e.elite?28:19)){
-  if(e.bite<=0){
-   g.tower=Math.max(0,g.tower-(e.elite?19:e.shell?12:8));
-   g.crack=.22;e.bite=1.14;tone(165,.18,.07,64);
-   if(abs(g.x-e.x)<23)takeHit(6)
-  }
- }else{
-  if(abs(g.x-e.x)<17&&e.bite<=0){takeHit(e.elite?17:8);e.bite=.92}
-  e.x+=dir*dt*e.speed*(e.chill>0?.45:1)*(e.breed==='flash'&&e.hop>3.19&&e.hop<3.96?2.95:1)
- }
-}
-function pulse(){
- if(!g||!g.watch||state!=='run'||g.energy<3)return;
- g.energy-=3;g.shock=.58;
- g.tower=Math.min(g.cap,g.tower+10+g.powerUp*5);
- for(let e of g.foes){
-  if(e.hp<=0)continue;
-  e.x+=(Math.sign(e.x-380)||1)*(e.elite?25:60);
-  e.stun=Math.max(e.stun,e.elite?.45:1.05);e.armor=0;
-  hit(e,28+g.powerUp*15)
- }
- tone(120,.33,.11,990,'triangle');toast('脉冲震退 · 信标恢复 '+(10+g.powerUp*5));updateUI()
-}
-function watchUI(){
- const total=nights[g.round-1][1],rest=total-g.sent+g.foes.filter(e=>e.hp>0).length;
- let banner='<b>第 '+g.round+'/6 波</b>'+nights[g.round-1][0]+'　剩 '+rest+' 只';
- if(g.banner!==banner){g.banner=banner;$('goal').innerHTML=banner}
- $('goal').className=g.tower<=50?'danger':'';
- $('beaconHP').textContent='信标 '+g.tower+'/'+g.cap;
- $('action').disabled=g.energy<3;
- $('action').textContent=g.energy<3?'脉冲 '+g.energy+'/3':'释放脉冲';
- $('toast').hidden=notice<=0
-}
-function roundEnd(){
- g.won=g.round;g.parts+=g.round%3?2:4;
- records.best=Math.max(records.best,g.won);saveNight();
- if(g.round===6){watchEnd('win');return}
- heal(15);
- const pick=[
- ['aim','扩容弹匣','伤害提高 25%，可叠加',()=>g.damage*=1.25],
- ['bolt','极光线圈','脉冲伤害 +15，修复量 +5',()=>g.powerUp++],
- ['shield','加固塔身','信标上限 +35，修复 65 点',()=>{g.cap+=35;g.tower=Math.min(g.cap,g.tower+65)}],
- ['case','蜂鸟僚机','自动射击靠近信标的敌人，重复选可增伤',()=>g.drone++],
- ['cross','急救背心','生命上限 +24，恢复 70 点生命',()=>{g.max+=24;heal(70)}],
- ['time','迅捷符','攻击间隔缩短 18%，可叠加',()=>g.rate*=.82],
- ['bolt',g.arm.spec,g.arm.perk,()=>g.spec=true]
- ];
- let pools=[[3,0,2],[6,5,4],[2,1,3],[5,0,4],[1,2,3]][g.round-1];
- if(g.hp<g.max*.34&&!pools.includes(4))pools[1]=4;
- if(g.tower<g.cap*.45&&!pools.includes(2))pools[2]=2;
- let opts=pools.map(i=>{
-  const [ic,n,d,apply]=pick[i];
-  return [icon(ic)+'<span>'+n+'<small>'+d+'</small></span>',()=>{if(state!=='rest')return;apply();g.mods.push(n);newWave();camera(true)},'dark choice']
- });
- if(g.round>=3)opts.push(['带 '+g.parts+' 零件撤离',()=>watchEnd('leave')]);
- modal('rest','第 '+g.round+' 波守住了','<div class="medals">生命 '+g.hp+'/'+g.max+'　信标 '+g.tower+'/'+g.cap+'　零件 '+g.parts+'</div><p>选择改装，进入下一波「'+nights[g.round][0]+'」</p>',opts)
-}
-function saveNight(){try{localStorage.setItem('snow-aurora-14',JSON.stringify(records))}catch(err){persistent=false}}
-function watchEnd(reason){
- if(g.paid)return;
- g.paid=true;delete profile.auroraSlot;
- const win=reason==='win',leave=reason==='leave',loot=win?g.parts+8:leave?g.parts:0;
- if(win){records.wins++;records.fast=records.fast?Math.min(records.fast,Math.ceil(g.t)):Math.ceil(g.t)}
- saveNight();let gainInfo=serviceRecord(win);profile.fund+=loot;save();
- tone(win?440:290,.44,.09,win?1050:84);
- modal('result',win?'极光长明':leave?'安全撤离':g.tower<=0?'信标熄灭':'守夜中断',
- buildInfo()+gainInfo+'<p>守住 <b>'+g.won+'/6</b> 波　击败 <b>'+g.kills+'</b> 只　拆雷 '+g.disarmed+' 次<br>用时 '+timeStr(g.t)+'　带回 <b>'+loot+'</b> 零件</p><small>'+(win?'六波全清，包含额外奖励 8 零件。':leave?'已保留守夜零件。':'每 3 次击杀可释放脉冲，敌人贴近信标时再用。')+'</small><br>',
- [['再次守夜',()=>start(),'primary'],['更换装备',watchBrief],['返回营地',menu]])
-}
-function pauseNight(){
- modal('pause','守夜暂停',buildInfo()+'<p>第 '+g.round+' 波　信标 '+g.tower+' / '+g.cap+'<br>每三次击杀蓄满一次脉冲。按互动键或空格震退敌人、修复信标。跑到冰雷旁自动拆雷，横移躲避红区攻击。</p><small>从第 2 波起，存档会自动保存在本波开头。第 3 波后可结算撤离。</small><br>',
- [['继续守夜',close,'primary'],...(slotOK()&&persistent?[['保留波次进度，返回营地',menu]]:[]),['放弃本局',()=>modal('confirm','离开守夜？','<p>本局零件会遗失。</p>',[['继续守夜',close,'primary'],['确认离开',()=>{clearSlot();menu()}]])]])
-}
-function iceTick(dt){
- if(g.round<2)return;
- if(!g.mine&&g.t>=g.mineAt&&g.sent<nights[g.round-1][1]){
-  const side=(g.round+g.traps++)%2?1:-1;
-  g.mine={x:380+side*(g.round>=4?126:100),timer:5};tone(540,.22,.045,180);
-  if(g.round===2&&g.traps===1)toast('跑到冰雷旁自动拆除，保护信标')
- }
- if(!g.mine)return;
- const m=g.mine;m.timer-=dt;
- if(abs(g.x-m.x)<27){
-  g.disarmed++;g.mine=null;g.energy=Math.min(3,g.energy+1);
-
-  burst(m.x,0,'#67ffe2',42);fx(m.x,0,'已拆除','#90ffec');tone(650,.18,.06,1100)
- }else if(m.timer<=0){
-  g.mine=null;g.crack=.32;g.tower=Math.max(0,g.tower-25);burst(380,0,'#ff6067',40);
-  fx(380,0,'信标 −25','#ff7b71');tone(164,.3,.06,50)
- }
- if(!g.mine)g.mineAt=g.t+(g.round>=4?4.8:6.5)
-}
-function mineArt(){
- if(!g.mine)return;
- const x=g.mine.x,y=floor(0),z=clamp(x,cam+37,cam+vw-37),col=g.mine.timer<2?'#ff7664':'#ffda71';
- glow(x,y-12,25,col+'8a');
- box(x-12,y-6,24,6,'#392330');box(x-8,y-16,16,12,'#782c40');box(x-6,y-18,12,11,col);
- box(x-2,y-16,4,6,'#632537');box(x-2,y-9,4,2,'#632537');
- box(x-16,y-1,32,2,col);
- label((x<z?'‹ ':'')+'冰雷 '+Math.ceil(g.mine.timer)+'s'+(x>z?' ›':''),z,y-65,col,11);
- for(let j=0;j<4;j++)box(x-5+j,y-49+j+Math.sin(g.t*9)*2,10-2*j,2,col)
-}
-// A wave checkpoint holds persistent stats only. Projectiles, enemies, input and elapsed cooldowns are recreated.
-const waveFields='tag round won tower cap hp max t parts energy kills shots peak stops perfect disarmed powerUp drone damage crit rate spec mods'.split(' ');
-function checkpoint(){
- if(g.round<2)return;
- const data={v:1,weapon:g.arm.id};
- for(const k of waveFields)data[k]=g[k];
- profile.auroraSlot=JSON.parse(JSON.stringify(data));save()
-}
-function slotOK(){
- const d=profile.auroraSlot;
- return d&&d.v===1&&arms[d.weapon]&&tags[d.tag]&&Number.isInteger(d.round)&&d.round>=2&&d.round<=6&&Array.isArray(d.mods)
-}
-function resumeWatch(){
- if(!slotOK())return;
- const d=profile.auroraSlot;
- const oldGun=profile.weapon,oldTag=book.tag;
- profile.weapon=d.weapon;book.tag=d.tag;
- start();
- profile.weapon=oldGun;book.tag=oldTag;
- for(const k of waveFields)if(d[k]!==undefined)g[k]=d[k];
- g.round--;newWave();resize()
-}
-function clearSlot(){delete profile.auroraSlot;save()}
-function continueCard(){
- const d=profile.auroraSlot;
- modal('briefSaved','守夜存档','<div class="watchcard">第 '+d.round+' / 6 波　'+nights[d.round-1][0]+'</div><p>'+arms[d.weapon].name+' · '+tags[d.tag].name+'　信标 '+d.tower+'/'+d.cap+'<br>生命 '+d.hp+'/'+d.max+'　已收集 '+d.parts+' 零件</p><small>从本波开头继续。重新开始将清除这次守夜进度。</small><br>',[
- ['继续守夜',resumeWatch,'primary'],['重新开始',()=>modal('resetNight','清除守夜进度？','<p>只会清除本次守夜存档，装备和历史纪录不受影响。</p>',[['保留存档',continueCard,'primary'],['确认重开',()=>{clearSlot();watchBrief()}]])],['返回营地',menu,'back']])
+  missionInit();
 }
 function sideBox(o){
  g.boxes++;parts(2);
@@ -3036,7 +2843,7 @@ function assist(dt){
  for(let p of g.glints)p.life-=dt;
  g.glints=g.glints.filter(p=>p.life>0);
  if(g.drone&&g.droneCD<=0&&!g.climb){
-  const focus=g.watch?380:g.x;
+  const focus=g.x;
   const e=g.foes.filter(e=>canTargetEnemy(e)&&e.hp>0&&e.f===g.f&&!e.climb&&abs(e.x-focus)<245).sort((a,b)=>abs(a.x-focus)-abs(b.x-focus))[0];
   if(!e)return;
   hit(e,10*g.drone);g.droneCD=.68;g.droneEnd={x:e.x,y:floor(e.f)-17};g.droneBeam=.12
@@ -3051,85 +2858,6 @@ function assist(dt){
 
 
 
-const ridge=document.createElement('canvas');
-function bakeRidge(){
- ridge.width=world.width;ridge.height=world.height;seed=123;
- ctx=ridge.getContext('2d');ctx.setTransform(scale,0,0,scale,0,0);
- const ground=vh*.675;
- shade(0,0,vw+2,vh+2,'#071128','#284e7d');
- for(let i=0;i<160;i++){let x=R()*vw,y=R()*ground;box(x,y,R()>.88?2:1,1,'#a0cdf3ba')}
- for(let band=0;band<2;band++){
- for(let x=0;x<vw;x+=2){
-  let y=ground*(.23+.12*Math.cos(x*.019+band*3)+.044*Math.sin(x*.034+band)+band*.095);
-  let ht=ground*(.15+.2*R()+.12*Math.sin(x*.05));
-  let p=ctx.createLinearGradient(0,y-ht*.65,0,y+ht*.45),c=band?'#79ffd1':'#908eff';
-  p.addColorStop(0,c+'00');p.addColorStop(.73,c+'53');p.addColorStop(.79,c+'80');p.addColorStop(1,c+'00');
-  box(x,y-ht*.65,2,ht*1.1,p)
- }}
- let moon=round(vw*.78),my=round(ground*.34),r=round(Math.min(ground*.095,24));
- glow(moon,my,r*2.8,'#abebff99');disc(moon,my,r,'#fff5d5');disc(moon-3,my+1,round(r*.74),'#ffecc0');
- for(let h=0;h<3;h++)for(let x=0;x<=vw;x++){
-  let z=ground*(.65+h*.128)+ground*(.12*Math.sin(x*.023+h*3)+.06*Math.sin(x*.043)+.03*Math.cos(x*.121))+R()*2;
-  box(x,z,1,vh-z,['#45619b','#27426e','#122b4e'][h]);box(x,z,1,1+R()*3,['#9fbfdc','#678cb4','#315575'][h])
- }
- for(let j=0;j<vw/6;j++)pine(R()*vw,ground,R()*ground*.22+10,'#101f3c','#39567d');
- shade(0,ground,vw+1,vh-ground+1,'#172942','#071122');
- for(let x=0;x<vw;x+=5){
-  const depth=vh-ground;let z=ground+depth*(.3+.13*Math.sin(x*.07))+.16*depth*R();
-  box(x,z,5,vh-z,'#0b192f');
-  if(R()<.24)box(x+2,z+5,1,R()*depth*.24,'#38637c')
- }
-}
-function roof(){
- const y=floor(0);
- ctx.drawImage(ridge,cam,cy,vw,vh);
- for(const [u,v,s] of snow)box(cam+((u*4-clock*23*s)%vw+vw)%vw,cy+(v*3+clock*s*25)%vh,1+s,1,'#c9f1ff8c');
- for(let x=0;x<761;x+=38){
-  box(x,y-21,2,21,'#162036');box(x,y-21,38,2,'#40628c');box(x,y-20,38,1,'#162036');
-  box(x,y,38,15,'#0c1a2c');box(x+2,y+4,34,7,'#34486b');box(x+4,y+5,24,1,'#82aacb');
-  box(x,y,38,3,'#b1e8fa');box(x+16,y+1,9,1,'#f3ffff');
-  if(x%76===0){box(x+5,y+8,5,2,'#ffbd75');glow(x+7,y+8,9,'#ffaf4d5e')}
- }
- for(let x=0;x<760;x+=152){
-  box(x-4,y+14,12,55,'#101b34');box(x,y+14,4,49,'#284163');
-  line(x,y+45,x+43,y+14,'#283f5a',4);line(x,y+44,x-42,y+14,'#283f5a',4)
- }
- const tower=g.crack>0?'#ff715c':g.tower<g.cap*.33?'#ffbd5a':'#77ffe6';
- box(361,y-16,38,16,'#0e223f');box(364,y-14,32,12,'#4b6184');
- for(let side of [-1,1]){
-  for(let j=0;j<4;j++){
-   const xx=380+side*(13-j*2);
-   line(xx,y-14-j*15,xx-side*2,y-29-j*15,'#162444',4);
-   line(xx,y-14-j*15,380-side*(11-j*2),y-29-j*15,'#4d7c9e',2)
-  }
- }
- box(368,y-73,26,6,'#0b1c36');box(370,y-73,22,2,tower);
- const top=round(y-86+Math.sin(clock*3)*2);
- glow(380,top,36,tower+'af');
- for(let k=-10;k<=10;k++){const a=round((10-abs(k))*.75);box(380-a,top+k,a+1,1,'#e3fffb');box(380,top+k,a+1,1,tower)}
- box(356,y-60,48,6,'#101c38');box(357,y-59,46*g.tower/g.cap,4,tower);
- if(g.shock>0){
-  const t=1-g.shock/.58;
-  ctx.save();ctx.globalAlpha=1-t;
-  for(const d of [-1,1])for(let k=0;k<30;k++)box(380+d*(360*t+Math.sin(k*.11)*16),y-2*k,6,3,'#9afffc');
-  ctx.restore()
- }
- // Offscreen pips are independent of aspect ratio.
- for(let d of [-1,1]){
-  const n=g.foes.filter(e=>e.hp>0&&(d>0?e.x>cam+vw:e.x<cam)).length;
-  if(n)label(d>0?n+' ›':'‹ '+n,d>0?cam+vw-17:cam+17,y-40,'#ffb39a',11)
- }
- if(380<cam||380>cam+vw)label(380<cam?'‹ 塔':'塔 ›',380<cam?cam+21:cam+vw-21,y-75,tower,11)
- if(vh>285 && notice<=0){
-  const x=cam+vw*.5-74,fy=y+(vh*.325)*.44;
-  for(let j=0;j<6;j++){
-   const u=x+j*25,c=j<g.won?'#63f2cd':j===g.round-1?'#ffd080':'#456080';
-   box(u,fy,21,4,c);
-   if(j===2||j===5)box(u+9,fy-5,4,3,c)
-  }
-  label('蓄能  '+g.energy+' / 3     ·     本局零件  '+g.parts,cam+vw/2,fy+22,'#c1e4f8',11,false)
- }
-}
 function wafer(e){
  box(-17,-32,34,29,'#281322');box(-14,-35,28,35,'#281322');
  box(-14,-30,28,26,'#ab5436');box(-12,-32,24,26,'#efa651');
@@ -3173,9 +2901,8 @@ function readyRoom(tag=book.tag,storm=book.storm){
  '<p class="modeLine">'+(storm?'敌人生命 +35%，增援更快，缆车两侧都有追兵。通关多得 6 零件。':'每层搜空首箱得 1 电池，支援任务每项再得 1 枚。救回两人，集齐 '+NEED+' 枚即能撤离。')+'</p>'+
  '<div class="tagList">'+tags.map((t,i)=>'<button class="tag" id="tag'+i+'" style="--t:'+t.c+'" aria-pressed="'+(tag===i)+'"><i>'+icon(t.icon)+'</i><span><strong>'+t.name+'　'+t.trait+'</strong><small>'+t.text+'</small></span><em>'+((book.marks&stamp(i,storm))?'已通关':i===tag?'已选':'')+'</em></button>').join('')+'</div>'+
  '<div class="statsLine">'+arms[profile.weapon].name+' · '+arms[profile.weapon].type+'<span>'+(record?'最快 '+timeStr(record):'尚未通关')+'</span></div>';
- if(watchNext)markup='<p class="modeLine">守住信标，击败六波来敌。横移躲避红区攻击。</p>'+markup.slice(markup.indexOf('<div class="tagList">')).replace(/<em>已通关<\/em>/g,'<em></em>').replace(/<span>(最快 [^<]*|尚未通关)<\/span>/,'<span>守夜挑战</span>');
- modal('tags','选择流派',markup,[['带上'+tags[tag].name+'出发',()=>{book.tag=tag;if(!watchNext)book.storm=storm;storeBook();start()},'primary'],['重选法器',loadout,'back']]);
- if(!watchNext)for(let i=0;i<2;i++)$('weather'+i).onclick=()=>readyRoom(tag,!!i);
+ modal('tags','选择流派',markup,[['带上'+tags[tag].name+'出发',()=>{book.tag=tag;book.storm=storm;storeBook();start()},'primary'],['重选法器',loadout,'back']]);
+ for(let i=0;i<2;i++)$('weather'+i).onclick=()=>readyRoom(tag,!!i);
  tags.forEach((t,i)=>$('tag'+i).onclick=()=>{tone(490+i*80);readyRoom(i,storm)})
 }
 function report(win){
@@ -3245,15 +2972,14 @@ function skillUI(){
  if(alert.textContent!==text){alert.hidden=!text;alert.textContent=text;alert.className=frost?'alert':warning?'alert':boss?'boss':''}
 }
 function dropped(e){
- if(g.watch)g.energy=Math.min(3,g.energy+1);
  g.chain=g.t-g.lastKill<=3?g.chain+1:1;g.lastKill=g.t;g.peak=Math.max(g.peak,g.chain);
  if(g.chain%5===0){g.rush=Math.max(g.rush,1.2);fx(g.x,g.f,'连击 · 加速','#ffdc83');tone(755,.11,.035,1040)}
- if(e.elite){toast(g.watch?'布丁王已击败':'布丁王已击败 · 继续守住缆车');tone(430,.32,.09,990)}
+ if(e.elite){toast('布丁王已击败 · 继续守住缆车');tone(430,.32,.09,990)}
  for(let i=0;i<7;i++)g.flits.push({x:e.x,y:floor(e.f)-16,vx:(i-3)*16,vy:-58+i%3*17,t:0,col:e.mint?'#8affca':e.fast?'#baa6ff':i%2?'#ffc362':'#d87248'})
  if(g.flits.length>70)g.flits.splice(0,g.flits.length-70)
 }
 function takeHit(n){
- if(g.hurt>0||g.climb||g.guard>0)return;if(!g.watch)n=Math.round(n*(1+hitBonus(g.level))+.75*(g.moon-1));
+ if(g.hurt>0||g.climb||g.guard>0)return;n=Math.round(n*(1+hitBonus(g.level))+.75*(g.moon-1));
  if(g.aid===1)n=Math.ceil(n*.7);if(deflectHit())return; if(g.blade)n=Math.max(1,Math.round(n*.75));if(g.focus)g.rush=Math.max(g.rush,g.focus);
  if(g.shield){g.shieldFlash=.21;g.shield--;burst(g.x,g.f,'#84eeff')}
  else {g.hp-=n;fx(g.x,g.f,'−'+n,'#ff8b7a')}
@@ -3265,7 +2991,7 @@ function pressure(dt){
  for(let p of g.flits)p.t+=dt;
  g.flits=g.flits.filter(p=>p.t<.42);
  for(const e of g.foes){
-  if(!(e.mint||e.elite)||e.hp<=0||!g.watch&&!e.seen)continue;
+  if(!(e.mint||e.elite)||e.hp<=0||!e.seen)continue;
   if(!canTargetEnemy(e)||g.f!==e.f||g.climb||e.climb){e.cast=0;e.timer=Math.max(1,e.timer);continue}
   if(e.cast>0){
    e.cast-=dt;
@@ -3283,7 +3009,7 @@ function pressure(dt){
 }
 function journal(){
  const built=[0,1].map(i=>'<div class="journal"><b>'+(i?'暴雪':'常规')+'</b><span>'+(book.expedition[i]?'最快 '+timeStr(book.expedition[i]):'尚未全员撤离')+'</span></div><div class="stamps">'+tags.map((t,k)=>{const earned=book.marks&stamp(k,!!i);return '<div style="color:'+(earned?t.c:'#8b9ba5')+'">'+icon(t.icon)+t.name+'<small>'+(earned?'已点亮':'待点亮')+'</small></div>'}).join('')+'</div>').join('');
- modal('journal','搜救档案','<p>全员撤离 <b>'+profile.wins+'</b> 次　最高连击 <b>'+book.best+'</b></p><div class="medals">极光守夜 · 最高 '+records.best+'/6 波　通关 '+records.wins+' 次'+(records.fast?'　最快 '+timeStr(records.fast):'')+'</div>'+built+'<small>使用对应流派全员撤离即可点亮。</small><br>',[['关闭档案',()=>{close();$('home').hidden=false;$('game').hidden=true},'primary']])
+ modal('journal','搜救档案','<p>全员撤离 <b>'+profile.wins+'</b> 次　最高连击 <b>'+book.best+'</b></p>'+built+'<small>使用对应流派全员撤离即可点亮。</small><br>',[['关闭档案',()=>{close();$('home').hidden=false;$('game').hidden=true},'primary']])
 }
 $('logbook').onclick=journal;
 
@@ -3408,7 +3134,7 @@ function upgrade(){
 }
 function buildInfo(){
  let counts={};for(let m of g.mods)counts[m]=(counts[m]||0)+1;
- return '<div class="kit">'+gunPic(g.arm.id)+'<b>'+g.arm.name+' · '+g.arm.type+'</b></div>'+(g.watch?'':'<small>副法器 '+(g.side?arms[g.side.id].name+' +'+g.side.level:'空槽')+'　碎片 '+g.acquired+'　备用药品 '+g.aidBag.length+'　奖励房 '+g.claimedVaults+'/3</small>')+'<div class="mods">'+Object.keys(counts).map(m=>'<span>'+m+(counts[m]>1?' ×'+counts[m]:'')+'</span>').join('')+'</div>'
+ return '<div class="kit">'+gunPic(g.arm.id)+'<b>'+g.arm.name+' · '+g.arm.type+'</b></div>'+'<small>副法器 '+(g.side?arms[g.side.id].name+' +'+g.side.level:'空槽')+'　碎片 '+g.acquired+'　备用药品 '+g.aidBag.length+'　奖励房 '+g.claimedVaults+'/3</small>'+'<div class="mods">'+Object.keys(counts).map(m=>'<span>'+m+(counts[m]>1?' ×'+counts[m]:'')+'</span>').join('')+'</div>'
 }
 
 function modal(mode,title,desc,buttons){
@@ -3418,7 +3144,7 @@ function modal(mode,title,desc,buttons){
  $('panel').scrollTop=0
 }
 function close(){state=g?'run':'home';$('overlay').hidden=true}
-function menu(){markHome();watchNext=false;g=null;close();$('game').hidden=true;$('home').hidden=false;art.hidden=false}
+function menu(){markHome();g=null;close();$('game').hidden=true;$('home').hidden=false;art.hidden=false}
 function help(){modal('help','行动手册',
  '<p><b>探索</b>　拖动场景或左下摇杆移动，楼梯旁上下推。点本层地面也可行走。停在调查点旁会连续搜索，移动随时打断，已完成的层数会保留。远程可穿楼，近战加生命、减伤和格挡。</p><p><b>门与门币</b>　逐枚支付门币，离开可保留进度。门开启后可无限维修，每秒恢复 200 耐久，耐久上限 12000，完全修复约需 60 秒。部分房间要从别层的支梯绕行。</p><p><b>战利品</b>　每搜空 3 箱额外掉落 2 枚同种随机法器碎片。箱子可搜三次，越稀有耗时越长。法器技能开启副法器位，再次获得可升级。胶囊回复 25，医疗箱回复 65，满血时最多储备四份，药包满后医疗箱优先替换胶囊，溢出转为门币。搜查和击杀都可能获得碎片，装进背包的碎片结算时无论成败都会带回工坊。</p><p><b>特殊奖励房</b>　靠近金色播放标记，完成五秒离线计数后进门调查，每间仅可从三项高品质强化中选择一项，每局最多三间。</p><p><b>背包</b>　左上角查看 21 格背包。看完一次 5 秒模拟广告，本局直接扩满 35 格。满包后最多暂存 3 堆，待装物品不带走。营地金币、钻石、犬章、冰晶可在营地仓库兑换。专属碎片只用于对应法器。点选物品后可旋转，再点目标左上格放置。门币只用于本局开门和改装。</p><p><b>撤离</b>　每层第一次搜空一个箱子获得 1 枚缆车电池。救回两名队员后在四楼呼叫缆车，点击任务条或按 R 寻路。每项支援补充 1 枚，集齐 '+NEED+' 枚返回四楼，随时撤离或无限续战。缆车电池与改装电芯分开。续战可在暂停页结算。</p><p><b>血月</b>　每 90 秒提升一级，新一波敌人更强。击破橙色攻城兽防止它快速拆门，优先处理给同伴治疗的青伞菌，粉色疾刺蓄力后会冲刺。红区出现时横移躲避。支援阶段被冰锥命中会冻伤，躲过下一次解除。</p><p><b>深搜</b>　第二、三层搜索分别加 1、2 噪声。满 4 时下一波会增援。搜空首箱可选副法器。密箱提高共鸣伤害。点法器栏查看搭配和强化。救回医护员后可折返一楼寻找幼犬。</p><p><b>续战</b>　首批到站物资封存七成，续战中倒下也能带回。主动放弃损失所有物资。续战 1 分钟后收到首次空投，此后每两分钟选一次支援。</p>',[['返回',()=>g?pause():menu(),'primary']])}
 function showTutorial(step){
@@ -3431,7 +3157,7 @@ function showTutorial(step){
  const p=pages[step];modal('tutorial','新手教学 · '+(step+1)+' / '+pages.length,'<div class="medals">'+p[0]+'</div><p>'+p[1]+'</p>',[[step===pages.length-1?'完成教学':'下一步',()=>{if(step+1<pages.length)showTutorial(step+1);else{profile.tutorialDone=true;save();close()}},'primary'],['跳过教学',()=>{profile.tutorialDone=true;save();close()},'dark']])
 }
 function gear(){save();let arr=[['armor','shield','保温服','初始生命 +15'],['gun','aim','全武器校准','每级增加初始伤害的 18.75%'],['boots','bolt','雪地靴','移动速度 +8%']];modal('gear','装备库','<p>可用零件 <b>'+profile.fund+'</b>　 完整撤离 <b>'+profile.wins+'</b> 次</p><small>升级永久生效，撤离时带回零件。'+(persistent?'':'当前浏览器仅支持本次保存。')+'</small><br>',[...arr.map(([key,i,n,desc])=>{let lv=profile[key],cost=[25,65,150,300][lv]||0;return[icon(i)+'<span>'+n+'　Lv.'+lv+'<small>'+desc+'</small></span><b>'+(lv>=4?'满级':cost+' 零件')+'</b>',()=>{profile[key]++;profile.fund-=cost;save();gear()},'dark choice',lv>=4||profile.fund<cost]}),['返回',menu,'primary']])}
-function pause(){if(!g)return;if(g.watch){pauseNight();return}remember();modal('pause','行动暂停',buildInfo()+(g.ops?operationInfo():'<small>战斗 '+timeStr(g.t)+'　·　接应两人后呼叫缆车</small>')+'<div class="medals">'+(g.storm?'暴雪':'常规')+' · '+tags[g.tag].name+'<br>'+linkSummary()+'</div><p>已接应 '+g.rescue+'/2 人　·　已消灭 '+g.kills+' 只</p><small>缆车电池 '+g.batteries+'/'+NEED+'　战斗 '+timeStr(g.t)+'。续战可随时结算。</small><br>',[['继续搜救',close,'primary'],...(g.extra?[['全员撤离　+'+currentPay(),cashout]]:[]),['保存并回营',stash],['现场改装 · 电芯与门币',atlas,'dark',!!g.climb],['行动手册',help],[(profile.mute?'开启':'关闭')+'音效',()=>{$('sound').click();pause()}],['背包 · '+g.cargo.length+'/'+capBag()+' 格',openPack,'dark'],['放弃本局',()=>modal('confirm','放弃搜救？','<p>会丢失本局的全部背包物品。</p>',[['继续搜救',close,'primary'],...(g.extra?[['全员撤离　+'+currentPay(),cashout]]:[]),['确认放弃',()=>{clearTrail();menu()}]])]])}
+function pause(){if(!g)return;remember();modal('pause','行动暂停',buildInfo()+(g.ops?operationInfo():'<small>战斗 '+timeStr(g.t)+'　·　接应两人后呼叫缆车</small>')+'<div class="medals">'+(g.storm?'暴雪':'常规')+' · '+tags[g.tag].name+'<br>'+linkSummary()+'</div><p>已接应 '+g.rescue+'/2 人　·　已消灭 '+g.kills+' 只</p><small>缆车电池 '+g.batteries+'/'+NEED+'　战斗 '+timeStr(g.t)+'。续战可随时结算。</small><br>',[['继续搜救',close,'primary'],...(g.extra?[['全员撤离　+'+currentPay(),cashout]]:[]),['保存并回营',stash],['现场改装 · 电芯与门币',atlas,'dark',!!g.climb],['行动手册',help],[(profile.mute?'开启':'关闭')+'音效',()=>{$('sound').click();pause()}],['背包 · '+g.cargo.length+'/'+capBag()+' 格',openPack,'dark'],['放弃本局',()=>modal('confirm','放弃搜救？','<p>会丢失本局的全部背包物品。</p>',[['继续搜救',close,'primary'],...(g.extra?[['全员撤离　+'+currentPay(),cashout]]:[]),['确认放弃',()=>{clearTrail();menu()}]])]])}
 function finish(result){if(g.paid||result==='early'||(result==='win'&&(g.batteries<NEED||g.rescue<2||(!g.extra&&state!=='departure'))))return;g.paid=true;clearTrail();
  let win=result==='win',pay=win?currentPay():(g.insured||0);
  let summary=(win?advance():'')+report(win)+trailReport(win)+serviceRecord(win);
@@ -3450,17 +3176,17 @@ function start(){
  for(let [f,x,n] of [[0,191,3],[0,354,0],[0,551,2],[0,1005,2],[1,1202,3],[1,994,2],[1,668,0],[1,529,2],[1,350,-1],[2,296,3],[2,451,0],[2,578,2],[2,873,2],[2,1133,-1],[3,1217,3],[3,1094,0],[3,951,2],[3,650,2],[3,455,-2],[3,175,2]])
  g.items.push({x,f,n,kind:n===-2?'cable':n===-1?'npc':n?'box':'skill'});
  held={};target=interact=action=null;notice=0;cam=cy=0;close();$('home').hidden=art.hidden=true;$('game').hidden=false;
- entry();setupAdventure();battleKit();resize();startBgm();tone(370,.25,.08,740);updateUI();draw();if(!g.watch&&chapter===1&&!profile.tutorialDone)showTutorial(0);
+ entry();setupAdventure();battleKit();resize();startBgm();tone(370,.25,.08,740);updateUI();draw();if(chapter===1&&!profile.tutorialDone)showTutorial(0);
 }
 function toast(msg){$('toast').textContent=msg;notice=2.25}
 function heal(n){if(g.chillLevel||g.hp<=0)return;g.hp=Math.min(g.max,g.hp+n)}
-function fx(x,f,txt,color='#fff4ac'){if(!g.watch){if(txt.length>1){g.popText=txt;g.popUntil=g.t+1.25}return}g.fx.push({x,y:floor(f)-40,txt,color,ttl:.9})}
+function fx(x,f,txt,color='#fff4ac'){if(txt.length>1){g.popText=txt;g.popUntil=g.t+1.25}}
 function spawn(f,x,elite=false){
  x=entryPoint(x,elite);
  let fast=!elite&&++g.serial%4===0;
  let mint=!elite&&!fast&&g.serial%5===3;let hp=(elite?560:(58+Math.min(8,Math.floor(g.t/28))*8))*(fast?.82:1);
  hp=Math.ceil(hp*(g.storm?1.35:1)*(mint?1.15:1));
- let shell=!g.watch&&!elite&&f>=2&&g.serial%7===0;if(shell){fast=mint=false;hp=Math.ceil(hp*1.15)}
+ let shell=!elite&&f>=2&&g.serial%7===0;if(shell){fast=mint=false;hp=Math.ceil(hp*1.15)}
  g.foes.push({f,x,hp,max:hp,mint,shell,armor:shell?2:0,cast:0,timer:elite?1.15:.72,speed:mint?42:elite?72:fast?91:47+Math.min(g.t/9,20)+rand(-4,5),elite,fast,dir:x<g.x?1:-1,bite:0,flash:0,stun:0,burning:0,chill:0,iceHits:0});bloodScale(g.foes[g.foes.length-1])
 }
 function ascend(o){startClimb(o)}
@@ -3471,7 +3197,7 @@ function task(o){
  if(o.kind==='pickup'||o.kind==='chest')return lootLabel(o);return {pup:'救小栗',cache:'取补给',box:'搜物资',skill:'取强化',npc:'接应队员',up:'上楼',down:'下楼',cable:'启动缆车'}[o.kind]
 }
 function use(o){
- if(!o||state!=='run'||g.climb||o.done||(!g.watch&&(!shared(g.f,g.x,o.x)||behindVault(g.f,o.x))))return;
+ if(!o||state!=='run'||g.climb||o.done||((!shared(g.f,g.x,o.x)||behindVault(g.f,o.x))))return;
  if(o.kind==='npc'){protection(o);return}
  if(o.kind==='door')g.unlock=null;
  if(['up','down'].includes(o.kind)){target=null;ascend(o);return}
@@ -3515,32 +3241,7 @@ function near(){
  if(abs(g.x-d.x)<=30&&(!d.open||d.hp<d.capacity))return d;
  return g.items.find(o=>o.f===g.f&&shared(o.f,g.x,o.x)&&!behindVault(o.f,o.x)&&!o.done&&abs(g.x-o.x)<32&&!(g.final&&['up','down'].includes(o.kind)))
 }
-function move(dt){if(!g.watch){walkRescue(dt);return}
- g.move=0;
- if(g.climb){let c=g.climb;c.time+=dt;if(c.time>=.57){g.f=c.to;g.climb=null;if(!g['seen'+g.f]&&g.f){g['seen'+g.f]=true}}return}
- let manual=axis||(Number(!!held.right)-Number(!!held.left));
- if(manual){target=null;interact=null}
- let dir=Math.sign(manual),d=g.doors[g.f],speed=dt*127*(1+profile.boots*.08)*(g.rush>0?1.5:1)*(axis?Math.abs(axis):1);
- if(target&&!interact){
- let next=target.f===g.f?target:g.items.find(o=>o.f===g.f&&o.kind===(target.f>g.f?'up':'down'));
- if(!next){target=null;return}
- let delta=next.x-g.x;
- if(abs(delta)<=speed+1){g.x=next.x;if(next!==target){ascend(next);return}
- target=null;if(next.kind)use(next.real||next)}
- else dir=Math.sign(delta)}
- if(dir&&!interact){
- g.dir=dir;let x=clamp(g.x+dir*speed,18,extent()-18);
- if(!d.open&&(x-d.x)*dir>=-16&&(g.x-d.x)*dir<0){
- x=d.x-dir*16;g.x=x;
- if(purse(d)>=d.cost){if(!manual)use(d);else if(!g.unlock){g.unlock=d;g.unlockT=0}}
- else if(target){toast('需要 '+d.cost+' '+payName(d));target=null}
- }else{g.x=x;g.move=dir}}
- if(g.unlock){if(g.unlock!==d||abs(g.x-d.x)>17||d.open||!manual)g.unlock=null;
- else if((g.unlockT+=dt)>=.72){complete(d);g.unlock=null}}
- let o=near();
- if(!dir&&!interact&&!target&&o&&!['up','down'].includes(o.kind)&&(o.kind!=='door'||o.open||purse(o)>=o.cost)&&(o.kind!=='cable'||g.rescue===2))use(o);
- if(interact){let z=interact;if((z.t+=dt)>=z.len)complete(z.o)}
-}
+function move(dt){walkRescue(dt)}
 function hit(e,n){
  if(e.hp<=0)return;
  if(g.aid===0)n*=1.35;if(e.armor>0&&n>=3){e.armor--;n*=.45;if(!e.armor)burst(e.x,e.f,'#72daff',15)}
@@ -3695,9 +3396,9 @@ function statusTick(dt){
 }
 
 function battle(dt){
- incoming(dt);if(g.watch)sendWave(dt);else spawnCycle();
+ incoming(dt);spawnCycle();
  statusTick(dt);assist(dt);pressure(dt);g.hurt-=dt;g.fire-=dt;g.pulse-=dt;
- let closeBy=g.foes.filter(e=>canTargetEnemy(e)&&e.hp>0&&e.f===g.f&&!e.climb&&(g.watch||e.seen||abs(e.x-g.x)<90)).sort((a,b)=>abs(a.x-g.x)-abs(b.x-g.x));
+ let closeBy=g.foes.filter(e=>canTargetEnemy(e)&&e.hp>0&&e.f===g.f&&!e.climb&&(e.seen||abs(e.x-g.x)<90)).sort((a,b)=>abs(a.x-g.x)-abs(b.x-g.x));
  if(g.pulse<=0){g.pulse=3;heal(g.regen);if(g.arc)for(let e of closeBy){hit(e,g.arc*19);e.stun=Math.max(e.stun,.35);g.fx.push({x:e.x,y:floor(e.f),arc:true,ttl:.2})}}
  if(g.fire<=0&&!g.climb){
  let alive=closeBy.filter(e=>e.hp>0);if(alive.length&&abs(alive[0].x-g.x)<=reach())shoot(alive);else shootElsewhere()
@@ -3706,7 +3407,6 @@ function battle(dt){
  for(let e of g.foes){
  e.flash-=dt;e.bite-=dt;e.stun-=dt;if(e.cast>0)continue;
  if(e.stun>0)continue;
- if(g.watch){moveRaider(e,dt);continue}
  if(e.climb){e.climb.time+=dt;if(e.climb.time>.9){e.f=e.climb.to;e.climb=null}continue}
  let step=waypoint(e.f,e.x,g);if(!step)continue;let goal=step.x;
  let dir=Math.sign(goal-e.x)||e.dir,d=g.doors[e.f];e.dir=dir;
@@ -3723,14 +3423,9 @@ function battle(dt){
 function update(dt){
  g.t+=dt;
  if(g.t>=180&&g.batteryPending>0&&g.t>=(g.batteryReleaseAt||180)){g.batteryPending--;g.batteryReleaseAt=g.t+1.1;battery('暂存电池释放')}
- notice-=dt;if(g.reveal>0){g.reveal-=dt;if(g.reveal<=0){g.reveal=0;upgrade();return}}move(dt);if(!g.watch&&state==='run')missionTick(dt);if(state!=='run')return;battle(dt);
+ notice-=dt;if(g.reveal>0){g.reveal-=dt;if(g.reveal<=0){g.reveal=0;upgrade();return}}move(dt);if(state==='run')missionTick(dt);if(state!=='run')return;battle(dt);
  for(let p of g.fx)p.ttl-=dt;g.fx=g.fx.filter(p=>p.ttl>0);
  if(g.hp<=0&&g.ward){g.ward=0;g.hp=Math.min(g.max,60);g.guard=2;toast('急救针生效 · 恢复 60 点生命')}
- if(g.watch){
-  if(g.hp<=0||g.tower<=0){g.hp=Math.max(0,g.hp);watchEnd('loss')}
-  else if(g.sent>=nights[g.round-1][1]&&!g.foes.length&&!g.mine)roundEnd()
-  return
- }
  if(g.hp<=0){g.hp=0;finish('loss')}
  else {suppliesTick(dt);if(state==='run'&&g.ops)shiftTick(dt)}if(state==='run'&&g.t>=(g.autoTime||15)&&!interact)remember()
 
@@ -3740,9 +3435,9 @@ function findBox(){
  return !o?'搜集电芯':o.f===g.f?'靠近'+(g.x>o.x?'左':'右')+'侧黄箱搜电芯':'返回 '+(o.f+1)+' 楼搜黄箱'
 }
 function updateUI(){skillUI();
- $('hptext').textContent =g.watch?g.hp+'/'+g.max:'';$('life').style.width=(g.hp/g.max*100)+'%';
+ $('hptext').textContent ='';$('life').style.width=(g.hp/g.max*100)+'%';
  $('power').textContent=g.energy;$('scrap').textContent=g.parts;$('saved').textContent=g.rescue;
- if(g.watch){$('dispatch').hidden=true;watchUI();return}drawHunt();shiftHud();signpost()
+ drawHunt();shiftHud();signpost()
 }
 const infected=[
 '   ggg     g  ','    mggggmg   ','   mgbmmmggg  ','   gmbmmmbgg  ','   gkkkrrrkg  ','   gkkkrrrkg  ','    gmmgkkg   ','    bgbmmg    ','   gbgbgkgg gg','   ggbgmbgggmm','  gmbgggbk    ','  gggkkkgg    ','    gbbgkg    ','    gkg gkg   ','   gkkg gkkg  '];
@@ -3775,13 +3470,13 @@ function resize(){resetStick();
  W=art.width=back.width=Math.max(1,round(width/res));H=art.height=back.height=Math.max(1,round(height/res));landscape();
  if(g){let rect=world.getBoundingClientRect();$('toast').style.bottom='calc(var(--bottom) + '+(rect.height>rect.width*1.32?'46':'12')+'px)';let dpi=Math.min(devicePixelRatio||1,2);
  world.width=round(rect.width*dpi);world.height=round(rect.height*dpi);
- scale=g.watch?Math.min(world.height/175,Math.max(world.width/820,world.width/(portrait?303:585))):rescueScale(world.width,world.height);
- vw=world.width/scale;vh=world.height/scale;camera(true);if(g.watch)bakeRidge();else{cacheRoom();cacheSky()}draw()}
+ scale=rescueScale(world.width,world.height);
+ vw=world.width/scale;vh=world.height/scale;camera(true);{cacheRoom();cacheSky()}draw()}
 }
 function camera(jump=false){
  let xx=vw>=extent()?(extent()-vw)/2:clamp(g.x-vw/2,-9,extent()+9-vw);
  let yy=floor(0)-vh*.675;
- if(!g.watch){
+ {
   const level=g.f+(g.climb?(g.climb.to-g.f)*g.climb.time/.57:0);
   // Bias tall screens towards the building, including during stair travel.
   const bias=clamp(vh*.18-35,0,84)*clamp((vh-365)/175,0,1);
@@ -4041,7 +3736,7 @@ function sparks(p){
  if(p.ty!=null){let t=Math.min(1,(.24-p.ttl)*7);let u=p.x+(p.to-p.x)*t,v=p.y+(p.ty-p.y)*t;ctx.globalAlpha=Math.min(1,p.ttl*10);line(p.x,p.y,u,v,p.col,p.wide?4:2);line(p.x,p.y,u,v,'#fffcea',1);glow(u,v,16,p.col+'cc');ctx.restore();return}
 
  if(p.burst){
- let t=1-p.ttl/.32;ctx.globalAlpha=1-t;glow(p.x,p.y,p.r,p.color+(g.watch?'ed':'64'));
+ let t=1-p.ttl/.32;ctx.globalAlpha=1-t;glow(p.x,p.y,p.r,p.color+('64'));
  for(let j=0;j<20;j++){let a=j*Math.PI/10;box(p.x+Math.cos(a)*p.r*t,p.y+Math.sin(a)*p.r*.45*t,3,3,p.color)}
  ctx.restore();return
  }
@@ -4064,14 +3759,14 @@ function sparks(p){
 
 function anchorActor(x,y){
  ctx.save();
- if(!g.watch){
+ {
   ctx.translate(x,y);ctx.scale(rescueActorScale,rescueActorScale);ctx.translate(-x,-y)
  }
 }
 function draw(){
  ctx=w;ctx.setTransform(1,0,0,1,0,0);box(0,0,world.width,world.height,'#0b182e');
  ctx.imageSmoothingEnabled=false;camera();ctx.setTransform(scale,0,0,scale,-cam*scale,-cy*scale);
- if(g.watch){roof()}else{
+ {
  night();
  ctx.drawImage(station,-20,-27,1560,437);
  for(let o of g.items)if(o.f===g.f&&o.kind==='up')item(o);
@@ -4085,11 +3780,11 @@ function draw(){
  box(0,y,1520,1,lights[f])
  }}roomArt()}
  for(let z of g.zones){
- if(!g.watch&&z.f!==g.f)continue;let y=floor(z.f);box(z.x-78,y-4,156,3,'#ff622655');
+ if(z.f!==g.f)continue;let y=floor(z.f);box(z.x-78,y-4,156,3,'#ff622655');
  for(let j=0;j<32;j++){let h=(clock*31+j*13.23)%19;box(z.x-77+j*5,y-h,3,Math.min(h,8),j%2?'#ffa944':'#fb572e')}
  }
- if(!g.watch){let dest=aimSite();if(dest&&dest.f===g.f&&shared(g.f,g.x,dest.x))deployArt();trailArt();coinsArt()}
- for(let e of g.foes){if(!visibleEnemy(e))continue;if(!g.watch&&e.f!==g.f){if(!e.climb&&e.flash>0){glow(e.x,floor(e.f)-15,9,'#ffa46b5c')}continue}
+ {let dest=aimSite();if(dest&&dest.f===g.f&&shared(g.f,g.x,dest.x))deployArt();trailArt();coinsArt()}
+ for(let e of g.foes){if(!visibleEnemy(e))continue;if(e.f!==g.f){if(!e.climb&&e.flash>0){glow(e.x,floor(e.f)-15,9,'#ffa46b5c')}continue}
   anchorActor(e.x,floor(e.f)+(e.climb?(e.f-e.climb.to)*96*e.climb.time/.9:0));
   enemy(e);ctx.restore()
  }slashArt();
@@ -4100,8 +3795,8 @@ function draw(){
  for(let j=0;j<5;j++){let a=j*1.257+d.t*28;box(d.x+Math.cos(a)*7-1,y+Math.sin(a)*7-1,3,3,'#efffd9')}
  }
  let x=g.x,y=floor(g.f)+(g.climb?(g.f-g.climb.to)*96*g.climb.time/.57:0);
- anchorActor(x,y);secondaryArt(x,y);rescuer(x,y);playerBar(x,y);ctx.restore();droneArt(x,y);showPower();if(g.watch)mineArt();
- const markerY=y+(g.watch?0:37*(1-rescueActorScale));
+ anchorActor(x,y);secondaryArt(x,y);rescuer(x,y);playerBar(x,y);ctx.restore();droneArt(x,y);showPower();
+ const markerY=y+(37*(1-rescueActorScale));
  let pr=interact?(interact.o.coin&&!interact.o.open?interact.o.deposit/interact.o.cost:interact.t/interact.len):g.unlock?g.unlockT/.72:0;
  if(pr){box(x-25,markerY-51,50,8,'#071127');box(x-23,markerY-49,46*pr,4,'#ffc356')}
  else {for(let k=0;k<5;k++)box(x-5+k,markerY-47+k+Math.sin(clock*4)*1.5,10-k*2,1.5,'#ff993d')}
@@ -4109,8 +3804,8 @@ function draw(){
  for(let p of g.fx){
  if(p.arc){for(let i=0;i<5;i++)line(p.x+(i%2)*8,p.y-61+i*12,p.x+((i+1)%2)*8,p.y-49+i*12,'#72edff',2)}
  else if(p.to!=null||p.burst){ctx.save();sparks(p)}
- else if(g.watch)label(p.txt,p.x,p.y-20*(.9-p.ttl),p.color)}
- if(!g.watch){
+ }
+ {
   const lx=g.x,ly=floor(g.f)-24,light=ctx.createRadialGradient(lx,ly,42,lx,ly,285);
   light.addColorStop(0,'rgba(0,0,0,0)');light.addColorStop(.34,'rgba(0,0,0,.10)');light.addColorStop(.72,'rgba(0,0,0,.68)');light.addColorStop(1,'rgba(0,0,0,.94)');
   ctx.fillStyle=light;ctx.fillRect(cam,cy,vw,vh);glow(lx,ly,68,'#ffe3a044');
@@ -4121,10 +3816,6 @@ function tapScene(p){
  const e={clientX:p.x,clientY:p.y};
  if(state!=='run'||g.climb)return;
  g.unlock=null;let r=world.getBoundingClientRect(),x=cam+(e.clientX-r.left)*vw/r.width,y=cy+(e.clientY-r.top)*vh/r.height;
- if(g.watch){
- if(vw<extent()&&vh>=480&&y>cy+vh-43)x=(x-cam-24)*extent()/(vw-48);
- target={x:clamp(x,18,extent()-18),f:0};return
- }
  let f=g.f;if(y<floor(f)-94||y>floor(f)+18)return;
  if(!shared(f,g.x,x)){toast('隔墙无法穿过 · 找支梯绕行');return}let o=g.items.find(o=>o.f===f&&!behindVault(f,o.x)&&!o.done&&abs(o.x-x)<(o.kind==='cable'?39:26));
  let d=g.doors[f];if(abs(x-d.x)<24&&(!d.open||d.repairs&&d.hp<d.capacity))o=d;
@@ -4132,7 +3823,7 @@ function tapScene(p){
  if(o&&o.kind==='door')target={...o,x:d.x+(f===g.f?Math.sign(g.x-d.x)||1:f%2?1:-1)*16,real:d};
  if(target.real&&target.real.open){target={x:target.x,f,kind:'repair',real:d}}
 };
-function activate(){if(g&&g.watch){pulse();return}if(state==='run'&&!interact){target=null;use(near())}}
+function activate(){if(state==='run'&&!interact){target=null;use(near())}}
 $('action').onclick=activate;
 const pad=$('pad'),stick=$('stick'),knob=$('knob');
 let finger=null,axis=0;
@@ -4140,7 +3831,7 @@ function resetStick(){
  finger=null;axis=0;stick.hidden=true;
 }
 function stair(sign){
- if(!g||g.watch||state!=='run'||g.climb)return;
+ if(!g||state!=='run'||g.climb)return;
  const up=sign<0,kind=up?'up':'down';
  if(g.final){toast('缆车已启动，无法下楼');return}
  const o=nearestStair(kind);
@@ -4170,7 +3861,7 @@ function moveStick(e){
  }
  const m=Math.min(1,32/(d||1));
  knob.style.transform='translate('+round(dx*m)+'px,'+round(dy*m)+'px)';
- const vertical=g.watch?abs(dx)<7:abs(dy)>abs(dx)*1.15;
+ const vertical=abs(dy)>abs(dx)*1.15;
  axis=d>=9&&!vertical?Math.sign(dx)*clamp((d-6)/24,.3,1):0;
  if(abs(dy)<12||!vertical)p.latched=false;
  if(vertical&&abs(dy)>=21&&!p.latched&&!g.climb){p.latched=true;stair(Math.sign(dy))}
