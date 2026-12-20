@@ -616,6 +616,19 @@ main{--rail:48px;--wallet:44px}
 #panel .tier em{color:var(--q)}
 #panel .exchange{display:flex;gap:5px;margin:8px 0}
 #panel .exchange button{flex:1;min-width:0;padding:9px 1px;font-size:14px}
+#panel.upgrade h2{background:linear-gradient(95deg,#916136,#ffe29b,#956233);color:#392214;clip-path:polygon(0 5%,50% 12%,100% 5%,96% 50%,100% 95%,50% 90%,0 95%,4% 50%);padding:12px}
+.tierKey{display:flex;justify-content:center;margin:8px auto 16px}
+.tierKey b{background:#b55915;color:white;font-size:12px;padding:3px 14px;clip-path:polygon(0 0,86% 0,100% 50%,86% 100%,0 100%,14% 50%);margin-left:-5px}
+.tierKey b:nth-child(2){background:#8741aa}.tierKey b:nth-child(3){background:#247997}.tierKey b:nth-child(4){background:#21825d}
+#panel.upgrade .choice .gunPic{width:42px;height:42px}
+#panel.upgrade .choice.special{box-shadow:0 0 10px #ff8b32,inset 0 0 12px #ff963956;border-color:#ffcc67}
+#panel.haul:not(.failed) h2:before{display:block;content:"";width:32px;height:19px;margin:0 auto;background:linear-gradient(#fff7a8,#ffbc30);clip-path:polygon(0 12%,30% 45%,50% 0,70% 45%,100% 12%,88% 100%,12% 100%)}
+@media(min-height:560px) and (orientation:portrait){
+ #game #hud #carry{position:absolute;top:max(125px,21vh);right:9px;display:grid;justify-items:center;gap:0;padding:4px;width:46px;text-align:center;background:linear-gradient(#69422b,#352431);border:2px solid #d09e61;box-shadow:0 2px 5px #000a;color:#fff4cd}
+ #game #carry i{display:block;font-size:20px}
+ #game #carry sup{top:-8px;right:-6px;min-width:18px}
+ #game #hud{overflow:visible;z-index:5}
+}
 </style></head><body>
 <main>
 <canvas id="art"></canvas>
@@ -939,7 +952,7 @@ function battery(source){
  if(g.extra||g.batteries>=NEED)return;
  if(g.t<180){g.batteryPending=(g.batteryPending||0)+1;g.batteryText=source+' · 电池暂存（3 分钟后解锁）';g.batteryFlash=g.t+2.8;return}
  g.batteries++;g.batteryFlash=g.t+2.8;
- g.batteryText=source+' · 缆车电池 '+g.batteries+'/'+NEED+(g.batteries===NEED?' 已集齐':'');
+ g.batteryText=source+' · 信标电池 '+g.batteries+'/'+NEED+(g.batteries===NEED?' 已集齐':'');
  burst(g.x,g.f,'#bfff6d',32);tone(680,.22,.06,1420,'triangle')
 }
 function cacheDrop(o,ix){
@@ -1112,7 +1125,7 @@ function deliver(win,pay,summary){
  '<div class="receipt">'+(win?'已带回营地':'实际保留 · 已装武器碎片'+(pay?'和封存零件':''))+'</div>'+tally(sums)+'<small>'+Object.entries(names).map(([id,n])=>arms[id].name+' +'+n).join(' · ')+'<br>专属碎片 +'+g.acquired+'　'+(win?'含撤离奖励 '+(pay-g.parts-(g.legacyParts||0))+' 零件':'其余未带出')+(g.pending.length?'　待装区未带出':'')+'</small>';
  if(secured)html='<div class="sealReport">'+secured+'</div>'+html;
  html+='<details id="mileResult" '+(milePrizes.some(([n],i)=>surveyScore(survey(g.level))>=n&&!survey(g.level).claimed.includes(i))?'open':'')+'><summary>探索 '+surveyScore(survey(g.level))+'% · 查看奖励</summary><div id="mileList">'+rewardList(g.level)+'</div></details>';
- modal('result',win?'成功撤离':'搜救中断',html,[['返回基地',menu,'primary'],...(win?[['下一关 · '+chapterName(g.level+1),()=>{chapter=g.level+1;loadout()},'dark']]:[['重玩本关',start,'dark']])]);
+ modal('result',win?'恭喜通关':'搜救中断',html,[['返回基地',menu,'primary'],...(win?[['下一关 · '+chapterName(g.level+1),()=>{chapter=g.level+1;loadout()},'dark']]:[['重玩本关',start,'dark']])]);
  bindSurvey(g.level);
  $('panel').className='result haul'+(win?'':' failed');
  let node=document.createElement('div');node.innerHTML=detail;$('panel').append(node)
@@ -1337,7 +1350,7 @@ function shiftHud(){
  let el=$('dispatch');
  el.hidden=!g.ops;
  if(!g.ops)return;
- let j=g.job,p=aimSite(),q=g.returning?(boardingTime()===null?'呼叫缆车':boardingTime()?'等待救援':'立即登车'):j?calls[j.type]:'补给已到';
+ let j=g.job,p=aimSite(),q=g.returning?(boardingTime()===null?'呼叫救援':boardingTime()?'等待救援':'立即登机'):j?calls[j.type]:'补给已到';
  if(!g.returning&&j){
   if(j.type===1)q=j.i?'送达电池':'领取电池';
   if(j.type===3)q+=' '+(j.i+1)+'/3';
@@ -1457,7 +1470,7 @@ function currentPay(){
 }
 function departure(){if(!atStation()||boardingTime()!==0)return;remember();
  let earned=currentPay();
- modal('departure','救援缆车已抵达',relicCard(g.arm.id,g.tag,g)+'<div class="rescueCard">电池 '+NEED+'/'+NEED+'　已接应 2 人　完成 '+g.jobs+' 项支援<br>当前可带回 '+earned+' 零件</div><p>背包 '+used()+'/'+capBag()+' 格'+(g.pending.length?' · 待装物品不会带出':'')+'。现在撤离，或保留全部武器和强化继续战斗。续战没有时间上限，敌人会越来越强。</p><small>续战时在暂停页随时撤离。到站物资封存七成（'+Math.floor(earned*.7)+' 零件），续战倒下也能带回。</small><br>',[
+ modal('departure','救援直升机已抵达',relicCard(g.arm.id,g.tag,g)+'<div class="rescueCard">电池 '+NEED+'/'+NEED+'　已接应 2 人　完成 '+g.jobs+' 项支援<br>当前可带回 '+earned+' 零件</div><p>背包 '+used()+'/'+capBag()+' 格'+(g.pending.length?' · 待装物品不会带出':'')+'。现在撤离，或保留全部武器和强化继续战斗。续战没有时间上限，敌人会越来越强。</p><small>续战时在暂停页随时撤离。到站物资封存七成（'+Math.floor(earned*.7)+' 零件），续战倒下也能带回。</small><br>',[
  ['立即撤离　+'+earned,()=>{if(state==='departure')finish('win')},'primary'],
  ['保留强化 · 无限续战',extraRound,'dark gamble'],['检查背包',openPack,'dark']])
 }
@@ -1725,7 +1738,7 @@ function requestList(){
  return [
  ['第一次归队','营救模式成功撤离',profile.wins,1,8],
  ['巡逻队','累计击败敌人',h.kills,80,9],
- ['不落下一个','带小栗安全上车',profile.reunions||0,1,16],
+ ['不落下一个','带小栗安全登机',profile.reunions||0,1,16],
  ['拆箱高手','搜空橙色密箱',h.packs,4,12],
  ['武器收藏家','将不同武器练到精通 1',h.xp.filter(n=>n>=xpSteps[1]).length,3,15],
  ['不舍昼夜','从无限续战中撤离',profile.drops||0,1,18],
@@ -2327,7 +2340,7 @@ function roomHint(){
  if(r)return '从 '+(g.f+2)+'F 绕下救人';
  if(g.items.some(o=>o.kind==='npc'&&o.f===g.f&&!o.done))return '接应队员';
  if(g.f===3&&g.rescue<2)return '先救回两名队员';
- return g.f===3?'呼叫缆车':'寻找楼梯'
+ return g.f===3?'呼叫救援':'寻找楼梯'
 }
 function startClimb(o){
  if(!o||g.climb||g.final||o.f!==g.f||!shared(g.f,g.x,o.x))return;
@@ -3309,7 +3322,7 @@ function stamp(k,storm){return 1<<(k+(storm?3:0))}
 function readyRoom(tag=book.tag,storm=book.storm){
  const record=book.expedition[+storm];
  let markup='<div class="weather">'+['常规','暴雪'].map((v,i)=>'<button id="weather'+i+'" aria-pressed="'+(!!i===storm)+'">'+v+'</button>').join('')+'</div>'+
- '<p class="modeLine">'+(storm?'敌人生命 +35%，增援更快，缆车两侧都有追兵。通关多得 6 零件。':'每层搜空首箱得 1 电池，支援任务每项再得 1 枚。救回两人，集齐 '+NEED+' 枚即能撤离。')+'</p>'+
+ '<p class="modeLine">'+(storm?'敌人生命 +35%，增援更快，停机坪两侧都有追兵。通关多得 6 零件。':'每层搜空首箱得 1 电池，支援任务每项再得 1 枚。救回两人，集齐 '+NEED+' 枚即能撤离。')+'</p>'+
  '<div class="tagList">'+tags.map((t,i)=>'<button class="tag" id="tag'+i+'" style="--t:'+t.c+'" aria-pressed="'+(tag===i)+'"><i>'+icon(t.icon)+'</i><span><strong>'+t.name+'　'+t.trait+'</strong><small>'+t.text+'</small></span><em>'+((book.marks&stamp(i,storm))?'已通关':i===tag?'已选':'')+'</em></button>').join('')+'</div>'+
  '<div class="statsLine">'+arms[profile.weapon].name+' · '+arms[profile.weapon].type+'<span>'+(record?'最快 '+timeStr(record):'尚未通关')+'</span></div>';
  modal('tags','选择流派',markup+relicCard(profile.weapon,tag),[['带上'+tags[tag].name+'出发',()=>{book.tag=tag;book.storm=storm;storeBook();start()},'primary'],['重选法器',loadout,'back']]);
@@ -3389,7 +3402,7 @@ function dropped(e){
  }
  g.chain=g.t-g.lastKill<=3?g.chain+1:1;g.lastKill=g.t;g.peak=Math.max(g.peak,g.chain);
  if(g.chain%5===0){g.rush=Math.max(g.rush,1.2);fx(g.x,g.f,'连击 · 加速','#ffdc83');tone(755,.11,.035,1040)}
- if(e.elite){toast('布丁王已击败 · 继续守住缆车');tone(430,.32,.09,990)}
+ if(e.elite){toast('布丁王已击败 · 继续守住停机坪');tone(430,.32,.09,990)}
  for(let i=0;i<7;i++)g.flits.push({x:e.x,y:floor(e.f)-16,vx:(i-3)*16,vy:-58+i%3*17,t:0,col:e.mint?'#8affca':e.fast?'#baa6ff':i%2?'#ffc362':'#d87248'})
  if(g.flits.length>70)g.flits.splice(0,g.flits.length-70)
 }
@@ -3543,10 +3556,10 @@ function upgrade(){
  let [ic,name,desc,fn]=pool.splice(spec?0:Math.floor(Math.random()*pool.length),1)[0];
  offered.push(name);let lv=1+g.mods.filter(m=>m===name).length;
  grades.push(spec?3:Math.min(2,lv-1));
- opts.push([icon(ic)+'<span>'+name+'<small>'+desc+'</small></span><em>'+(spec?'专属':'Lv.'+lv)+'</em>',()=>{if(state!=='upgrade')return;fn();g.mods.push(name);toast(name+' 已装配');close();remember();updateUI()},spec?'dark choice special':'dark choice'])
+ opts.push([(spec?gunPic(g.arm.id):icon(ic))+'<span>'+name+'<small>'+desc+'</small></span><em>'+(spec?'专属':'Lv.'+lv)+'</em>',()=>{if(state!=='upgrade')return;fn();g.mods.push(name);toast(name+' 已装配');close();remember();updateUI()},spec?'dark choice special':'dark choice'])
  }
  if(!g.reroll)opts.push(['重抽通用强化（本局 1 次）',()=>{g.reroll=true;g.skipped=offered;upgrade()},'dark']);
- modal('upgrade','选择强化','<p>'+g.arm.name+' · '+g.arm.type+'　/　橙色专属 · 绿蓝紫表示强化层数</p>',opts);tintCards(grades)
+ modal('upgrade','选择强化','<div class="tierKey"><b>专属</b><b>三阶+</b><b>二阶</b><b>一阶</b></div>',opts);tintCards(grades)
 }
 function buildInfo(){
  let counts={};for(let m of g.mods)counts[m]=(counts[m]||0)+1;
@@ -3671,18 +3684,18 @@ function modal(mode,title,desc,buttons){
 function close(){if(!g)dashboard('home');state=g?'run':'home';$('overlay').hidden=true}
 function menu(){if(g)chapter=profile.frontier||1;g=null;markHome();close();$('game').hidden=true;$('home').hidden=false;art.hidden=false}
 function help(){modal('help','行动手册',
- '<p><b>密箱寻宝</b>　每层有一个橙框密箱，暂停可查位置。单局搜空三个可激活遗物，成功撤离后永久绑定本次主法器和流派，重玩同一组合时开局自动生效。四箱全搜撤离另奖两片，不占背包。</p><p><b>探索</b>　拖动场景或左下摇杆移动，楼梯旁上下推。点本层地面也可行走。停在调查点旁会连续搜索，移动随时打断，已完成的层数会保留。远程可穿楼，近战加生命、减伤和格挡。</p><p><b>门与门币</b>　逐枚支付门币，离开可保留进度。门开启后可无限维修，每秒恢复 200 耐久，耐久上限 12000，完全修复约需 60 秒。部分房间要从别层的支梯绕行。</p><p><b>战利品</b>　每搜空 3 箱额外掉落 2 枚同种随机法器碎片。箱子可搜三次，越稀有耗时越长。法器技能开启副法器位，再次获得可升级。胶囊回复 25，医疗箱回复 65，满血时最多储备四份，药包满后医疗箱优先替换胶囊，溢出转为门币。搜查和击杀都可能获得碎片，装进背包的碎片结算时无论成败都会带回工坊。</p><p><b>特殊奖励房</b>　靠近金色播放标记，完成五秒离线计数后进门调查，每间仅可从三项高品质强化中选择一项，每局最多三间。</p><p><b>背包</b>　左上角查看 21 格背包。看完一次 5 秒模拟广告，本局直接扩满 35 格。满包后最多暂存 3 堆，待装物品不带走。营地金币、钻石、犬章、冰晶可在营地仓库兑换。专属碎片只用于对应法器。点选物品后可旋转，再点目标左上格放置。门币只用于本局开门和改装。</p><p><b>撤离</b>　每层第一次搜空一个箱子获得 1 枚缆车电池。救回两名队员后在四楼呼叫缆车，点击任务条或按 R 寻路。每项支援补充 1 枚，集齐 '+NEED+' 枚返回四楼，随时撤离或无限续战。缆车电池与改装电芯分开。续战可在暂停页结算。</p><p><b>血月</b>　每 90 秒提升一级，新一波敌人更强。击破橙色攻城兽防止它快速拆门，优先处理给同伴治疗的青伞菌，粉色疾刺蓄力后会冲刺。红区出现时横移躲避。支援阶段被冰锥命中会冻伤，躲过下一次解除。</p><p><b>深搜</b>　第二、三层搜索分别加 1、2 噪声。满 4 时下一波会增援。搜空首箱可选副法器。密箱提高共鸣伤害。点法器栏查看搭配和强化。救回医护员后可折返一楼寻找幼犬。</p><p><b>续战</b>　首批到站物资封存七成，续战中倒下也能带回。主动放弃损失所有物资。续战 1 分钟后收到首次空投，此后每两分钟选一次支援。</p>',[['返回',()=>g?pause():menu(),'primary']])}
+ '<p><b>密箱寻宝</b>　每层有一个橙框密箱，暂停可查位置。单局搜空三个可激活遗物，成功撤离后永久绑定本次主法器和流派，重玩同一组合时开局自动生效。四箱全搜撤离另奖两片，不占背包。</p><p><b>探索</b>　拖动场景或左下摇杆移动，楼梯旁上下推。点本层地面也可行走。停在调查点旁会连续搜索，移动随时打断，已完成的层数会保留。远程可穿楼，近战加生命、减伤和格挡。</p><p><b>门与门币</b>　逐枚支付门币，离开可保留进度。门开启后可无限维修，每秒恢复 200 耐久，耐久上限 12000，完全修复约需 60 秒。部分房间要从别层的支梯绕行。</p><p><b>战利品</b>　每搜空 3 箱额外掉落 2 枚同种随机法器碎片。箱子可搜三次，越稀有耗时越长。法器技能开启副法器位，再次获得可升级。胶囊回复 25，医疗箱回复 65，满血时最多储备四份，药包满后医疗箱优先替换胶囊，溢出转为门币。搜查和击杀都可能获得碎片，装进背包的碎片结算时无论成败都会带回工坊。</p><p><b>特殊奖励房</b>　靠近金色播放标记，完成五秒离线计数后进门调查，每间仅可从三项高品质强化中选择一项，每局最多三间。</p><p><b>背包</b>　左上角查看 21 格背包。看完一次 5 秒模拟广告，本局直接扩满 35 格。满包后最多暂存 3 堆，待装物品不带走。营地金币、钻石、犬章、冰晶可在营地仓库兑换。专属碎片只用于对应法器。点选物品后可旋转，再点目标左上格放置。门币只用于本局开门和改装。</p><p><b>撤离</b>　每层第一次搜空一个箱子获得 1 枚信标电池。救回两名队员后在四楼呼叫救援，点击任务条或按 R 寻路。每项支援补充 1 枚，集齐 '+NEED+' 枚返回四楼，随时撤离或无限续战。信标电池与改装电芯分开。续战可在暂停页结算。</p><p><b>血月</b>　每 90 秒提升一级，新一波敌人更强。击破橙色攻城兽防止它快速拆门，优先处理给同伴治疗的青伞菌，粉色疾刺蓄力后会冲刺。红区出现时横移躲避。支援阶段被冰锥命中会冻伤，躲过下一次解除。</p><p><b>深搜</b>　第二、三层搜索分别加 1、2 噪声。满 4 时下一波会增援。搜空首箱可选副法器。密箱提高共鸣伤害。点法器栏查看搭配和强化。救回医护员后可折返一楼寻找幼犬。</p><p><b>续战</b>　首批到站物资封存七成，续战中倒下也能带回。主动放弃损失所有物资。续战 1 分钟后收到首次空投，此后每两分钟选一次支援。</p>',[['返回',()=>g?pause():menu(),'primary']])}
 function showTutorial(step){
  const pages=[
  ['第一步 · 移动与搜索','拖动左下摇杆或按住方向键移动。靠近宝箱后会自动搜索；每个普通箱可调查三次。宝箱边框和光效颜色代表品质。'],
  ['第二步 · 法器共鸣','搜空第一只物资箱后选择副法器。主副同时攻击会蓄力，蓄满自动触发共鸣。点底部法器栏可查看组合和强化，红区出现时及时移开。'],
  ['第三步 · 开门与维修','收集门币后靠近隔离门即可开门。门开启后可以无限维修，每秒恢复 200 耐久；耐久上限为 12000。'],
- ['第四步 · 完成搜救','逐层寻找队员，完成支援并收集缆车电池。救回两名队员后前往四楼启动撤离。祝你平安返航！']
+ ['第四步 · 完成搜救','逐层寻找队员，完成支援并收集信标电池。救回两名队员后前往四楼启动撤离。祝你平安返航！']
  ];
  const p=pages[step];modal('tutorial','新手教学 · '+(step+1)+' / '+pages.length,'<div class="medals">'+p[0]+'</div><p>'+p[1]+'</p>',[[step===pages.length-1?'完成教学':'下一步',()=>{if(step+1<pages.length)showTutorial(step+1);else{profile.tutorialDone=true;save();close()}},'primary'],['跳过教学',()=>{profile.tutorialDone=true;save();close()},'dark']])
 }
 function gear(){save();let arr=[['armor','shield','保温服','初始生命 +15'],['gun','aim','全武器校准','每级增加初始伤害的 18.75%'],['boots','bolt','雪地靴','移动速度 +8%']];modal('gear','装备库','<p>可用零件 <b>'+profile.fund+'</b>　 完整撤离 <b>'+profile.wins+'</b> 次</p><small>升级永久生效，撤离时带回零件。'+(persistent?'':'当前浏览器仅支持本次保存。')+'</small><br>',[...arr.map(([key,i,n,desc])=>{let lv=profile[key],cost=[25,65,150,300][lv]||0;return[icon(i)+'<span>'+n+'　Lv.'+lv+'<small>'+desc+'</small></span><b>'+(lv>=4?'满级':cost+' 零件')+'</b>',()=>{profile[key]++;profile.fund-=cost;save();gear()},'dark choice',lv>=4||profile.fund<cost]}),['返回',menu,'primary']])}
-function pause(){if(!g)return;remember();modal('pause','行动暂停','<div class="medals">本关探索 '+surveyScore(survey(g.level))+'%</div>'+surveyFloors(g.level)+relicCard(g.arm.id,g.tag,g)+buildInfo()+(g.ops?operationInfo():'<small>战斗 '+timeStr(g.t)+'　·　接应两人后呼叫缆车</small>')+'<div class="medals">'+(g.storm?'暴雪':'常规')+' · '+tags[g.tag].name+'<br>'+linkSummary()+'</div><p>已接应 '+g.rescue+'/2 人　·　已消灭 '+g.kills+' 只</p><small>缆车电池 '+g.batteries+'/'+NEED+'　战斗 '+timeStr(g.t)+'。续战可随时结算。</small><br>',[['继续搜救',close,'primary'],...(g.extra?[['全员撤离　+'+currentPay(),cashout]]:[]),['保存并回营',stash],['现场改装 · 电芯与门币',atlas,'dark',!!g.climb],['行动手册',help],[(profile.mute?'开启':'关闭')+'音效',()=>{$('sound').click();pause()}],['背包 · '+g.cargo.length+'/'+capBag()+' 格',openPack,'dark'],['放弃本局',()=>modal('confirm','放弃搜救？','<p>会丢失本局的全部背包物品。</p>',[['继续搜救',close,'primary'],...(g.extra?[['全员撤离　+'+currentPay(),cashout]]:[]),['确认放弃',()=>{clearTrail();menu()}]])]])}
+function pause(){if(!g)return;remember();modal('pause','行动暂停','<div class="medals">本关探索 '+surveyScore(survey(g.level))+'%</div>'+surveyFloors(g.level)+relicCard(g.arm.id,g.tag,g)+buildInfo()+(g.ops?operationInfo():'<small>战斗 '+timeStr(g.t)+'　·　接应两人后呼叫救援</small>')+'<div class="medals">'+(g.storm?'暴雪':'常规')+' · '+tags[g.tag].name+'<br>'+linkSummary()+'</div><p>已接应 '+g.rescue+'/2 人　·　已消灭 '+g.kills+' 只</p><small>信标电池 '+g.batteries+'/'+NEED+'　战斗 '+timeStr(g.t)+'。续战可随时结算。</small><br>',[['继续搜救',close,'primary'],...(g.extra?[['全员撤离　+'+currentPay(),cashout]]:[]),['保存并回营',stash],['现场改装 · 电芯与门币',atlas,'dark',!!g.climb],['行动手册',help],[(profile.mute?'开启':'关闭')+'音效',()=>{$('sound').click();pause()}],['背包 · '+g.cargo.length+'/'+capBag()+' 格',openPack,'dark'],['放弃本局',()=>modal('confirm','放弃搜救？','<p>会丢失本局的全部背包物品。</p>',[['继续搜救',close,'primary'],...(g.extra?[['全员撤离　+'+currentPay(),cashout]]:[]),['确认放弃',()=>{clearTrail();menu()}]])]])}
 function finish(result){if(g.paid||result==='early'||(result==='win'&&(g.batteries<NEED||g.rescue<2||(!g.extra&&state!=='departure'))))return;g.paid=true;clearTrail();
  let win=result==='win',pay=win?currentPay():(g.insured||0);
  let summary=(win?advance():'')+report(win)+trailReport(win)+serviceRecord(win);
@@ -3772,8 +3785,18 @@ function move(dt){walkRescue(dt)}
 function hit(e,n){
  if(e.hp<=0)return;
  if(g.aid===0)n*=1.35;if(e.armor>0&&n>=3){e.armor--;n*=.45;if(!e.armor)burst(e.x,e.f,'#72daff',15)}
- if(e.coinUntil>g.t)n*=1+.06*e.coins;if(e.markUntil>g.t)n*=1+(e.markPower||0);if(g.finisher&&e.hp<.3*e.max)n*=1+g.finisher; e.hp-=n;e.flash=.09;
+ if(e.coinUntil>g.t)n*=1+.06*e.coins;if(e.markUntil>g.t)n*=1+(e.markPower||0);if(g.finisher&&e.hp<.3*e.max)n*=1+g.finisher; e.hp-=n;e.flash=.09;damagePop(e,n);
  if(e.hp<=0){g.kills++;dropped(e);killLoot(e);heal(g.drain);if(g.kills%12===0&&g.hp<g.max&&!g.chillLevel){heal(5);fx(e.x,e.f,'+5','#77ffbc')}}
+}
+function damagePop(e,n){
+ if(!g.fx||e.f!==g.f||!(n>0))return;
+ const last=e.pop;
+ if(last&&last.ttl>.46&&g.fx.includes(last)){
+  last.amount+=n;last.x=e.x;return
+ }
+ if(g.fx.filter(p=>p.amount).length>=16)return;
+ e.pop={amount:n,x:e.x,f:e.f,ttl:.65};
+ g.fx.push(e.pop)
 }
 function burst(x,f,color,r=26){
  g.fx.push({x,y:floor(f)-15,burst:true,color,r,ttl:.32})
@@ -4202,14 +4225,20 @@ function item(o){if(!shared(o.f,g.x,o.x)||behindVault(o.f,o.x))return;
  if(k==='up'){for(let j=0;j<11;j++)box(x-12,y-7-j*9,24,3,'#7693a9');for(let s of [-13,10]){box(x+s,y-96,4,96,'#10213a');box(x+s,y-96,2,96,'#e09a51')}}
  if(!g.final)label((o.branch?'支梯':'主梯')+(k==='up'?' ↑':' ↓'),x,y-69,o.branch?'#84fac7':'#e0f2ff',10);return}
  if(k==='cable'){
- box(x-38,y-65,76,64,'#09182d');box(x-33,y-59,66,57,'#bc4b29');box(x-30,y-56,60,30,'#72b4ca');
- for(let i=-12;i<=12;i+=24)box(x+i,y-58,4,56,'#3e3340');box(x-32,y-23,64,4,'#ffc085');
  const remaining=boardingTime();
- if(remaining!==null){
-  box(x-34,y-91,68,5,'#051b29');box(x-33,y-90,66*(1-remaining/rescueWait),3,'#65ffe4');
-  if(!remaining)glow(x,y-32,56,'#5fffe477')
+ box(x-51,y-4,102,4,'#546579');
+ for(let i=-45;i<=45;i+=15)box(x+i,y-4,7,3,'#ffcf69');
+ if(remaining!==null&&remaining<=5){
+  airRescue(x,y,g.arrival-g.t);
+  if(!remaining)label('可以登机',x,y-77,'#91ffd9');
+  return
  }
- label(g.returning?(remaining===null?'呼叫救援':remaining?'等待 '+remaining+' 秒':'可以登车'):g.ops?'待发车':'撤离点',x,y-75,'#91ffd9');return}
+ box(x-13,y-29,26,29,'#122435');box(x-10,y-26,20,12,'#49daca');
+ box(x-3,y-53,5,25,'#abc2ce');disc(x,y-54,5,'#ff6043');glow(x,y-54,14+6*Math.sin(clock*6),'#ff642993');
+ if(remaining!==null){
+  box(x-34,y-91,68,5,'#051b29');box(x-33,y-90,66*(1-remaining/rescueWait),3,'#65ffe4')
+ }
+ label(g.returning?(remaining===null?'呼叫救援':'等待 '+remaining+' 秒'):g.ops?'待起飞':'撤离点',x,y-75,'#91ffd9');return}
  if(o.done&&k==='npc')return;
  if(k==='npc'){if(g.rescuing===o)rescueZone(o);sprite(suit,x+(g.rescuing===o?-30:0),y,1.68,-1,{...base,o:'#53d697',r:'#25877a',d:'#155256',y:'#8aefbc'});glow(x,y-28,32,'#58ffc13e');if(g.rescuing!==o)label(o.f===1?'医护员':'通讯员',x,y-70,'#7fffc4');return}
  let quality=grade(o),color=o.done?'#516880':tints[quality];
@@ -4364,6 +4393,37 @@ function anchorActor(x,y){
   ctx.translate(x,y);ctx.scale(rescueActorScale,rescueActorScale);ctx.translate(-x,-y)
  }
 }
+function approach(seconds){
+ const t=Math.min(1,Math.max(0,seconds/5));
+ return {dx:156*t*t,lift:85*t,dust:Math.max(0,1-2*t)}
+}
+function airRescue(x,y,seconds){
+ const {dx,lift,dust}=approach(seconds),ink='#101927',metal='#8595a2';
+ ctx.save();ctx.translate(x,y);
+ for(let i=0;i<26;i++){
+  const t=(clock*1.25+i*.381)%1;
+  ctx.globalAlpha=.55*dust*(1-t);
+  disc((i%2?1:-1)*(14+t*61),-4-t*(i%17),4+6*t,'#c8d9dd')
+ }
+ ctx.globalAlpha=1;ctx.translate(dx,-lift);
+ for(let i of [-22,12])line(i,-19,i+5,-6,ink,4);
+ box(-35,-7,65,4,ink);box(-34,-7,61,1,'#d5e6ec');
+ line(14,-32,67,-41,ink,9);line(15,-32,67,-41,metal,5);
+ line(67,-40,61,-54,ink,6);
+ const a=clock*23;
+ for(let j of [-1,1])line(69,-39,69+j*11*Math.cos(a),-39+j*11*Math.sin(a),'#cedfe5',2);
+ box(-32,-46,54,33,ink);disc(-27,-28,16,ink);disc(20,-31,15,ink);
+ box(-30,-44,51,28,metal);disc(-27,-28,13,metal);disc(20,-31,12,metal);
+ box(-34,-23,57,7,'#cf4927');box(-24,-49,43,6,'#536779');
+ box(-35,-36,15,11,ink);box(-33,-35,11,4,'#67afc5');
+ box(-17,-41,12,16,ink);box(-15,-39,8,6,'#85cfde');
+ box(-2,-42,19,28,ink);box(0,-40,15,24,'#28384a');
+ box(22,-35,3,11,'white');box(18,-31,11,3,'white');
+ box(-4,-58,6,10,ink);const r=74*Math.cos(a);
+ line(-r,-58,r,-58,ink,3);disc(0,-58,4,metal);
+ glow(-39,-23,12,'#ffe697a0');disc(-39,-23,2,'#fff9b5');
+ ctx.restore()
+}
 function draw(){
  ctx=w;ctx.setTransform(1,0,0,1,0,0);box(0,0,world.width,world.height,'#0b182e');
  ctx.imageSmoothingEnabled=false;camera();ctx.setTransform(scale,0,0,scale,-cam*scale,-cy*scale);
@@ -4424,6 +4484,13 @@ function draw(){
   light.addColorStop(0,'rgba(0,0,0,0)');light.addColorStop(.34,'rgba(0,0,0,.10)');light.addColorStop(.72,'rgba(0,0,0,.68)');light.addColorStop(1,'rgba(0,0,0,.94)');
   ctx.fillStyle=light;ctx.fillRect(cam,cy,vw,vh);glow(lx,ly,68,'#ffe3a044');
  }
+ ctx.save();
+ for(const p of g.fx)if(p.amount&&p.f===g.f&&shared(p.f,g.x,p.x)){
+  ctx.globalAlpha=Math.min(1,p.ttl*5);
+  const big=p.amount>=50,yy=floor(p.f)-40-35*(.65-p.ttl),size=big?13:10,num=Math.ceil(p.amount);
+  label(num,p.x+1,yy+1,'#190d18',size,false);label(num,p.x,yy,big?'#ffb03d':'#fff5cf',size,false)
+ }
+ ctx.restore();
  if(g.t-g.greenAt<.8)label('+'+Math.ceil(g.green),x+19,y-49-21*(g.t-g.greenAt),'#75ff83',12);
  if(g.hurt>.48&&g.shieldFlash<=0)box(cam,cy,vw+2,vh+2,'#ff412627')
 }
@@ -4448,7 +4515,7 @@ function resetStick(){
 function stair(sign){
  if(!g||state!=='run'||g.climb)return;
  const up=sign<0,kind=up?'up':'down';
- if(g.final){toast('缆车已启动，无法下楼');return}
+ if(g.final){toast('救援已启动，无法下楼');return}
  const o=nearestStair(kind);
  if(!o){toast('这间没有'+(up?'上行':'下行')+'梯');return}
  const dx=o.x-g.x;

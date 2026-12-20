@@ -546,3 +546,19 @@ test('quick pack prefers higher rarity and keeps overflow intact',()=>{
  const pack=new Script(src.slice(src.indexOf('function packWaiting('),src.indexOf('function drawPack('))+';packWaiting').runInNewContext({g,byQuality:(a,b)=>b.k-a.k,capBag:()=>1,packSync(){},fillSlots(list,k,n){if(list.length)return n;list.push(k);return n-2}});
  assert.equal(pack(),2);assert.deepEqual(g.cargo,[2]);assert.deepEqual(g.pending.map(o=>o.n),[5,1]);assert.equal(pack(),0);
 });
+
+test('damage labels merge bursts after mitigation without changing health or leaking off-floor hits',()=>{
+ const src=scripts[0][1],g={fx:[],f:2,t:1},e={hp:100,f:2,x:5,armor:2};
+ const hit=new Script(src.slice(src.indexOf('function hit(e,n)'),src.indexOf('function burst(x,f,color'))+';hit').runInNewContext({g});
+ hit(e,10);hit(e,2);assert.equal(e.hp,93.5);assert.equal(g.fx.length,1);assert.equal(g.fx[0].amount,6.5);
+ g.fx[0].ttl=.3;hit(e,1);assert.equal(g.fx.length,2);
+ e.f=3;hit(e,1);assert.equal(g.fx.length,2);
+ for(let i=0;i<24;i++)hit({hp:10,f:2,x:i},1);
+ assert.equal(g.fx.length,16)
+});
+
+test('rescue aircraft descends to the beacon and stays after the countdown',()=>{
+ const src=scripts[0][1],path=new Script(src.slice(src.indexOf('function approach(seconds)'),src.indexOf('function airRescue('))+';approach').runInNewContext({});
+ assert.ok(path(5).dx>path(2).dx);assert.ok(path(2).lift>0);assert.equal(path(5).dust,0);
+ for(const t of [0,-5])assert.deepEqual({...path(t)},{dx:0,lift:0,dust:1})
+});
