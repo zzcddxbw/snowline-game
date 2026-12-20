@@ -306,6 +306,10 @@ h2:before{content:"";width:25px;height:16px;background:repeating-linear-gradient
 #game:not(.watching) #bar{height:calc(var(--bottom) - var(--msg));padding-bottom:0;box-sizing:border-box;justify-content:space-evenly;gap:10px}
 #feed{bottom:calc(var(--bottom) - var(--msg));height:var(--msg);line-height:var(--msg);text-align:center;overflow:hidden;text-overflow:ellipsis;padding:0 5px;color:#aae5d4;font-size:12px}
 #feed.red{background:#632436;color:#ffedde}
+#feed.precise{background:#60400f;color:#fff3ba}
+#game:not(.watching) #bark[data-cue="interrupt"]{background:#613043;border-color:#ff9878;color:#fff!important}
+#game:not(.watching) #bark[data-cue="perfect"]{background:#ffdb75;color:#382405!important;border-color:#fff3c1;box-shadow:0 0 10px #ffc14066}
+#bark[data-cue="perfect"] #barkLabel{font-size:12px;white-space:nowrap}
 #game:not(.watching) #pad{flex:1;max-width:250px}
 #game:not(.watching) #bark,#game:not(.watching) #net{flex:1;max-width:155px}
 #panel .roundTitle{display:flex;align-items:center;justify-content:space-between;color:#b9e7f9}
@@ -1554,7 +1558,7 @@ function signpost(){
  else if(!critical&&g.packAlert>g.t)msg='背包已满 · 点左上换格或扩容';
  else if(!critical&&g.cargoFlash>g.t&&!interact)msg=g.cargoMsg;
  $('feed').textContent=msg||chapterName(g.level)+'　·　'+(g.ops?phases[shiftPhase()][0]:'停在调查点旁自动搜索');
- $('feed').className=critical?'red':'';
+ $('feed').className=critical?($('signal').className==='precise'?'precise':'red'):'';
  $('prompt').hidden=g.ops;$('prompt').textContent=objective();
  $('clock17').textContent=rescueClock();
 }
@@ -2766,6 +2770,7 @@ function entry(){
  $('tip').title=g.arm.name;
  toast(tags[g.tag].name+'已就绪 · 右下角吠叫')
 }
+const perfectWindow=.5;
 function bark(){
  if(!g||state!=='run'||g.climb||g.barkTime>0)return;
  const t=tags[g.tag];
@@ -2777,7 +2782,7 @@ function bark(){
  for(const e of g.foes){
   if(!canTargetEnemy(e)||e.hp<=0||e.climb||e.f!==g.f)continue;
   let casting=e.cast>0;
-  if(casting){if(e.cast<=.50)precision(e);e.cast=0;e.timer=e.elite?4.2:5.5;count++}
+  if(casting){if(e.cast<=perfectWindow)precision(e);e.cast=0;e.timer=e.elite?4.2:5.5;count++}
   if(abs(e.x-g.x)>t.radius)continue;
   if(g.tag===0)e.chill=3.2;
   e.stun=Math.max(e.stun,[2.5,.4,1][g.tag]*(e.elite?.52:1));
@@ -2793,14 +2798,23 @@ function bark(){
 $('bark').onclick=bark;
 function skillUI(){
  const left=Math.ceil(g.barkTime);
- const value=g.climb?'攀爬':left>0?left+'秒':'吠叫';
+ let warning=null;
+ if(!g.climb)for(const e of g.foes){
+  if(e.cast>0&&e.hp>0&&e.f===g.f&&!e.climb&&canTargetEnemy(e)&&(!warning||e.cast<warning.cast))warning=e
+ }
+ const precise=warning&&warning.cast<=perfectWindow&&!left;
+ const cue=!g.watch&&warning&&!left?(precise?'perfect':'interrupt'):'';
+ const value=g.climb?'攀爬':left>0?left+'秒':cue==='perfect'?'完美打断':cue?'打断':'吠叫';
+ const button=$('bark');
+ if((button.dataset.cue||'')!==cue){
+  button.dataset.cue=cue;
+  button.setAttribute('aria-label',cue?'吠叫 · '+value:'吠叫技能')
+ }
  if($('barkLabel').textContent!==value)$('barkLabel').textContent=value;
  $('bark').disabled=!!g.climb||left>0;
  $('charge').style.width=round(100*(1-g.barkTime/g.cool))+'%';
- const warning=g.foes.find(e=>e.cast>0&&e.f===g.f&&e.hp>0);
  const boss=g.foes.find(e=>e.elite&&e.hp>0);
  const alert=$('signal');
- const precise=warning&&warning.cast<=.5&&!left;
  const chain=g.chain>=3&&g.t-g.lastKill<=3;
  let frost=g.frost&&g.frost.f===g.f&&abs(g.x-g.frost.x)<36;let text=frost?'冰锥 · 移出红区 '+g.frost.left.toFixed(1)+'s':warning?(warning.elite?'布丁王':'薄荷怪')+' · '+(left?'离开红区':precise?'完美时机':'吠叫打断')+' '+(Math.ceil(warning.cast*10)/10).toFixed(1)+'s':
  boss?'布丁王　'+Math.ceil(boss.hp)+' / '+boss.max:g.rush>0?'追风加速　'+Math.ceil(g.rush)+' 秒':chain?g.chain+' 连击':g.chillLevel?'冻伤 · 躲过冰锥解除':g.shield?'护盾 × '+g.shield:'';
