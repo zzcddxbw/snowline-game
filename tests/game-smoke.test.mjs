@@ -341,3 +341,17 @@ test('the offline document stays lightweight and keeps pre-sized battle sprites'
     assert.equal(png.readUInt32BE(20),height);
   }
 });
+
+test('every third depleted rescue crate grants two matching pieces only once',()=>{
+ const s=scripts[0][1],g={t:2},drops=[];
+ const finish=new Script(s.slice(s.indexOf('function finishSearch('),s.indexOf('function crateLight('))+';finishSearch').runInNewContext({
+  g,arms:[{name:'test'}],hues:['green'],randomArt:()=>0,chestTier:()=>0,takeCargo:(...args)=>{drops.push(args);return 2}
+ });
+ finish({done:false});
+ for(let i=1;i<=6;i++){
+  const box={done:true};finish(box);finish(box);
+  assert.equal(g.clearedBoxes,i);assert.equal(drops.length,Math.floor(i/3))
+ }
+ assert.deepEqual(drops,[[4,2,0],[4,2,0]]);
+ g.watch=true;finish({done:true});assert.equal(g.clearedBoxes,6)
+});
