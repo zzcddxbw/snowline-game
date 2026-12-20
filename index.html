@@ -479,44 +479,145 @@ html{-webkit-text-size-adjust:100%}
 #prize.instant *{animation:none}
 @media(prefers-reduced-motion:reduce){#prize *{animation:none}}
 
-#home header{padding: max(var(--safe-t),2.5vh) 5% 0}
-#home .brand,#home #sound{min-height:44px;background:#211c18e8;border:1px solid #e9b96d99;border-radius:9px}
-#home #sound{width:44px}
-#home #menu{width:min(90vw,400px);grid-template-columns:repeat(3,minmax(0,1fr));gap:13px 9px}
-#home #play{grid-column:1/-1;min-height:62px;border-radius:10px;font-size:22px;gap:10px;letter-spacing:3px;background:linear-gradient(#ffdb86,#ffac48)}
-#menu .dark{position:relative;flex-direction:column;gap:5px;min-height:70px;padding:7px 0;margin:0;font-size:14px;letter-spacing:0;border:1px solid #c89d67;border-radius:9px;background:linear-gradient(#493521fa,#271e17fa)}
-#menu .dark svg{width:22px;height:22px;color:#ffd17d}
-#market.lit:after{content:"";position:absolute;top:7px;right:8px;width:9px;height:9px;border-radius:50%;background:#ff6448;border:1px solid #ffe5ae}
-@media(max-aspect-ratio:4/5){
- #home #title{bottom:9%;top:max(13%,calc(var(--safe-t) + 64px))}
- #home #menu{margin:0}
- #home{background:linear-gradient(transparent 57%,#100e0a99)}
+main{--rail:clamp(60px,10vh,86px);--wallet:clamp(48px,8vh,66px);--paper:#f1cf90;--ink:#151312;--grain:repeating-linear-gradient(116deg,#fff3bf04 0 1px,transparent 1px 5px)}
+#home{top:var(--safe-t);background:var(--grain),radial-gradient(ellipse at 50% 40%,#56392888,#1d1715e8 77%);font-weight:900;text-shadow:0 2px 1px #120e0a}
+.wallet,#dock{position:absolute;inset:0 0 auto;height:var(--wallet);background:var(--grain),linear-gradient(#272822,#151714);border-bottom:3px solid #0c0c09;box-shadow:0 2px #b88d5455;display:flex;align-items:center;justify-content:center;gap:clamp(5px,2vw,18px)}
+.wallet>span{background:#0a0b09a8;border:1px solid #74604166;border-radius:30px;width:min(24%,132px);display:flex;align-items:center;gap:6px;height:30px;font-size:clamp(13px,4vw,18px)}
+.cash,.gem,.nut{display:inline-block;width:1.5em;height:1.5em;flex:none;vertical-align:middle;filter:drop-shadow(0 2px 1px #0008)}
+.cash{background:radial-gradient(circle,#854815 19%,#eeb54b 21% 45%,#ad6a25 47% 52%,#ffe59d 55% 64%,#965220 66%);border-radius:50%;border:1px solid #1c1810}
+.gem{clip-path:polygon(20% 9%,80% 9%,100% 39%,50% 97%,0 39%);background:conic-gradient(from 40deg at 50% 40%,#63cef5,#b4fbff 14%,#2474ca 15% 31%,#524bbc 32% 53%,#3ea4ed 54% 64%,#b3f7ff 65% 80%,white 81%)}
+.nut{clip-path:polygon(25% 4%,75% 4%,100% 50%,75% 96%,25% 96%,0 50%);background:radial-gradient(circle,#202527 27%,#a0a298 30% 45%,#d8dfcd 49%,#627079 70%)}
+#home #sound{width:40px;height:40px;min-height:0;border-radius:50%;background:linear-gradient(#f7df9d,#a78451);color:#34291c;padding:8px}
+#dock{inset:auto 0 0;height:var(--rail);gap:0;border-top:3px solid #0c0b0a;box-shadow:0 -2px #b1885077}
+#dock button{position:relative;height:100%;width:min(20%,114px);margin:0;padding:2px 0;background:none;flex-direction:column;gap:1px;font-size:clamp(12px,1.8vh,16px);color:#ddd4bc;font-weight:900;text-shadow:0 2px #090907}
+#dock svg{height:56%;width:80%;stroke:#0d0b0a;stroke-width:2.5;stroke-linejoin:round;filter:drop-shadow(0 2px 0 #0009)}
+#dock button.active{color:#fff4cc;background:linear-gradient(#a88b5288,#524630);box-shadow:inset 0 3px #ffdb88}
+#dock .active svg{transform:scale(1.11) translateY(-4%)}#dock .lit:after{content:"";position:absolute;top:6%;right:16%;width:11px;height:11px;border-radius:50%;background:#ff4835;border:2px solid #421912}
+#expedition{position:absolute;inset:var(--wallet) 0 var(--rail);display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;gap:1vh;justify-items:center;padding:1.5vh 0 2vh;text-align:center}
+.heading small,#routeHome small{display:block;margin:0;font-size:clamp(12px,1.8vh,16px);color:#ffda93;letter-spacing:2px}
+.heading strong{font-size:clamp(21px,3.5vh,34px);color:#fff7e5;text-shadow:0 3px #190f0e}
+.portrait{height:100%;max-width:96%;aspect-ratio:340/388;position:relative;min-height:0}
+.portrait>svg{height:100%;width:100%;filter:drop-shadow(0 6px 4px #0009)}
+.portrait button{position:absolute;top:44%;width:46px;height:52px;background:none;font-size:32px;color:#fff4d1;font-weight:bold;filter:drop-shadow(0 3px 1px #150e0d);-webkit-text-stroke:2px #2b211a}
+#prevSite{left:-2%}#nextSite{right:-2%}
+.portrait #help,.portrait #choose{top:auto;bottom:5%;width:55px;height:57px;flex-direction:column;gap:1px;color:#ffe8ae;background:linear-gradient(#5d4532,#201a18);border:2px solid #d8af6d;border-radius:50%;font-size:13px;-webkit-text-stroke:0}
+#help{left:6%}#choose{right:6%}.portrait button svg{width:24px;height:24px}
+#stops{display:flex;justify-content:space-between;position:relative;margin:0 auto 6px;width:min(75vw,330px)}
+#stops:before{content:"";position:absolute;inset:43% 2% auto;height:4px;background:linear-gradient(to right,#8ee0bd var(--progress),#594c42 var(--progress));box-shadow:0 0 0 2px #171411}
+#stops i{position:relative;border:2px solid #110e0a;color:#c2bcaa;background:#443e37;border-radius:6px;width:30px;line-height:22px;font-size:13px;font-style:normal}
+#stops .passed{background:#397666;color:white}#stops .here{background:#ffcc72;color:#361e10;transform:scale(1.15);box-shadow:0 0 10px #fda64a99}
+#home #play{width:min(60vw,280px);min-height:46px;height:clamp(46px,7.6vh,70px);margin:0;color:#fff6e4;font-size:clamp(20px,3vh,28px);letter-spacing:4px;border:3px solid #190e0a;border-radius:8px;background:var(--grain),linear-gradient(#ed6345,#ae3020);text-shadow:1px 2px #5c1b13;box-shadow:inset 0 0 0 2px #ffb06699,0 4px #581e16,0 6px #160e0b}
+.pup{transform-origin:170px 350px;animation:breathe 4s ease-in-out infinite}
+@keyframes breathe{50%{transform:scaleY(.982)}}
+@media(prefers-reduced-motion:reduce){.pup{animation:none}}
+#overlay.lobby{top:calc(var(--safe-t) + var(--wallet));bottom:calc(var(--safe-b) + var(--rail));padding:0;background:var(--grain),radial-gradient(ellipse at top,#454438,#22231e);backdrop-filter:none}
+#overlay.lobby #panel{display:block;width:min(100%,570px);height:100%;max-height:100%;background:none;border:0;box-shadow:none;padding:12px;border-radius:0;text-align:center}
+.lobby #panel h2,.lobby #panel .ribbon{background:linear-gradient(90deg,#907240 13%,#ceaa6b 14%,#f3d99e 50%,#ceaa6b 86%,#907240 87%);clip-path:polygon(0 9%,14% 13%,14% 0,50% 7%,86% 0,86% 13%,100% 9%,96% 50%,100% 90%,86% 84%,86% 95%,50% 100%,14% 95%,14% 84%,0 90%,4% 50%);color:#332417;font-size:19px;padding:10px 0;margin:3px auto 11px;width:88%;text-shadow:0 1px #ffe4ac}
+.lobby #panel h2:before{display:none}.lobby #panel .ribbon{width:72%;font-size:15px;margin:12px auto}
+.lobby #panel .album{gap:8px}.lobby #panel .tile{min-height:clamp(102px,29vw,142px);gap:4px;border-radius:6px;box-shadow:inset 0 0 0 2px #fff9d633,0 2px 0 #100e0a;background:var(--grain),radial-gradient(ellipse,#fff3 0%,transparent 70%),var(--bg)}
+.lobby #panel .tile b{color:#fff8ea;font-weight:900}.lobby #panel .tile .gunPic{height:clamp(37px,12vw,64px)}
+.lobby #panel .tile span{background:#100d0d99;padding:2px 4px;border-radius:4px;color:#ffe396}.lobby .artNav{background:#242520;z-index:2}
+.lobby #panel .dark,.lobby #panel .artNav button,.lobby #panel .rack button{background:#473929;border:2px solid #a88956;color:#ffe7b6;box-shadow:none}
+.lobby #panel .rack .on,.lobby #panel #artNext{background:#edbe74;color:#261b11}
+.dailyGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:10px 0}
+.lobby .dailyRow,.lobby #panel .boxes button{flex-direction:column;border:2px solid #171512;background:var(--grain),linear-gradient(#827554,#514631);border-radius:7px;box-shadow:inset 0 0 0 2px #fff5cb33;gap:5px;padding:7px 2px;color:#fffbea;font-weight:bold;text-shadow:0 2px #281d12}
+.dailyRow b,.lobby .boxes b{color:#fff3d3}.dailyRow span{display:flex;align-items:center;gap:5px}
+.lobby #panel .dailyRow button,.lobby #panel .boxes span{width:90%;margin:0;background:#ffc268;color:#47260f;border:2px solid #392110;font-weight:900;border-radius:5px;text-shadow:none;padding:4px}
+.lobby #panel .dailyRow button:not(:disabled){background:#81efd6}
+.lobby #panel .boxes button+button{background:linear-gradient(#48657a,#283e51)}
+.lobby #panel .boxes button:disabled,.lobby #panel .campRow:disabled{opacity:1}
+.lobby #panel .boxes button:disabled span{background:#baaa8d}
+.lobby #panel .boxes button svg{width:92px;height:65px}
+.lobby #panel .campRow{min-height:90px;margin:0;background:linear-gradient(90deg,#18161699,#19191af2),repeating-linear-gradient(#493c32 0 12px,#382e26 12px 14px);border:3px solid #161312;box-shadow:inset 0 2px #867057;border-radius:1px;gap:6px;font-size:14px}
+.campRow>svg{width:29%;max-width:115px;flex:none}.campRow span{flex:1}.lobby .campRow small{color:#d8cebb}.lobby .campRow em{color:#ffcf6a}
+@media(max-height:530px) and (min-aspect-ratio:1/1){
+main{--rail:48px;--wallet:44px}
+#expedition{grid-template-columns:44% 56%;grid-template-rows:1fr auto 1fr;align-items:center;padding:4px 0;gap:2px}
+.portrait{grid-area:1/1/4/2}.portrait #help,.portrait #choose{bottom:0;width:43px;height:44px;font-size:11px}.portrait button svg{width:17px;height:17px}
+#stops{width:min(46vw,300px)}#home #play{grid-column:2;width:min(40vw,240px)}
+#dock button{flex-direction:row;gap:5px}#dock svg{width:32px;height:32px}
 }
-@media(min-aspect-ratio:4/5){
- #home #menu{width:clamp(300px,36vw,390px)}
-}
-@media(max-height:510px){
- #home header{padding-top:max(var(--safe-t),5px)}
- #home #title{top:calc(50% + 23px);bottom:auto;transform:translateY(-50%);left:6%;align-items:flex-start}
- #home #menu{width:min(88vw,310px);margin-top:4vh;row-gap:10px}
- #home #play{min-height:44px;font-size:18px;margin:0}
- #menu .dark{min-height:44px;flex-direction:row;font-size:13px}
- #menu .dark svg{width:16px;height:16px}
- #home footer{display:none}
-}
+.lobby #panel h2{justify-content:center}
+.lobby .dailyRow .coffer{width:74%;height:48px}
+.lobby .dailyRow b{color:#fff0bf}
+.lobby .dailyRow{background:var(--grain),linear-gradient(#857454,#57442c)}
+.lobby .dailyRow:last-child{background:linear-gradient(#436b64,#263f40)}
+.rooms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:8px;background:#171513;border:2px solid #161312}
+.lobby #panel .rooms .campRow{flex-direction:column;padding:0 0 7px;gap:4px;text-align:center;justify-content:flex-start;border:2px solid #161312;background:linear-gradient(#302a23,#191817)}
+.rooms .campRow>svg{width:100%;height:auto;max-width:none}
+.rooms .campRow span{padding:1px 4px;font-weight:bold}
+.rooms .campRow em{font-size:12px;text-align:center;background:#3b3425;border-radius:6px;padding:3px 9px}
+.rooms .campRow:not(:disabled) em{background:#f9c774;color:#322113}
+#panel .rooms small{font-weight:500;line-height:1.35}
+#panel .dailyGrid button{min-height:38px}
+.lobby #panel .tile small{font-size:clamp(10px,2.8vw,12px)}
+#panel .artNav button{min-height:44px}
+#home .portrait{width:min(94vw,48vh);max-width:100%}
+@media(max-height:530px) and (min-aspect-ratio:1/1){#home .portrait{width:100%}}
 </style></head><body>
 <main>
 <canvas id="art"></canvas>
 <section class="full" id="home">
-<header><button class="brand" id="logbook"><i data-i="peak"></i>搜救档案 <span>›</span></button><div class="spacer"></div>
-
-<button class="icon" id="sound" aria-label="音效"></button></header>
-<div id="title"><div><h1>雪线<span>失联</span></h1><div class="eng"><i class="stripe"></i>满载归途<i class="stripe"></i></div></div>
-<div id="menu"><button id="play" class="primary"><i data-i="play"></i>营救行动</button>
-<button class="dark" id="market"><i data-i="shop"></i>商店</button>
-<button class="dark" id="gear"><i data-i="case"></i>营地养成</button>
-<button class="dark" id="help"><i data-i="book"></i>行动手册</button></div></div>
-<footer><i data-i="pin"></i>七号观测站　·　搜救犬小队</footer>
+<div class="wallet"><button class="icon" id="sound" aria-label="音效"></button><span><i class="cash"></i><output id="money"></output></span><span><i class="gem"></i><output id="gems"></output></span><span><i class="nut"></i><output id="tools"></output></span></div>
+<div id="expedition">
+<div class="heading"><small id="roundNo"></small><strong id="stationName"></strong></div>
+<div class="portrait">
+<svg viewBox="0 0 340 388" role="img" aria-label="雪山搜救犬小栗">
+<defs>
+<linearGradient id="brass" x2="0" y2="1"><stop stop-color="#fff1bb"/><stop offset=".45" stop-color="#c19b60"/><stop offset=".7" stop-color="#6d4a30"/><stop offset="1" stop-color="#e6bb77"/></linearGradient>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#226084"/><stop offset=".5" stop-color="#ffdfa1"/><stop offset="1" stop-color="#597e89"/></linearGradient>
+<linearGradient id="glass" x2=".3" y2="1"><stop stop-color="#9ae7e7"/><stop offset=".42" stop-color="#398097"/><stop offset=".45" stop-color="#1a4158"/><stop offset="1" stop-color="#122234"/></linearGradient>
+<clipPath id="windowDog"><ellipse cx="170" cy="194" rx="138" ry="165"/></clipPath>
+<path id="fir" d="M0 0L-11 25L-5 23L-18 47L-10 44L-25 70H25L10 44L18 47L5 23L11 25Z"/>
+</defs>
+<g stroke="#160f10" stroke-width="4" stroke-linejoin="round">
+<ellipse cx="170" cy="194" rx="155" ry="182" fill="url(#brass)"/>
+<ellipse cx="170" cy="194" rx="146" ry="173" fill="#343a39"/>
+<ellipse cx="170" cy="194" rx="140" ry="167" fill="url(#sky)"/>
+<g clip-path="url(#windowDog)" stroke="none">
+<circle cx="224" cy="96" r="34" fill="#fff5c7"/>
+<path fill="#f7f0d7" d="M0 175L87 73L137 118L176 91L209 127L270 78L340 154V370H0Z"/>
+<path fill="#86aab3" d="M0 175L87 73L70 121L91 112L125 164L176 91L168 135L187 121L210 139L270 78L251 126L278 107L340 154V370H0Z"/>
+<path fill="#456778" d="M0 137Q120 200 340 118V360H0Z"/>
+<g fill="#233d4a"><use href="#fir" x="48" y="123"/><use href="#fir" x="80" y="153"/><use href="#fir" x="278" y="123"/><use href="#fir" x="302" y="93"/></g>
+<path fill="#d1dfda" d="M0 203Q180 163 340 205V370H0Z"/>
+<g class="pup" stroke="#211a1c" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+<path fill="#c6532e" d="M68 360Q75 254 127 241L220 242Q272 259 274 360Z"/>
+<path fill="#ffad39" d="M104 270L135 259L158 360H120ZM238 270L208 259L185 360H224Z"/>
+<path fill="#fff3cd" d="M124 245L217 247L172 344Z"/>
+<path fill="#9e2d25" d="M220 243Q254 222 303 248L281 262L295 287Q239 269 207 276Z"/>
+<path fill="#465361" d="M85 167Q62 117 78 75Q88 63 137 115Q174 103 204 116Q245 61 261 79Q272 112 253 170L267 193L256 191L267 213L243 213Q231 256 170 263Q110 258 95 214L72 215L84 192L74 195Z"/>
+<path stroke="none" fill="#e59874" d="M92 99L120 128L96 147ZM249 99L218 130L245 147Z"/>
+<path fill="#fff2d1" stroke="none" d="M170 153L190 190Q225 143 244 190L237 193L254 205L235 207Q218 254 170 256Q120 251 102 208L85 205L102 194L96 191Q112 145 150 190Z"/>
+<g fill="#1b1718" stroke="none"><ellipse cx="127" cy="199" rx="9" ry="13"/><ellipse cx="213" cy="199" rx="9" ry="13"/></g>
+<g fill="white" stroke="none"><circle cx="124" cy="194" r="3.5"/><circle cx="210" cy="194" r="3.5"/></g>
+<path fill="#f08070" stroke-width="3" d="M155 234Q170 273 185 234Z"/>
+<path fill="#312628" d="M156 216Q170 210 184 216Q183 223 170 228Q157 223 156 216Z"/>
+<path fill="none" stroke-width="3" d="M170 227Q158 242 146 230M170 227Q182 242 194 230"/>
+<path fill="#fcb348" d="M84 127Q118 107 170 121Q216 106 256 127L248 164Q202 181 183 159L170 149L157 159Q137 179 92 164Z"/>
+<path fill="url(#glass)" stroke-width="3" d="M98 134Q116 124 155 131L145 151Q135 164 103 155ZM242 134Q222 123 185 131L195 151Q205 164 237 155Z"/>
+<path stroke="#baf5ff" opacity=".74" d="M111 150L130 132M125 152L144 134M209 149L226 132"/>
+<path fill="#e6472c" d="M102 240Q171 278 238 240L246 264Q172 311 94 264Z"/>
+<path fill="none" stroke="#ff9b50" stroke-width="3" d="M108 256Q168 287 232 256"/>
+<circle cx="170" cy="285" r="21" fill="#ffcb60"/><path stroke="#863525" stroke-width="8" d="M170 275V295M160 285H180"/>
+</g><g id="flakes" fill="#fff9df"></g></g>
+<path fill="url(#brass)" d="M121 29L150 8H190L219 29L170 47Z M124 360L170 346L216 360L170 382Z"/>
+<path fill="#304d50" stroke-width="2" d="M151 27L166 12L176 24L182 19L192 29Z"/>
+<g fill="#ffe3a0" stroke-width="2"><circle cx="55" cy="73" r="5"/><circle cx="285" cy="73" r="5"/><circle cx="55" cy="315" r="5"/><circle cx="285" cy="315" r="5"/></g>
+</g></svg>
+<button id="prevSite" aria-label="上一关">◀</button><button id="nextSite" aria-label="下一关">▶</button>
+<button id="help"><i data-i="book"></i>手册</button><button id="choose"><i data-i="pin"></i>选关</button>
+</div>
+<div id="routeHome"><div id="stops"></div><small id="siteHint"></small></div>
+<button id="play">开始营救</button>
+</div>
+<nav id="dock">
+<button id="market"><svg viewBox="0 0 48 44"><path fill="#62a8af" d="M6 15H42V40H6Z"/><path fill="#ffdf9a" d="M12 23H26V34H12ZM30 24H37V40H30Z"/><path fill="#ef6454" d="M7 4H41L46 15Q45 23 35 18Q30 23 24 18Q17 23 13 18Q4 23 2 15Z"/><path fill="#fff1cf" d="M15 4H22L19 19H12ZM27 4H33L37 19H30Z"/></svg>商店</button>
+<button id="gear"><svg viewBox="0 0 48 44"><path fill="#ae6942" d="M7 20V40H41V20L24 6Z"/><path fill="#ffcc65" d="M18 25H30V40H18Z"/><path fill="#deece3" d="M2 18L24 2L46 18L42 23L24 11L6 23Z"/><path fill="#f86546" d="M33 3H41V14L33 8Z"/></svg>营地</button>
+<button id="battle"><svg viewBox="0 0 48 44"><path fill="#d9e5df" d="M3 2L13 4L40 32L34 38L5 11ZM45 2L35 4L8 32L14 38L43 11Z"/><path stroke="#38231a" stroke-width="7" d="M5 42L15 32M43 42L33 32"/><path stroke="#ffc25b" stroke-width="5" d="M4 25L20 40M44 25L28 40"/></svg>战斗</button>
+<button id="collection"><svg viewBox="0 0 48 44"><g transform="rotate(18 24 22)"><path fill="#e39657" d="M9 4H39V40H9Q4 39 9 33Z"/><path fill="#a9473d" d="M9 4H39V34H9Z"/><path fill="#9bd9b0" d="M24 9L32 19L24 29L16 19Z"/><path stroke="#ffdfa4" d="M11 37H36"/></g></svg>法器</button>
+<button id="logbook"><svg viewBox="0 0 48 44"><path fill="#cb923d" d="M4 10Q18 9 24 2Q30 9 44 10Q44 34 24 42Q4 34 4 10Z"/><path fill="#ffe6a2" d="M24 11L28 18L36 19L30 25L31 33L24 29L17 33L18 25L12 19L20 18Z"/></svg>档案</button>
+</nav>
 </section>
 <section id="game" class="full" hidden>
 <canvas id="world"></canvas>
@@ -1414,8 +1515,8 @@ function arsenalPage(origin='loadout',scroll=0){
  }
  const back=origin==='shop'?()=>shop():origin==='camp'?()=>basePage(1):menu;
  modal('loadout','法器收藏',html,[]);
- $('panel').insertAdjacentHTML('beforeend','<div class="artNav"><button class="dark" id="artBack">返回</button><button id="artNext">'+(origin==='camp'?'稀有精锻':'携带 '+equipped.name+' 出发')+'</button></div>');
- $('artBack').onclick=back;$('artNext').onclick=()=>origin==='camp'?forge('camp'):readyRoom();
+ $('panel').insertAdjacentHTML('beforeend','<div class="artNav"><button class="dark" id="artBack">返回</button><button id="artNext">'+(origin!=='loadout'?'稀有精锻':'携带 '+equipped.name+' 出发')+'</button></div>');
+ $('artBack').onclick=back;$('artNext').onclick=()=>origin==='loadout'?readyRoom():forge(origin);
  for(const a of arms)$('art'+a.id).onclick=()=>inspectArt(a.id,origin,$('panel').scrollTop);
  $('panel').scrollTop=scroll
 }
@@ -1435,7 +1536,7 @@ function inspectArt(id,origin,scroll,engrave=false){
   if(owned)opts.push([lv>=20?'已满级':'升级 · ◆ '+pieces(id)+' / '+cost,()=>{if(gainArt(id))refresh()},'dark',lv>=20||pieces(id)<cost]);
   else opts.push(['解锁 · ◆ '+pieces(id)+' / '+cost,()=>{if(unlocked(id)||pieces(id)<cost)return;grant(id,-cost);profile.forge[id-16]=1;save();refresh()},'dark',pieces(id)<cost])
  }
- if(owned)opts.push([['camp','shop'].includes(origin)?'设为默认法器':'装备并出发',()=>{profile.weapon=id;save();if(['camp','shop'].includes(origin))back();else readyRoom()},'primary']);
+ if(owned)opts.push([['camp','shop','shelf'].includes(origin)?'设为默认法器':'装备并出发',()=>{profile.weapon=id;save();if(['camp','shop','shelf'].includes(origin))back();else readyRoom()},'primary']);
  opts.push(['返回收藏',back,'back']);
  modal('loadout',a.name,html,opts);
  $('art'+id).onclick=back;$('perks').onclick=()=>inspectArt(id,origin,scroll,false);$('etch').onclick=()=>inspectArt(id,origin,scroll,true)
@@ -1537,12 +1638,13 @@ function basePage(page=0){
  '<div class="rack">'+['营建设施','武器精通','委托'+(due?' •'+due:''),'装备'].map((s,i)=>'<button id="baseTab'+i+'" class="'+(page===i?'on':'')+'">'+s+'</button>').join('')+'</div>';
  let events=[['bankButton',()=>bankView()]];html+='<button id="bankButton" class="dark">营地仓库　金币 '+profile.bank.coins+'　钻石 '+profile.bank.diamonds+'</button>';
  if(page===0){
-  html+='<small>营救行动专用。每座设施上限 3 级，升级后点亮营地。</small>';
+  html+='<small>升级设施点亮营地 · 每座最高 3 级</small><div class="rooms">';
   bases.forEach(([k,name,desc,n,color],i)=>{
    const lv=h[k],price=n+94*lv,locked=i===3&&!profile.reunions;
-   html+='<button id="facility'+i+'" class="campRow" style="--tone:'+color+'" '+(locked||lv===3||price>profile.fund?'disabled':'')+'><span>'+name+'　Lv.'+lv+'<small>'+(locked?'先救回一楼的幼犬并全员撤离':desc)+'</small></span><em>'+(locked?'未解锁':lv===3?'满级':price+' 零件')+'</em></button>';
+   html+='<button id="facility'+i+'" class="campRow" style="--tone:'+color+'" '+(locked||lv===3||price>profile.fund?'disabled':'')+'>'+facilityScene(i)+'<span>'+name+'　Lv.'+lv+'<small>'+(locked?'先救回一楼的幼犬并全员撤离':desc)+'</small></span><em>'+(locked?'未解锁':lv===3?'满级':price+' 零件')+'</em></button>';
    events.push(['facility'+i,()=>improve(i)])
   })
+  html+='</div>'
  }else if(page===1){
   events.push(['forgeTab',()=>arsenalPage('camp')]);html+='<button id="forgeTab" class="dark">法器图鉴与升级 · '+totalPieces()+' 碎片</button><small>每击败一只敌人 +1，胜利另加 80。每级伤害 +4%，攻击间隔 −2%。点武器设为默认。</small><div class="libraryGrid">';
   arms.filter(a=>unlocked(a.id)).forEach(a=>{
@@ -1651,7 +1753,7 @@ function resumeTrail(){
 }
 function rescueEntry(){
  const d=savedTrail();
- if(!d){chapterPage(profile.frontier||1);return}
+ if(!d){loadout();return}
  modal('savedTrail','接续行动','<div class="rescueCard">'+arms[d.weapon].name+'　'+timeStr(d.t)+(d.extra?' · 续战中':'')+'<br>零件 '+d.parts+'　支援 '+d.jobs+' 项</div><p>继续上次的行动，保留武器、强化和任务进度。</p>',[
  ['继续营救',resumeTrail,'primary'],['重新出发',()=>modal('replaceTrail','放弃上次行动？','<p>这局的临时强化、武器碎片和随身零件会丢失。</p>',[['保留进度',rescueEntry,'primary'],['放弃并重新出发',()=>{clearTrail();chapterPage(profile.frontier||1)}]])],['返回营地',menu]])
 }
@@ -1662,7 +1764,7 @@ function stash(){
 }
 function markHome(){
  let ready=requestList().some((q,i)=>q[2]>=q[3]&&!profile.camp.claimed.includes(i));
- $('gear').innerHTML='<i>'+icon('case')+'</i>营地养成'+(ready?' •':'');
+ $('gear').classList.toggle('lit',ready);dashboard('home');showStation(chapter)
 }
 
 const stations=[
@@ -2173,7 +2275,7 @@ function forge(origin='loadout'){
   return '<section class="anvil"><div>'+gunPic(a.id)+'<strong style="color:'+a.col+'">'+a.name+' · '+a.type+'</strong>　'+(!n?'未解锁':n===1?'已解锁':'精锻 +'+(n-1))+'</div><small>'+a.desc+'</small><div>'+(n?'<button id="take'+a.id+'" class="dark">'+(profile.weapon===a.id?'已装备':'装备')+'</button>':'')+
     '<button id="make'+a.id+'" '+(n===4||pieces(a.id)<price?'disabled':'')+'>'+(n===4?'已满级':(n?'精锻':'解锁')+' · ' +pieces(a.id)+' / '+price+' 碎片')+'</button></div></section>'
  }).join('');
- modal('forge','稀有武器工坊','<div class="medals">专属碎片合计 '+totalPieces()+'　·　精锻每级 +12% 基础伤害</div>'+rows,[['返回'+(origin==='loadout'?'法器库':'营地'),()=>origin==='loadout'?loadout():basePage(1),'back']]);
+ modal('forge','稀有武器工坊','<div class="medals">专属碎片合计 '+totalPieces()+'　·　精锻每级 +12% 基础伤害</div>'+rows,[['返回'+(origin==='camp'?'营地':'法器库'),()=>origin==='camp'?basePage(1):arsenalPage(origin),'back']]);
  for(const i of [16,17,18,24]){
   if(unlocked(i))$('take'+i).onclick=()=>{profile.weapon=i;save();tone(640);if(origin==='loadout')loadout();else forge(origin)};
   $('make'+i).onclick=()=>{
@@ -2795,8 +2897,9 @@ function shop(receipt){
  const d=daily(),h=profile.bank;
  const result=receipt?'<div class="won" style="color:'+hues[receipt.q]+'">'+gunPic(receipt.id)+rarity[receipt.q]+' · '+arms[receipt.id].name+'碎片 × '+receipt.n+'　共 '+pieces(receipt.id)+'</div>':'<small>每箱随机获得一种法器的专属碎片</small>';
  const boxes=[false,true].map((r,i)=>'<button class="dark" id="boxBuy'+i+'" '+(r?h.diamonds<20?'disabled':'':h.coins<150?'disabled':'')+'>'+chestPic(r)+'<b>'+(r?'高级箱 · 8 片':'普通箱 · 3 片')+'</b><span>'+(r?'20 钻石':'150 金币')+'</span><small>'+(r?'42 / 32 / 20 / 6%':'65 / 25 / 9 / 1%')+'</small></button>').join('');
- const rows=prizes.map(([m,c,v],i)=>'<div class="dailyRow"><b>'+m+' 分</b><span>'+c+' 金币　'+v+' 钻石</span><button id="day'+i+'" disabled>'+(d.claimed.includes(i)?'已领':'领取')+'</button></div>').join('');
- modal('shop','营地商店','<div class="medals">金币 '+h.coins+'　 ·　钻石 '+h.diamonds+'</div>'+result+'<div class="boxes">'+boxes+'</div><small>概率依次为绿、蓝、紫、金 · 同品质等概率</small><div class="ribbon" id="clockDay"></div>'+rows,[['法器收藏',()=>arsenalPage('shop'),'dark'],['返回',menu,'dark']]);
+ const rows=prizes.map(([m,c,v],i)=>'<div class="dailyRow"><b>'+m+' 分钟</b><span><i class="cash"></i>'+c+'</span><span><i class="gem"></i>'+v+'</span><button id="day'+i+'" disabled>'+(d.claimed.includes(i)?'已领':'领取')+'</button></div>').join('');
+ modal('shop','每日补给','<div id="clockDay"></div><div class="dailyGrid">'+rows+'<div class="dailyRow"><b>今日进度</b>'+chestPic(true)+'<span>'+d.claimed.length+' / '+prizes.length+'</span></div></div><div class="ribbon">法器宝箱</div>'+result+'<div class="boxes">'+boxes+'</div><small>掉率顺序为绿、蓝、紫、金，同品质等概率</small>',[['法器收藏',()=>arsenalPage('shop'),'dark'],['返回',menu,'dark']]);
+ if(receipt)$('panel').querySelector('.won').scrollIntoView({block:'center'});
  $('clockDay').dataset.day=d.key;
  prizes.forEach((_,i)=>$('day'+i).onclick=()=>{if(claim(i)){tone(760);shop()}});
  for(let i of [0,1])$('boxBuy'+i).onclick=()=>revealChest(i);
@@ -3141,14 +3244,58 @@ function buildInfo(){
  return '<div class="kit">'+gunPic(g.arm.id)+'<b>'+g.arm.name+' · '+g.arm.type+'</b></div>'+'<small>副法器 '+(g.side?arms[g.side.id].name+' +'+g.side.level:'空槽')+'　碎片 '+g.acquired+'　备用药品 '+g.aidBag.length+'　奖励房 '+g.claimedVaults+'/3</small>'+'<div class="mods">'+Object.keys(counts).map(m=>'<span>'+m+(counts[m]>1?' ×'+counts[m]:'')+'</span>').join('')+'</div>'
 }
 
+function dashboard(mode){
+ const tab={shop:'market',camp:'gear',loadout:'collection',journal:'logbook'}[mode];
+ $('overlay').classList.toggle('lobby',!!tab&&!g&&mode!=='journal');
+ for(const el of $('dock').children){
+  const on=el.id===(tab||'battle');
+  el.classList.toggle('active',on);
+  el.setAttribute('aria-pressed',String(on))
+ }
+ for(const [id,label,n] of [['money','金币',profile.bank.coins],['gems','钻石',profile.bank.diamonds],['tools','零件',profile.fund]]){
+  $(id).textContent=n>=100000?Math.floor(n/1000)+'K':n;
+  $(id).parentElement.title=label+' '+n;
+  $(id).setAttribute('aria-label',label+' '+n)
+ }
+}
+function showStation(pick){
+ const last=profile.frontier||1;
+ chapter=clamp(pick,1,last);
+ const base=sector(chapter)*6,site=stations[(chapter-1)%6];
+ $('roundNo').textContent='雪线失联　/　第 '+(sector(chapter)+1)+' 轮';
+ $('stationName').textContent='第 '+chapter+' 关 · '+site[0];
+ $('sky').firstElementChild.setAttribute('stop-color',site[2]);
+ $('prevSite').disabled=chapter===1;$('nextSite').disabled=chapter>=last;
+ $('stops').innerHTML=stations.map((_,i)=>'<i class="'+(i+base+1===chapter?'here':i+base+1<last?'passed':'')+'">'+(base+i+1)+'</i>').join('');
+ $('stops').style.setProperty('--progress',clamp(last-base-1,0,5)*20+'%');
+ $('siteHint').textContent=site[7];
+ $('play').textContent=savedTrail()?'接续行动':'开始营救'
+}
+$('prevSite').onclick=()=>showStation(chapter-1);
+$('nextSite').onclick=()=>showStation(chapter+1);
+$('choose').onclick=()=>savedTrail()?rescueEntry():chapterPage(chapter);
+$('collection').onclick=()=>arsenalPage('shelf');
+$('battle').onclick=menu;
+$('flakes').innerHTML=Array.from({length:47},(_,i)=>'<circle cx="'+(35+i*71%275)+'" cy="'+(31+i*43%292)+'" r="'+(i%3+.6)+'" opacity=".65"/>').join('');
+function facilityScene(i){
+ const light=bases[i][4];
+ const object=[
+ '<path fill="#f9d99a" d="M12 44H54V60H12Z"/><path stroke="#e55c40" stroke-width="5" d="M33 46V58M27 52H39"/>',
+ '<path fill="#77a39e" d="M19 33H49V60H19Z"/><path fill="#ffe167" d="M34 34L25 49H33L31 59L42 43H34Z"/>',
+ '<path fill="#92e6f1" d="M33 26L45 43L33 55L21 43Z"/><path fill="#817495" d="M16 55H50V61H16Z"/>',
+ '<path fill="#ce8653" d="M12 40L32 27L52 40V61H12Z"/><path fill="#2a2221" d="M22 61V49Q32 33 42 49V61Z"/>'
+ ][i];
+ return '<svg viewBox="0 0 105 71" aria-hidden="true"><g stroke="#140f10" stroke-width="2" stroke-linejoin="round"><rect x="1" y="1" width="103" height="69" fill="#363839"/><path fill="#705139" d="M2 60H103V70H2Z"/><path fill="#9bc0c0" d="M61 11H95V40H61Z"/><path d="M78 11V40M61 24H95M31 0V11"/><path fill="#ffde83" d="M17 18L24 10H38L45 18Z"/><path stroke="none" fill="'+light+'" opacity=".17" d="M17 18H45L67 60H2Z"/>'+object+'</g><image x="57" y="28" width="34" height="36" href="'+sheet.dog+'"/></svg>'
+}
 function modal(mode,title,desc,buttons){
+ if(!g)dashboard(mode);else $('overlay').classList.remove('lobby');
  state=mode;held={};resetStick();$('panel').className=mode;$('overlay').hidden=false;
  $('panel').innerHTML='<h2>'+title+'</h2>'+desc;
  for(let [name,fn,cls='dark',no=false] of buttons){let el=document.createElement('button');el.className=cls;el.innerHTML=(name==='返回营地'||name==='返回'?'<img class="campIcon" alt="" src="'+sheet.home+'">':'')+name;el.disabled=no;el.onclick=()=>{tone(480,.08,.04,680);fn()};$('panel').append(el)}
  $('panel').scrollTop=0
 }
-function close(){state=g?'run':'home';$('overlay').hidden=true}
-function menu(){markHome();g=null;close();$('game').hidden=true;$('home').hidden=false;art.hidden=false}
+function close(){if(!g)dashboard('home');state=g?'run':'home';$('overlay').hidden=true}
+function menu(){if(g)chapter=profile.frontier||1;g=null;markHome();close();$('game').hidden=true;$('home').hidden=false;art.hidden=false}
 function help(){modal('help','行动手册',
  '<p><b>探索</b>　拖动场景或左下摇杆移动，楼梯旁上下推。点本层地面也可行走。停在调查点旁会连续搜索，移动随时打断，已完成的层数会保留。远程可穿楼，近战加生命、减伤和格挡。</p><p><b>门与门币</b>　逐枚支付门币，离开可保留进度。门开启后可无限维修，每秒恢复 200 耐久，耐久上限 12000，完全修复约需 60 秒。部分房间要从别层的支梯绕行。</p><p><b>战利品</b>　每搜空 3 箱额外掉落 2 枚同种随机法器碎片。箱子可搜三次，越稀有耗时越长。法器技能开启副法器位，再次获得可升级。胶囊回复 25，医疗箱回复 65，满血时最多储备四份，药包满后医疗箱优先替换胶囊，溢出转为门币。搜查和击杀都可能获得碎片，装进背包的碎片结算时无论成败都会带回工坊。</p><p><b>特殊奖励房</b>　靠近金色播放标记，完成五秒离线计数后进门调查，每间仅可从三项高品质强化中选择一项，每局最多三间。</p><p><b>背包</b>　左上角查看 21 格背包。看完一次 5 秒模拟广告，本局直接扩满 35 格。满包后最多暂存 3 堆，待装物品不带走。营地金币、钻石、犬章、冰晶可在营地仓库兑换。专属碎片只用于对应法器。点选物品后可旋转，再点目标左上格放置。门币只用于本局开门和改装。</p><p><b>撤离</b>　每层第一次搜空一个箱子获得 1 枚缆车电池。救回两名队员后在四楼呼叫缆车，点击任务条或按 R 寻路。每项支援补充 1 枚，集齐 '+NEED+' 枚返回四楼，随时撤离或无限续战。缆车电池与改装电芯分开。续战可在暂停页结算。</p><p><b>血月</b>　每 90 秒提升一级，新一波敌人更强。击破橙色攻城兽防止它快速拆门，优先处理给同伴治疗的青伞菌，粉色疾刺蓄力后会冲刺。红区出现时横移躲避。支援阶段被冰锥命中会冻伤，躲过下一次解除。</p><p><b>深搜</b>　第二、三层搜索分别加 1、2 噪声。满 4 时下一波会增援。搜空首箱可选副法器。密箱提高共鸣伤害。点法器栏查看搭配和强化。救回医护员后可折返一楼寻找幼犬。</p><p><b>续战</b>　首批到站物资封存七成，续战中倒下也能带回。主动放弃损失所有物资。续战 1 分钟后收到首次空投，此后每两分钟选一次支援。</p>',[['返回',()=>g?pause():menu(),'primary']])}
 function showTutorial(step){
@@ -3885,7 +4032,7 @@ for(const el of [world,pad]){
 
 function input(e,on){
  let key=e.code;
- if(key==='Escape'&&on&&!e.repeat){if(['pack','expand','bank','vault','forge','treasure'].includes(state))window.snowBack();else if(state==='tags')loadout();else if(state==='run')pause();else if(state==='pause'||state==='withdraw'||state==='atlas')close();else if(state==='help')g?pause():menu();else if(state==='tutorial'){profile.tutorialDone=true;save();close()}else if(state==='journal'){close();$('home').hidden=false;$('game').hidden=true}else if(state==='chapters'||state==='savedTrail'||state==='replaceTrail'||state==='brief'||state==='briefSaved'||state==='resetNight'||state==='camp'||state==='gear'||state==='journal'||state==='loadout'||state==='result')menu();return}
+ if(key==='Escape'&&on&&!e.repeat){if(['pack','expand','bank','vault','forge','treasure','shop'].includes(state))window.snowBack();else if(state==='tags')loadout();else if(state==='run')pause();else if(state==='pause'||state==='withdraw'||state==='atlas')close();else if(state==='help')g?pause():menu();else if(state==='tutorial'){profile.tutorialDone=true;save();close()}else if(state==='journal'){close();$('home').hidden=false;$('game').hidden=true}else if(state==='chapters'||state==='savedTrail'||state==='replaceTrail'||state==='brief'||state==='briefSaved'||state==='resetNight'||state==='camp'||state==='gear'||state==='journal'||state==='loadout'||state==='result')menu();return}
  if(state!=='run')return;if(key==='KeyB'&&on&&!e.repeat){openPack();return}
  if(key==='KeyC'&&on&&!e.repeat)atlas();else if(key==='KeyR'&&on&&!e.repeat)routeNow();
  else if(['ArrowLeft','KeyA'].includes(key))held.left=on;
@@ -4020,7 +4167,7 @@ function sweet(e){
 loadArt();
 window.snowBack=function(){
  if(state==='unboxing'){shop();return true}
- if(state==='pack'){leavePack();return true}if(state==='expand'){endExpand(false);return true}if(state==='bank'){basePage();return true}if(state==='vault'){adCancel();return true}if(state==='treasure'){close();return true}if(state==='forge'){loadout();return true}if(state==='home')return false;
+ if(state==='pack'){leavePack();return true}if(state==='expand'){endExpand(false);return true}if(state==='bank'){basePage();return true}if(state==='vault'){adCancel();return true}if(state==='treasure'){close();return true}if(state==='forge'){$('panel').querySelector('button.back').click();return true}if(state==='shop'){menu();return true}if(state==='home')return false;
  if(state==='tags'){loadout();return true}
  if(state==='run')pause();
  else if(state==='pause'||state==='withdraw'||state==='atlas'||state==='confirm')close();

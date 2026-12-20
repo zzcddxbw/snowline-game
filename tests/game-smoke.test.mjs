@@ -355,9 +355,9 @@ test('every third depleted rescue crate grants two matching pieces only once',()
  assert.deepEqual(drops,[[4,2,0],[4,2,0]]);
 });
 
-test('single rescue lobby keeps the three support actions and removes night defence',()=>{
-  const menu=html.split('<div id="menu">')[1].split('</div>')[0];
-  assert.deepEqual([...menu.matchAll(/id="(\w+)"/g)].map(m=>m[1]),['play','market','gear','help']);
+test('rescue lobby keeps the five navigation tabs and removes night defence',()=>{
+  const menu=html.split('<nav id="dock">')[1].split('</nav>')[0];
+  assert.deepEqual([...menu.matchAll(/id="(\w+)"/g)].map(m=>m[1]),['market','gear','battle','collection','logbook']);
   assert.doesNotMatch(html,/守夜|watchNext|id="watch"|resumeWatch|sendWave\(/);
   assert.match(html,/\$\('play'\)\.onclick=rescueEntry/);
 });
@@ -367,4 +367,24 @@ test('journal scrolls its contents separately from the close button',()=>{
   assert.match(html,/\.journalBody\{[^}]*overflow-y:auto/);
   assert.match(html,/\.stamps,\.journalRow\{/);
   assert.match(html,/搜救档案','<div class="journalBody">.*<\/div>',\[\['关闭档案',menu,'primary'/);
+});
+
+test('station selection survives browsing the shop and collection and respects locks and saved runs',()=>{
+ const src=scripts[0][1],nodes={},profile={frontier:8,bank:{coins:160,diamonds:2},fund:12};
+ const $=id=>nodes[id]??={firstElementChild:{setAttribute(){}},style:{setProperty(){}},setAttribute(){},classList:{toggle(){}},children:[],parentElement:{}};
+ let saved=null;
+ const api=new Script('let chapter=1;'+src.slice(src.indexOf('function dashboard('),src.indexOf("$('prevSite').onclick"))+
+  src.slice(src.indexOf('function rescueEntry('),src.indexOf('function stash('))+
+  ';({showStation,dashboard,rescueEntry})').runInNewContext({
+   $,profile,g:null,sector:n=>Math.floor((n-1)/6),stations:Array.from({length:6},(_,i)=>['站'+i]),
+   clamp:(n,l,h)=>Math.max(l,Math.min(n,h)),savedTrail:()=>saved,loadout:()=>{},arms:[{name:'测试'}],
+   timeStr:()=>'',resumeTrail(){},menu(){},modal:mode=>{$('test').mode=mode}
+  });
+ api.showStation(99);assert.equal($('nextSite').disabled,true);
+ api.showStation(7);api.dashboard('shop');api.dashboard('loadout');api.dashboard('home');
+ assert.match($('stationName').textContent,/第 7 关 · 站0/);
+ assert.equal($('money').textContent,160);
+ api.showStation(0);assert.equal($('prevSite').disabled,true);
+ saved={weapon:0};api.showStation(2);api.rescueEntry();
+ assert.equal($('test').mode,'savedTrail');
 });
