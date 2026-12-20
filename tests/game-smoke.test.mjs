@@ -170,3 +170,34 @@ test('same-room combat and ranged shots on another floor still work', () => {
   shootElsewhere();
   assert.equal(g.selected,foe);
 });
+
+test('vault choice checkpoints the reward and chest together exactly once', () => {
+  const source = scripts[0][1];
+  const section = (start, end) => source.slice(source.indexOf(start), source.indexOf(end, source.indexOf(start)));
+  const vault = {f:1, open:true, claimed:false};
+  const chest = {f:1, x:400, done:true, kind:'chest'};
+  const g = {hp:90, t:66, arm:{id:0}, tag:0, items:[chest], foes:[], vaults:[vault], mods:[]};
+  const writes = [];
+  const context = {
+    g, state:'run', choices:[], tactics:()=>[], allowed:()=>true,
+    activeVault:()=>vault, lootAt:()=>{}, close:()=>{}, arms:[{}], tags:[{}],
+    localStorage:{setItem:(_,value)=>writes.push(value), getItem:()=>writes.at(-1)},
+    modal(mode,title,description,buttons){context.state=mode;context.buttons=buttons}
+  };
+  g.arm.spec='Test perk';
+  const api = new Script(section('const runKey=', 'function resumeTrail(') +
+    section('function allUpgrades(', 'function rewardArt(') +
+    '\n;({allUpgrades,remember,savedTrail})').runInNewContext(context);
+  api.allUpgrades(chest);
+  assert.equal(api.remember(),false);
+  const choose=context.buttons[0][1];
+  choose();
+  choose();
+  assert.equal(writes.length,1);
+  const saved=api.savedTrail();
+  assert.equal(saved.spec,true);
+  assert.deepEqual(Array.from(saved.mods),['Test perk']);
+  assert.equal(saved.vaults[0].claimed,true);
+  assert.equal(saved.items[0].done,true);
+  assert.equal(g.mods.length,1);
+});
