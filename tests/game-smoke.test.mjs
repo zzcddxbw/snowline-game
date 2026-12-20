@@ -52,7 +52,7 @@ function fullBag(wide = false) {
     section('const goods=', 'profile.bank='),
     section('const capBag=', 'function restorePack('),
     'takeCargo'
-  ].join('\n')).runInNewContext({ g });
+  ].join('\n')).runInNewContext({ g,randomArt:q=>q });
   take(7, (wide ? 35 : 21) * 16);
   return { g, take };
 }
@@ -229,19 +229,20 @@ test('rescue warning prioritizes the earliest reachable cast and prompts dodging
 
 function relics(ctx){
   const src=scripts[0][1];
-  return new Script(src.slice(src.indexOf('const schools='),src.indexOf('function linkSummary('))+
+  return new Script(src.slice(src.indexOf('profile.pieces='),src.indexOf('function randomArt('))+src.slice(src.indexOf('const schools='),src.indexOf('function linkSummary('))+
     '\n;({gainArt,levelOf,artRate,relicReach,castLink,comboInfo})')
     .runInNewContext({profile:{},save(){},unlocked:()=>true,...ctx});
 }
 
 test('relic shards, milestones and level cap',()=>{
-  const profile={shards:4};
+  const profile={pieces:{19:4,0:300}};
   const r=relics({profile}), a={id:19,range:200,rate:1};
   assert.equal(r.gainArt(19),false);
-  profile.shards=500;
+  profile.pieces[19]=500;
   assert.ok(r.gainArt(19));
-  assert.equal(profile.shards,495);
+  assert.equal(profile.pieces[19],495);
   profile.sigils[19]='swift';
+  assert.equal(profile.pieces[0],300);
   assert.equal(r.artRate(a),1);
   while(r.levelOf(19)<15)assert.ok(r.gainArt(19));
   assert.equal(r.relicReach(a),215);
@@ -272,4 +273,50 @@ test('ten symmetric resonances require both weapons and respect walls and cooldo
   g.t+=3;
   r.castLink(target);
   assert.equal(g.links,2);
+});
+
+test('multi-cell cargo cannot wrap or overlap and can rotate into a gap',()=>{
+ const s=scripts[0][1],g={cargo:[],pending:[]};
+ const b=new Script(s.slice(s.indexOf('const goods='),s.indexOf('profile.bank='))+
+   s.slice(s.indexOf('const capBag='),s.indexOf('function restorePack('))+
+   s.slice(s.indexOf('function moveLoot('),s.indexOf('function drawPack('))+
+   ';({takeCargo,used,moveLoot})').runInNewContext({g,randomArt:q=>q,arms:Array(26).fill({name:"test"})});
+ b.takeCargo(0,60);b.takeCargo(6,1,10);b.takeCargo(6,1,11);
+ assert.equal(b.used(),10);
+ assert.equal(g.cargo.length,3);
+ const bag=g.cargo[0];
+ assert.equal(b.moveLoot(bag,6,false),false);
+ assert.equal(b.moveLoot(bag,2,true),false);
+ assert.equal(b.moveLoot(bag,6,true),true);
+ assert.equal(b.moveLoot(bag,20,true),false);
+ assert.equal(bag.pos,6);
+});
+
+test('background time is excluded, midnight resets, rewards pay once, and chest prices are enforced',()=>{
+ const document={hidden:false};
+ const src=scripts[0][1],profile={bank:{coins:70,diamonds:18}},arms=[0,1,2,3].map(id=>({id}));
+ let now=new Date(2026,1,1,22).getTime();
+ class Clock extends Date{constructor(t=now){super(t)}static now(){return now}}
+ const api=new Script(src.slice(src.indexOf('profile.pieces='),src.indexOf('function chestPic('))+
+  ';({claim,openChest,chestTier,tickShop,daily,totalPieces})').runInNewContext({
+  Date:Clock,profile,arms,rarityOf:id=>id,document,save(){},$:id=>id==='market'?{classList:{toggle(){}}}:null});
+ assert.equal(api.claim(0),false);
+ now+=30000;document.hidden=true;api.tickShop();
+ now+=300000;api.tickShop();
+ now+=300000;document.hidden=false;api.tickShop();
+ assert.equal(api.daily().ms,30000);
+ assert.equal(api.claim(0),false);
+ now+=30000;api.tickShop();
+ assert.equal(api.daily().ms,60000);
+ assert.ok(api.claim(0));assert.equal(api.claim(0),false);
+ assert.ok(api.openChest(false));assert.ok(api.openChest(true));
+ assert.equal(api.openChest(false),null);assert.equal(api.openChest(true),null);
+ assert.equal(api.totalPieces(),11);
+ for(const rare of [false,true]){
+  const bins=[0,0,0,0];
+  for(let i=0;i<100;i++)bins[api.chestTier(rare,i/100)]++;
+  assert.deepEqual(bins,rare?[42,32,20,6]:[65,25,9,1]);
+ }
+ now=new Date(2026,1,2,0,0,12).getTime();api.tickShop();
+ assert.equal(api.daily().ms,12000);assert.equal(api.claim(0),false);
 });
