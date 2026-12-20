@@ -461,3 +461,25 @@ test('exploration is per stage, requires emptying unique boxes and pays each mil
  for(let i=0;i<3;i++){assert.ok(redeemSurvey(1,i));assert.equal(redeemSurvey(1,i),'')}
  assert.deepEqual(profile.bank,{coins:100,diamonds:10});assert.deepEqual(drops,[[1,5]]);
 });
+
+test('three sealed crates activate once, defeat loses the find, and extraction binds one weapon and discipline',()=>{
+ const src=scripts[0][1],profile={},drops=[];
+ const {wake,secure}=new Script(src.slice(src.indexOf('const keepsakes='),src.indexOf('function relicCard('))+
+  ';({wake:wakeKeepsake,secure:secureKeepsake})').runInNewContext({
+  profile,arms:[{name:'A'},{name:'B'}],grant:(id,n)=>drops.push([id,n])
+ });
+ const run=(tag,id=0)=>({arm:{id},tag,hp:55,max:100,damage:50,rate:1,circuit:0});
+ for(const tag of [0,1,2]){
+  let r=run(tag);
+  r.circuit=2;assert.equal(wake(r),false);
+  r.circuit=3;assert.equal(wake(r),true);
+  const snapshot=JSON.stringify(r);
+  r=JSON.parse(snapshot);assert.equal(wake(r),false);assert.equal(JSON.stringify(r),snapshot);
+  assert.equal(r.max,tag===0?120:100);assert.equal(r.hp,tag===0?75:55);
+  assert.ok(Math.abs(r.damage-(tag===1?56:50))<1e-6);assert.equal(r.rate,tag===2?.9:1);
+  secure(r,false);assert.equal(wake(run(tag)),false);
+  const win=run(tag);win.circuit=4;wake(win);secure(win,true);secure(win,true);
+  assert.equal(wake(run(tag)),true);assert.equal(wake(run(tag,1)),false)
+ }
+ assert.deepEqual(drops,[[0,2],[0,2],[0,2]]);
+});

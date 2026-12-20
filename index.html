@@ -592,6 +592,16 @@ main{--rail:48px;--wallet:44px}
 #panel #toBoxes{background:#624c2c;color:#ffdfa1;width:auto;font-size:13px;margin:0;border:1px solid #ba9453;min-height:38px;padding:3px 7px;border-radius:5px}
 #panel #harvest{position:sticky;top:0;z-index:2;box-shadow:0 2px 5px #100e09aa}
 @media(max-width:340px){#panel #reroll{padding:4px}.swapLine{font-size:12px}}
+.sealCard{padding:8px 10px;margin:8px 0;border-radius:7px;background:linear-gradient(110deg,#203a40,#14212d);border:1px solid #576467;border-left:4px solid var(--seal);text-align:left}
+.sealCard b,.sealShelf .lit,.sealRoute .lit{color:var(--seal)}
+.sealCard svg{margin-right:6px}
+#panel .sealCard small,#panel .sealShelf small{display:block;margin:2px 0;font-size:12px;line-height:1.45;color:#e0ded4}
+.sealRoute,.sealShelf{display:flex;gap:4px;margin:7px 0}
+.sealRoute span,.sealShelf span{flex:1;text-align:center;background:#101b23;padding:6px 0;font-size:12px;border-radius:4px}
+.sealShelf span{background:#22231e;color:#bcbaa9}
+.sealShelf .lit{box-shadow:inset 0 0 0 1px var(--seal)}
+.sealShelf svg{display:block;margin:0 auto 4px;width:24px;height:24px}
+.sealReport{padding:9px;margin:7px 0;color:#ffdb83;background:#392e1f;border:1px solid #ba9355;text-align:center;border-radius:6px;font-weight:bold;font-size:14px}
 </style></head><body>
 <main>
 <canvas id="art"></canvas>
@@ -1069,10 +1079,12 @@ function deliver(win,pay,summary){
  sums[7]=pay;
  h.coins+=sums[0];h.diamonds+=sums[1];h.badges+=sums[2];h.ice+=sums[3];
  const names={};for(const o of carried)if(isPiece(o.k)){grant(o.id,o.n);names[o.id]=(names[o.id]||0)+o.n}
+ const secured=secureKeepsake(g,win);
  profile.fund+=pay;if(win){profile.wins++;survey(g.level).escaped=true}save();
  let detail='<details><summary>行动报告 · '+g.kills+' 击杀　'+timeStr(g.t)+'</summary>'+summary+buildInfo()+'</details>';
  let html='<div class="chargeLine">第 '+g.level+' 关 · '+chapterName(g.level)+'　'+timeStr(g.t)+'　支援 '+g.jobs+' 项</div>'+capacityLine()+squares(g.cargo.slice().sort(byQuality),capBag())+
  '<div class="receipt">'+(win?'已带回营地':'实际保留 · 已装武器碎片'+(pay?'和封存零件':''))+'</div>'+tally(sums)+'<small>'+Object.entries(names).map(([id,n])=>arms[id].name+' +'+n).join(' · ')+'<br>专属碎片 +'+g.acquired+'　'+(win?'含撤离奖励 '+(pay-g.parts-(g.legacyParts||0))+' 零件':'其余未带出')+(g.pending.length?'　待装区未带出':'')+'</small>';
+ if(secured)html='<div class="sealReport">'+secured+'</div>'+html;
  html+='<details id="mileResult" '+(milePrizes.some(([n],i)=>surveyScore(survey(g.level))>=n&&!survey(g.level).claimed.includes(i))?'open':'')+'><summary>探索 '+surveyScore(survey(g.level))+'% · 查看奖励</summary><div id="mileList">'+rewardList(g.level)+'</div></details>';
  modal('result',win?'成功撤离':'搜救中断',html,[['返回基地',menu,'primary'],...(win?[['下一关 · '+chapterName(g.level+1),()=>{chapter=g.level+1;loadout()},'dark']]:[['重玩本关',start,'dark']])]);
  bindSurvey(g.level);
@@ -1107,7 +1119,12 @@ function trailLoot(o,ix){
   if(!g.side&&!g.pendingRewards.includes('weapon'))g.pendingRewards.push('weapon');
   if(o.rare){
    g.circuit++;g.linkBonus=(g.linkBonus||0)+.08;g.mods.push('灵光增幅');parts(2);
-   burst(o.x,o.f,'#ffc878',45)
+   const activated=wakeKeepsake(g);
+   burst(o.x,o.f,activated?keepsakes[g.tag][3]:'#ffc878',45);
+   if(activated)tone(520,.45,.07,1330);
+   if(g.clearedBoxes%3===0&&g.findUntil>g.t)toast(g.findText);
+   g.findText=activated?keepsakes[g.tag][0]+' 已激活 · 撤离带回':g.circuit===4?'密箱全搜 · 撤离再得 2 碎片':'橙色密箱 '+g.circuit+'/4 · 共鸣增伤 8%';
+   g.findUntil=g.t+3
   }
  }
  g.quiet=12;g.noise+=ix;
@@ -1400,7 +1417,7 @@ function currentPay(){
 }
 function departure(){if(!g.extra&&(g.batteries<NEED||g.rescue<2))return;remember();
  let earned=currentPay();
- modal('departure','缆车已充满','<div class="rescueCard">电池 '+NEED+'/'+NEED+'　已接应 2 人　完成 '+g.jobs+' 项支援<br>当前可带回 '+earned+' 零件</div><p>背包 '+used()+'/'+capBag()+' 格'+(g.pending.length?' · 待装物品不会带出':'')+'。现在撤离，或保留全部武器和强化继续战斗。续战没有时间上限，敌人会越来越强。</p><small>续战时在暂停页随时撤离。到站物资封存七成（'+Math.floor(earned*.7)+' 零件），续战倒下也能带回。</small><br>',[
+ modal('departure','缆车已充满',relicCard(g.arm.id,g.tag,g)+'<div class="rescueCard">电池 '+NEED+'/'+NEED+'　已接应 2 人　完成 '+g.jobs+' 项支援<br>当前可带回 '+earned+' 零件</div><p>背包 '+used()+'/'+capBag()+' 格'+(g.pending.length?' · 待装物品不会带出':'')+'。现在撤离，或保留全部武器和强化继续战斗。续战没有时间上限，敌人会越来越强。</p><small>续战时在暂停页随时撤离。到站物资封存七成（'+Math.floor(earned*.7)+' 零件），续战倒下也能带回。</small><br>',[
  ['立即撤离　+'+earned,()=>{if(state==='departure')finish('win')},'primary'],
  ['保留强化 · 无限续战',extraRound,'dark gamble'],['检查背包',openPack,'dark']])
 }
@@ -1456,6 +1473,54 @@ function exoticPic(id,c){
  return a
 }
 const isBlade=a=>a.id>=12&&a.id<16;
+// One keepsake per weapon and discipline. A provisional find survives a resume, not a defeat.
+const keepsakes=[
+ ['雪松护符','生命上限 +20，激活时恢复 20','shield','#9be4c3'],
+ ['赤焰棱镜','主法器伤害 +12%','bolt','#ffad72'],
+ ['风鸣怀表','主法器攻击间隔 −10%','time','#90dcff']
+];
+function hasKeepsake(id,tag){
+ return !!((profile.keepsakes?.[id]||0)&(1<<tag))
+}
+function wakeKeepsake(run){
+ if(run.relicOn||(!hasKeepsake(run.arm.id,run.tag)&&run.circuit<3))return false;
+ run.relicOn=true;
+ if(run.tag===0){run.max+=20;run.hp+=20}
+ if(run.tag===1)run.damage*=1.12;
+ if(run.tag===2)run.rate*=.9;
+ return true
+}
+function secureKeepsake(run,win){
+ if(run.relicPaid)return '';
+ run.relicPaid=true;
+ const id=run.arm.id,tag=run.tag,name=keepsakes[tag][0];
+ const found=!hasKeepsake(id,tag)&&run.circuit>=3;
+ if(!win)return found?name+' 未带出 · 下次重新搜集':'';
+ const lines=[];
+ if(found){
+  profile.keepsakes??={};
+  profile.keepsakes[id]=(profile.keepsakes[id]||0)|(1<<tag);
+  lines.push(arms[id].name+' · '+name+' 已永久解锁')
+ }
+ if(run.circuit>=4){grant(id,2);lines.push('全搜奖励 · '+arms[id].name+'碎片 +2')}
+ return lines.join('<br>')
+}
+function relicCard(id,tag,run=null){
+ const [name,desc,symbol,color]=keepsakes[tag],owned=hasKeepsake(id,tag);
+ let status=owned?'已收藏 · 开局生效':run?.relicOn?'已激活 · 撤离后永久保留':'搜空 3 个橙色密箱激活，撤离后保留';
+ let clues='';
+ if(run){
+  const boxes=run.items.filter(o=>o.kind==='box'&&o.rare).sort((a,b)=>a.f-b.f);
+  clues='<div class="sealRoute">'+boxes.map(o=>{
+   const twin=run.items.find(v=>v.kind==='box'&&v.f===o.f&&v!==o);
+   return '<span class="'+(o.done?'lit':'')+'">'+(o.f+1)+'层 '+(o.done?'✓':o.x<twin?.x?'左箱':'右箱')+'</span>'
+  }).join('')+'</div>'
+ }
+ return '<section class="sealCard" style="--seal:'+color+'"><b>'+icon(symbol)+name+' · '+tags[tag].name+'</b><small>'+desc+'</small><small>'+status+'</small>'+clues+'<small>搜空全部 4 个密箱并撤离，主法器碎片 +2</small></section>'
+}
+function relicShelf(id){
+ return '<div class="sealShelf">'+keepsakes.map(([name,desc,symbol,color],i)=>'<span style="--seal:'+color+'" class="'+(hasKeepsake(id,i)?'lit':'')+'">'+icon(symbol)+name+'<small>'+tags[i].name+' · '+(hasKeepsake(id,i)?'已收藏':'待带回')+'</small></span>').join('')+'</div>'
+}
 function battleKit(){
  let a=g.arm,lv=mastery(a.id),hq=profile.camp;
  Object.assign(g,{blade:isBlade(a),block:0,cuts:[],reach:0,offense:0,cross:0,deflect:0,scavenge:0,pack:0,finisher:0,focus:0,guardHits:0,echoShots:0});
@@ -1465,6 +1530,7 @@ function battleKit(){
  {
   g.energy=hq.lab;g.linkBonus=(hq.grid||0)*.06;
   g.hp+=hq.bed*10;g.max+=hq.bed*10;
+  wakeKeepsake(g);
  }
 }
 function reach(){return relicReach(g.arm)+g.reach+(g.arm.id===1&&g.spec?50:0)+(g.arm.id===13&&g.spec?24:0)}
@@ -1566,7 +1632,7 @@ function inspectArt(id,origin,scroll,engrave=false){
  const perks=[[3,'冰晶','射程 +15'],[6,'怀表','攻击间隔 −8%'],[10,'赤玉','基础伤害 +10%']];
  const stats=[['伤害',+(powerOf(a)*(1+.04*m)).toFixed(1)],['间隔',+(artRate(a)*(1-.02*m)).toFixed(2)+'s'],['射程',artRange(a)]];
  let html='<div class="artHero">'+artTile(a)+'<div><b style="color:'+colors[elements(id)]+'">'+schools[elements(id)]+'系 · '+a.type+'　精通 '+m+'</b>'+stats.map(([k,v])=>'<div>'+k+'<strong>'+v+'</strong></div>').join('')+'</div></div><p>'+a.desc+'</p>'+
- '<div class="rack"><button id="perks" class="'+(!engrave?'on':'')+'">强化</button><button id="etch" class="'+(engrave?'on':'')+'">铭刻</button></div>';
+ relicShelf(id)+'<div class="rack"><button id="perks" class="'+(!engrave?'on':'')+'">强化</button><button id="etch" class="'+(engrave?'on':'')+'">铭刻</button></div>';
  let opts=[];
  if(engrave){
   html+='<p>Lv.15 解锁 · 二选一，可随时免费切换</p>';
@@ -3161,7 +3227,7 @@ function readyRoom(tag=book.tag,storm=book.storm){
  '<p class="modeLine">'+(storm?'敌人生命 +35%，增援更快，缆车两侧都有追兵。通关多得 6 零件。':'每层搜空首箱得 1 电池，支援任务每项再得 1 枚。救回两人，集齐 '+NEED+' 枚即能撤离。')+'</p>'+
  '<div class="tagList">'+tags.map((t,i)=>'<button class="tag" id="tag'+i+'" style="--t:'+t.c+'" aria-pressed="'+(tag===i)+'"><i>'+icon(t.icon)+'</i><span><strong>'+t.name+'　'+t.trait+'</strong><small>'+t.text+'</small></span><em>'+((book.marks&stamp(i,storm))?'已通关':i===tag?'已选':'')+'</em></button>').join('')+'</div>'+
  '<div class="statsLine">'+arms[profile.weapon].name+' · '+arms[profile.weapon].type+'<span>'+(record?'最快 '+timeStr(record):'尚未通关')+'</span></div>';
- modal('tags','选择流派',markup,[['带上'+tags[tag].name+'出发',()=>{book.tag=tag;book.storm=storm;storeBook();start()},'primary'],['重选法器',loadout,'back']]);
+ modal('tags','选择流派',markup+relicCard(profile.weapon,tag),[['带上'+tags[tag].name+'出发',()=>{book.tag=tag;book.storm=storm;storeBook();start()},'primary'],['重选法器',loadout,'back']]);
  for(let i=0;i<2;i++)$('weather'+i).onclick=()=>readyRoom(tag,!!i);
  tags.forEach((t,i)=>$('tag'+i).onclick=()=>{tone(490+i*80);readyRoom(i,storm)})
 }
@@ -3515,7 +3581,7 @@ function modal(mode,title,desc,buttons){
 function close(){if(!g)dashboard('home');state=g?'run':'home';$('overlay').hidden=true}
 function menu(){if(g)chapter=profile.frontier||1;g=null;markHome();close();$('game').hidden=true;$('home').hidden=false;art.hidden=false}
 function help(){modal('help','行动手册',
- '<p><b>探索</b>　拖动场景或左下摇杆移动，楼梯旁上下推。点本层地面也可行走。停在调查点旁会连续搜索，移动随时打断，已完成的层数会保留。远程可穿楼，近战加生命、减伤和格挡。</p><p><b>门与门币</b>　逐枚支付门币，离开可保留进度。门开启后可无限维修，每秒恢复 200 耐久，耐久上限 12000，完全修复约需 60 秒。部分房间要从别层的支梯绕行。</p><p><b>战利品</b>　每搜空 3 箱额外掉落 2 枚同种随机法器碎片。箱子可搜三次，越稀有耗时越长。法器技能开启副法器位，再次获得可升级。胶囊回复 25，医疗箱回复 65，满血时最多储备四份，药包满后医疗箱优先替换胶囊，溢出转为门币。搜查和击杀都可能获得碎片，装进背包的碎片结算时无论成败都会带回工坊。</p><p><b>特殊奖励房</b>　靠近金色播放标记，完成五秒离线计数后进门调查，每间仅可从三项高品质强化中选择一项，每局最多三间。</p><p><b>背包</b>　左上角查看 21 格背包。看完一次 5 秒模拟广告，本局直接扩满 35 格。满包后最多暂存 3 堆，待装物品不带走。营地金币、钻石、犬章、冰晶可在营地仓库兑换。专属碎片只用于对应法器。点选物品后可旋转，再点目标左上格放置。门币只用于本局开门和改装。</p><p><b>撤离</b>　每层第一次搜空一个箱子获得 1 枚缆车电池。救回两名队员后在四楼呼叫缆车，点击任务条或按 R 寻路。每项支援补充 1 枚，集齐 '+NEED+' 枚返回四楼，随时撤离或无限续战。缆车电池与改装电芯分开。续战可在暂停页结算。</p><p><b>血月</b>　每 90 秒提升一级，新一波敌人更强。击破橙色攻城兽防止它快速拆门，优先处理给同伴治疗的青伞菌，粉色疾刺蓄力后会冲刺。红区出现时横移躲避。支援阶段被冰锥命中会冻伤，躲过下一次解除。</p><p><b>深搜</b>　第二、三层搜索分别加 1、2 噪声。满 4 时下一波会增援。搜空首箱可选副法器。密箱提高共鸣伤害。点法器栏查看搭配和强化。救回医护员后可折返一楼寻找幼犬。</p><p><b>续战</b>　首批到站物资封存七成，续战中倒下也能带回。主动放弃损失所有物资。续战 1 分钟后收到首次空投，此后每两分钟选一次支援。</p>',[['返回',()=>g?pause():menu(),'primary']])}
+ '<p><b>密箱寻宝</b>　每层有一个橙框密箱，暂停可查位置。单局搜空三个可激活遗物，成功撤离后永久绑定本次主法器和流派，重玩同一组合时开局自动生效。四箱全搜撤离另奖两片，不占背包。</p><p><b>探索</b>　拖动场景或左下摇杆移动，楼梯旁上下推。点本层地面也可行走。停在调查点旁会连续搜索，移动随时打断，已完成的层数会保留。远程可穿楼，近战加生命、减伤和格挡。</p><p><b>门与门币</b>　逐枚支付门币，离开可保留进度。门开启后可无限维修，每秒恢复 200 耐久，耐久上限 12000，完全修复约需 60 秒。部分房间要从别层的支梯绕行。</p><p><b>战利品</b>　每搜空 3 箱额外掉落 2 枚同种随机法器碎片。箱子可搜三次，越稀有耗时越长。法器技能开启副法器位，再次获得可升级。胶囊回复 25，医疗箱回复 65，满血时最多储备四份，药包满后医疗箱优先替换胶囊，溢出转为门币。搜查和击杀都可能获得碎片，装进背包的碎片结算时无论成败都会带回工坊。</p><p><b>特殊奖励房</b>　靠近金色播放标记，完成五秒离线计数后进门调查，每间仅可从三项高品质强化中选择一项，每局最多三间。</p><p><b>背包</b>　左上角查看 21 格背包。看完一次 5 秒模拟广告，本局直接扩满 35 格。满包后最多暂存 3 堆，待装物品不带走。营地金币、钻石、犬章、冰晶可在营地仓库兑换。专属碎片只用于对应法器。点选物品后可旋转，再点目标左上格放置。门币只用于本局开门和改装。</p><p><b>撤离</b>　每层第一次搜空一个箱子获得 1 枚缆车电池。救回两名队员后在四楼呼叫缆车，点击任务条或按 R 寻路。每项支援补充 1 枚，集齐 '+NEED+' 枚返回四楼，随时撤离或无限续战。缆车电池与改装电芯分开。续战可在暂停页结算。</p><p><b>血月</b>　每 90 秒提升一级，新一波敌人更强。击破橙色攻城兽防止它快速拆门，优先处理给同伴治疗的青伞菌，粉色疾刺蓄力后会冲刺。红区出现时横移躲避。支援阶段被冰锥命中会冻伤，躲过下一次解除。</p><p><b>深搜</b>　第二、三层搜索分别加 1、2 噪声。满 4 时下一波会增援。搜空首箱可选副法器。密箱提高共鸣伤害。点法器栏查看搭配和强化。救回医护员后可折返一楼寻找幼犬。</p><p><b>续战</b>　首批到站物资封存七成，续战中倒下也能带回。主动放弃损失所有物资。续战 1 分钟后收到首次空投，此后每两分钟选一次支援。</p>',[['返回',()=>g?pause():menu(),'primary']])}
 function showTutorial(step){
  const pages=[
  ['第一步 · 移动与搜索','拖动左下摇杆或按住方向键移动。靠近宝箱后会自动搜索；每个普通箱可调查三次。宝箱边框和光效颜色代表品质。'],
@@ -3526,7 +3592,7 @@ function showTutorial(step){
  const p=pages[step];modal('tutorial','新手教学 · '+(step+1)+' / '+pages.length,'<div class="medals">'+p[0]+'</div><p>'+p[1]+'</p>',[[step===pages.length-1?'完成教学':'下一步',()=>{if(step+1<pages.length)showTutorial(step+1);else{profile.tutorialDone=true;save();close()}},'primary'],['跳过教学',()=>{profile.tutorialDone=true;save();close()},'dark']])
 }
 function gear(){save();let arr=[['armor','shield','保温服','初始生命 +15'],['gun','aim','全武器校准','每级增加初始伤害的 18.75%'],['boots','bolt','雪地靴','移动速度 +8%']];modal('gear','装备库','<p>可用零件 <b>'+profile.fund+'</b>　 完整撤离 <b>'+profile.wins+'</b> 次</p><small>升级永久生效，撤离时带回零件。'+(persistent?'':'当前浏览器仅支持本次保存。')+'</small><br>',[...arr.map(([key,i,n,desc])=>{let lv=profile[key],cost=[25,65,150,300][lv]||0;return[icon(i)+'<span>'+n+'　Lv.'+lv+'<small>'+desc+'</small></span><b>'+(lv>=4?'满级':cost+' 零件')+'</b>',()=>{profile[key]++;profile.fund-=cost;save();gear()},'dark choice',lv>=4||profile.fund<cost]}),['返回',menu,'primary']])}
-function pause(){if(!g)return;remember();modal('pause','行动暂停','<div class="medals">本关探索 '+surveyScore(survey(g.level))+'%</div>'+surveyFloors(g.level)+buildInfo()+(g.ops?operationInfo():'<small>战斗 '+timeStr(g.t)+'　·　接应两人后呼叫缆车</small>')+'<div class="medals">'+(g.storm?'暴雪':'常规')+' · '+tags[g.tag].name+'<br>'+linkSummary()+'</div><p>已接应 '+g.rescue+'/2 人　·　已消灭 '+g.kills+' 只</p><small>缆车电池 '+g.batteries+'/'+NEED+'　战斗 '+timeStr(g.t)+'。续战可随时结算。</small><br>',[['继续搜救',close,'primary'],...(g.extra?[['全员撤离　+'+currentPay(),cashout]]:[]),['保存并回营',stash],['现场改装 · 电芯与门币',atlas,'dark',!!g.climb],['行动手册',help],[(profile.mute?'开启':'关闭')+'音效',()=>{$('sound').click();pause()}],['背包 · '+g.cargo.length+'/'+capBag()+' 格',openPack,'dark'],['放弃本局',()=>modal('confirm','放弃搜救？','<p>会丢失本局的全部背包物品。</p>',[['继续搜救',close,'primary'],...(g.extra?[['全员撤离　+'+currentPay(),cashout]]:[]),['确认放弃',()=>{clearTrail();menu()}]])]])}
+function pause(){if(!g)return;remember();modal('pause','行动暂停','<div class="medals">本关探索 '+surveyScore(survey(g.level))+'%</div>'+surveyFloors(g.level)+relicCard(g.arm.id,g.tag,g)+buildInfo()+(g.ops?operationInfo():'<small>战斗 '+timeStr(g.t)+'　·　接应两人后呼叫缆车</small>')+'<div class="medals">'+(g.storm?'暴雪':'常规')+' · '+tags[g.tag].name+'<br>'+linkSummary()+'</div><p>已接应 '+g.rescue+'/2 人　·　已消灭 '+g.kills+' 只</p><small>缆车电池 '+g.batteries+'/'+NEED+'　战斗 '+timeStr(g.t)+'。续战可随时结算。</small><br>',[['继续搜救',close,'primary'],...(g.extra?[['全员撤离　+'+currentPay(),cashout]]:[]),['保存并回营',stash],['现场改装 · 电芯与门币',atlas,'dark',!!g.climb],['行动手册',help],[(profile.mute?'开启':'关闭')+'音效',()=>{$('sound').click();pause()}],['背包 · '+g.cargo.length+'/'+capBag()+' 格',openPack,'dark'],['放弃本局',()=>modal('confirm','放弃搜救？','<p>会丢失本局的全部背包物品。</p>',[['继续搜救',close,'primary'],...(g.extra?[['全员撤离　+'+currentPay(),cashout]]:[]),['确认放弃',()=>{clearTrail();menu()}]])]])}
 function finish(result){if(g.paid||result==='early'||(result==='win'&&(g.batteries<NEED||g.rescue<2||(!g.extra&&state!=='departure'))))return;g.paid=true;clearTrail();
  let win=result==='win',pay=win?currentPay():(g.insured||0);
  let summary=(win?advance():'')+report(win)+trailReport(win)+serviceRecord(win);
@@ -4020,6 +4086,10 @@ function item(o){if(!shared(o.f,g.x,o.x)||behindVault(o.f,o.x))return;
  if(k==='box'&&tex.bar)ctx.drawImage(tex.bar,50,110,260,210,x-9,y-20,18,15);
  if(k==='box'){
   crateLight(o,x,y,color);
+  if(o.rare){
+   box(x-17,y-26,34,3,'#ff9a35');box(x-17,y-23,3,20,'#ff9a35');box(x+14,y-23,3,20,'#ff9a35');
+   box(x-5,y-19,10,10,'#422515');box(x-3,y-17,6,6,'#ffbf4f')
+  }
   if(!survey(g.level).boxes.includes(o.f+':'+o.x)){
    const star=y-30;
    box(x-22,star-6,13,13,'#271c10');
