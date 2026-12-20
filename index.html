@@ -1415,7 +1415,7 @@ function icefall(h){
 const runKey='snowline-trail-16';
 function clearTrail(){try{localStorage.setItem(runKey,'')}catch(e){}}
 function remember(){
- if(!g||g.watch||g.paid||g.hp<=0||!['run','pause','atlas','departure','pack'].includes(state))return false;
+ if(!g||g.watch||g.paid||g.hp<=0||!['run','pause','atlas','departure','pack','treasure'].includes(state))return false;
  try{
   const d=Object.assign({},g,{weapon:g.arm.id,npc:g.rescuing?g.items.indexOf(g.rescuing):-1});
   for(let k of 'carryText paths arm gunArt loot fx flits glints cuts discs pet rescuing unlock netMemo banner droneEnd'.split(' '))delete d[k];
@@ -2015,7 +2015,7 @@ function duration(o){
  if(o.kind==='pup')return 2.5;
  return [.85,1.55,2.4,3.6][grade(o)]+(o.hits||0)*.35
 }
-function lootLabel(o){return o.kind==='pickup'?lootName[o.lootKind]:o.kind==='chest'?'全套强化':task(o)}
+function lootLabel(o){return o.kind==='pickup'?lootName[o.lootKind]:o.kind==='chest'?'强化金箱':task(o)}
 function supply(k,x,f,n=1){
  if(k==='coin'){lootAt(x,f,n);return}
  lootAt(x,f,0,true);g.loot[g.loot.length-1].prize=k;
@@ -2073,11 +2073,16 @@ function showVault(d){
 }
 function allUpgrades(o){
  const d=activeVault(o.f);if(!d||!d.open||d.claimed)return;
- d.claimed=true;let pool=choices.concat(tactics()).filter(allowed);
+ let pool=choices.concat(tactics()).filter(allowed);
  if(!g.spec)pool.unshift(['bolt',g.arm.spec,g.arm.perk,()=>g.spec=true]);
- if(!pool.length){takeCargo(4,5);lootAt(o.x,o.f,0,true);remember();modal('treasure','奖励房 · 已领取','<div class="medals">强化已满 · 武器碎片 +5</div>',[['继续营救',close,'primary']]);return}
+ if(!pool.length){d.claimed=true;takeCargo(4,5);lootAt(o.x,o.f,0,true);remember();modal('treasure','奖励房 · 已领取','<div class="medals">强化已满 · 武器碎片 +5</div>',[['继续营救',close,'primary']]);return}
  let picks=pool.slice().sort(()=>Math.random()-.5).slice(0,Math.min(3,pool.length));
- modal('treasurePick','奖励房 · 选择一项高品质强化','<div class="medals">本次奖励已降低：只能选择一项。选定后立即生效。</div>'+picks.map(v=>'<div class="mods"><span>'+v[1]+'</span><small>'+v[2]+'</small></div>').join(''),picks.map(v=>[v[1]+'　选择',()=>{v[3]();g.mods.push(v[1]);lootAt(o.x,o.f,0,true);remember();modal('treasure','强化已生效','<div class="medals">'+v[1]+'</div><p>'+v[2]+'</p>',[['继续营救',close,'primary']])},'primary']))
+ modal('treasurePick','奖励房 · 选择一项高品质强化','<div class="medals">选择一项强化，立即生效。</div>'+picks.map(v=>'<div class="mods"><span>'+v[1]+'</span><small>'+v[2]+'</small></div>').join(''),picks.map(v=>[v[1]+'　选择',()=>{
+  if(state!=='treasurePick'||d.claimed||activeVault(o.f)!==d)return;
+  d.claimed=true;v[3]();g.mods.push(v[1]);lootAt(o.x,o.f,0,true);
+  modal('treasure','强化已生效','<div class="medals">'+v[1]+'</div><p>'+v[2]+'</p>',[['继续营救',close,'primary']]);
+  remember()
+ },'primary']))
 }
 
 function rewardArt(o){
