@@ -38,3 +38,45 @@ test('special vault copy matches its one-choice high-quality reward', () => {
   assert.match(html, /slice\(0,Math\.min\(3,pool\.length\)\)/);
   assert.match(html, /选择一项高品质强化/);
 });
+
+function fullBag(wide = false) {
+  const code = scripts[0][1];
+  const section = (start, end) => {
+    const from = code.indexOf(start);
+    const to = code.indexOf(end, from);
+    assert.ok(from >= 0 && to > from, start);
+    return code.slice(from, to);
+  };
+  const g = { t: 10, packWide: wide, cargo: [], pending: [] };
+  const take = new Script([
+    section('const goods=', 'profile.bank='),
+    section('const capBag=', 'function restorePack('),
+    'takeCargo'
+  ].join('\n')).runInNewContext({ g });
+  take(7, (wide ? 35 : 21) * 16);
+  return { g, take };
+}
+
+test('diamond replaces the lowest rarity pending stack in either bag size', () => {
+  for (const wide of [false, true]) {
+    const { g, take } = fullBag(wide);
+    take(6, 2); // purple shards
+    take(4);    // green shard
+    take(5);    // blue shard
+    const packed = JSON.stringify(g.cargo);
+    assert.equal(take(1), 0);
+    assert.deepEqual(Array.from(g.pending, o => [o.k, o.n]), [[6, 2], [1, 1], [5, 1]]);
+    assert.equal(JSON.stringify(g.cargo), packed);
+    assert.equal(g.acquired, 0);
+  }
+});
+
+test('pending items stack first and equal or lower rarity cannot evict them', () => {
+  const { g, take } = fullBag();
+  take(6, 2);
+  take(1);
+  take(2);
+  take(6, 2); // one fits, the surplus must not replace another purple
+  take(4);
+  assert.deepEqual(Array.from(g.pending, o => [o.k, o.n]), [[6, 3], [1, 1], [2, 1]]);
+});
