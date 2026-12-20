@@ -108,3 +108,18 @@ test('portrait rescue framing follows stairs continuously in both directions', (
     assert.equal(feet(f, f+1, .5), feet(f+1, f, .5));
   }
 });
+
+test('rescue framing changes smoothly across tablet and phone aspect ratios', () => {
+  const code = scripts[0][1];
+  const scaleFor = new Script(code.slice(code.indexOf('const rescueViewGain='), code.indexOf('function resize()')) +
+    '\nrescueScale').runInNewContext({});
+  const span = (w,h) => w/scaleFor(w,h);
+  assert.ok(Math.abs(span(390,844)-390/844*520*1.08) < .001);
+  assert.ok(span(750,369)>600 && span(750,369)<760);
+  assert.equal(span(750,369),span(1500,738));
+  for(let w=321;w<=2400;w++){
+    const step = span(w,800)-span(w-1,800);
+    assert.ok(step >= -1e-8 && step < 1, 'abrupt zoom at width '+w);
+    assert.ok(800/scaleFor(w,800) >= 302);
+  }
+});
