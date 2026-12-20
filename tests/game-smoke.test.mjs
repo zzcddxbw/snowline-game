@@ -13,7 +13,7 @@ test('the game document contains a runnable inline game script', () => {
 });
 
 test('mobile viewport and safe-area support remain present', () => {
-  assert.match(html, /name="viewport"[^>]*viewport-fit=cover/);
+  assert.match(html, /name="viewport"[^>]*viewport-fit=auto/);
   assert.match(html, /env\(safe-area-inset-top/);
   assert.match(html, /env\(safe-area-inset-bottom/);
 });
@@ -81,13 +81,24 @@ test('pending items stack first and equal or lower rarity cannot evict them', ()
   assert.deepEqual(Array.from(g.pending, o => [o.k, o.n]), [[6, 3], [1, 1], [2, 1]]);
 });
 
-test('only the outer viewport reserves system insets', () => {
+test('the background fills the viewport and only content reserves system insets', () => {
   const css = html.split('</style>')[0];
-  assert.match(css, /main\{height:calc\(100dvh - env\(safe-area-inset-top,0px\) - env\(safe-area-inset-bottom,0px\)\)/);
-  assert.doesNotMatch(css, /[{;]\s*height:\s*100dvh/);
-  for (const rule of css.split('}')) {
-    if (rule.includes('env(safe-area-inset-')) assert.match(rule, /main\{[^{}]*$/);
-  }
+  assert.match(css, /main\{position:fixed;inset:0;width:100%;height:100%;/);
+  assert.match(css, /main\{height:100dvh\}/);
+  assert.match(css, /#art\{inset:0;width:100%;height:100%;/);
+  assert.match(css, /#home,#game,#overlay\{top:var\(--safe-t\);bottom:var\(--safe-b\);left:var\(--safe-l\);right:var\(--safe-r\);width:auto;height:auto\}/);
+  assert.doesNotMatch(css, /height:calc\(100(?:dvh|%) - env\(safe-area-inset-top/);
+});
+
+test('viewport uses actually visible dimensions as browser toolbars change', () => {
+  const src=scripts[0][1];
+  const viewportBox = new Script(src.slice(src.indexOf('function viewportBox('),src.indexOf('function fitViewport('))+'\nviewportBox').runInNewContext({});
+  const rect=v=>[v.x,v.y,v.width,v.height];
+  assert.deepEqual(rect(viewportBox({width:390,height:684,scale:1,offsetTop:0,offsetLeft:0},390,844)),[0,0,390,684]);
+  assert.deepEqual(rect(viewportBox({width:390,height:844,scale:1,offsetTop:0,offsetLeft:0},390,844)),[0,0,390,844]);
+  assert.deepEqual(rect(viewportBox({width:844,height:340,scale:1,offsetTop:12,offsetLeft:8},844,390)),[8,12,844,340]);
+  assert.deepEqual(rect(viewportBox(null,390,844)),[0,0,390,844]);
+  assert.match(src,/visualViewport\?\.addEventListener\('resize',scheduleResize\)/);
 });
 
 test('portrait rescue framing follows stairs continuously in both directions', () => {
