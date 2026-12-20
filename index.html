@@ -1183,7 +1183,7 @@ function deflectHit(){
  g.guardHits++;g.guard=Math.max(g.guard,.55);tone(430,.15,.065,1290,'triangle');
  fx(g.x,g.f,'格挡','#ffdf84');burst(g.x,g.f,'#fff2a1',47);
  if(shield||g.deflect){
-  for(let e of g.foes)if(visibleEnemy(e)&&e.hp>0&&!e.climb&&e.f===g.f&&abs(e.x-g.x)<125){
+  for(let e of g.foes)if(canTargetEnemy(e)&&e.hp>0&&!e.climb&&e.f===g.f&&abs(e.x-g.x)<125){
    hit(e,(shield?(g.spec?92:46):0)+g.deflect*26);e.stun=Math.max(e.stun,.38)
   }
  }
@@ -1811,7 +1811,9 @@ function layRooms(){
 }
 function roomId(f,x){return 2*f+Number(x>(g.walls[f]===undefined?2000:g.walls[f]))}
 function shared(f,x,y){return !g.walls||roomId(f,x)===roomId(f,y)}
-function visibleEnemy(e){return g.watch||shared(e.f,g.x,e.x)||(e.f===g.f&&inFrame(e))}
+// A solid wall blocks combat even when the next room is on screen.
+function canTargetEnemy(e){return g.watch||shared(e.f,g.x,e.x)}
+function visibleEnemy(e){return canTargetEnemy(e)||(e.f===g.f&&inFrame(e))}
 function buildRoutes(){
  const edges=Array.from({length:8},()=>[]);
  for(let o of g.items)if(o.kind==='up'||o.kind==='down'){
@@ -2602,7 +2604,7 @@ function assist(dt){
  g.glints=g.glints.filter(p=>p.life>0);
  if(g.drone&&g.droneCD<=0&&!g.climb){
   const focus=g.watch?380:g.x;
-  const e=g.foes.filter(e=>visibleEnemy(e)&&e.hp>0&&e.f===g.f&&!e.climb&&abs(e.x-focus)<245).sort((a,b)=>abs(a.x-focus)-abs(b.x-focus))[0];
+  const e=g.foes.filter(e=>canTargetEnemy(e)&&e.hp>0&&e.f===g.f&&!e.climb&&abs(e.x-focus)<245).sort((a,b)=>abs(a.x-focus)-abs(b.x-focus))[0];
   if(!e)return;
   hit(e,10*g.drone);g.droneCD=.68;g.droneEnd={x:e.x,y:floor(e.f)-17};g.droneBeam=.12
  }
@@ -2768,7 +2770,7 @@ function bark(){
  if(g.medic&&!g.chillLevel){heal(12);fx(g.x,g.f,'+12','#84ffc0')}
  let count=0;
  for(const e of g.foes){
-  if(!visibleEnemy(e)||e.hp<=0||e.climb||e.f!==g.f)continue;
+  if(!canTargetEnemy(e)||e.hp<=0||e.climb||e.f!==g.f)continue;
   let casting=e.cast>0;
   if(casting){if(e.cast<=.50)precision(e);e.cast=0;e.timer=e.elite?4.2:5.5;count++}
   if(abs(e.x-g.x)>t.radius)continue;
@@ -2821,7 +2823,7 @@ function pressure(dt){
  g.flits=g.flits.filter(p=>p.t<.42);
  for(const e of g.foes){
   if(!(e.mint||e.elite)||e.hp<=0||!g.watch&&!e.seen)continue;
-  if(!visibleEnemy(e)||g.f!==e.f||g.climb||e.climb){e.cast=0;e.timer=Math.max(1,e.timer);continue}
+  if(!canTargetEnemy(e)||g.f!==e.f||g.climb||e.climb){e.cast=0;e.timer=Math.max(1,e.timer);continue}
   if(e.cast>0){
    e.cast-=dt;
    if(e.cast<=0){
@@ -3151,7 +3153,7 @@ function shoot(group){if(g.blade){bladeAttack(group);return}
  case 9:burst(main.x,main.f,a.col,g.spec?127:93);
  for(let q of group)if(abs(q.x-main.x)<(g.spec?127:93)){if(q!==main)strike(q,.65);if(g.spec)q.stun=.6}break;
  case 10:if(g.spec)heal(3);break;
- case 11:for(let q of g.foes)if(q!==main&&!q.climb&&q.hp>0&&inFrame(q)&&visibleEnemy(q)&&abs(q.x-main.x)<(g.spec?68:38)){hit(q,dmg*(g.spec?1:.68));g.fx.push({x:main.x,to:q.x,y:floor(main.f)-18,ty:floor(q.f)-16,col:a.col,ttl:.22})}
+ case 11:for(let q of g.foes)if(q!==main&&!q.climb&&q.hp>0&&inFrame(q)&&canTargetEnemy(q)&&abs(q.x-main.x)<(g.spec?68:38)){hit(q,dmg*(g.spec?1:.68));g.fx.push({x:main.x,to:q.x,y:floor(main.f)-18,ty:floor(q.f)-16,col:a.col,ttl:.22})}
  burst(main.x,main.f,a.col,35);break;
  case 0:
  if(g.spec&&g.shots%2===0){
@@ -3231,7 +3233,7 @@ function statusTick(dt){
 function battle(dt){
  incoming(dt);if(g.watch)sendWave(dt);else spawnCycle();
  statusTick(dt);assist(dt);pressure(dt);g.hurt-=dt;g.fire-=dt;g.pulse-=dt;
- let closeBy=g.foes.filter(e=>visibleEnemy(e)&&e.hp>0&&e.f===g.f&&!e.climb&&(g.watch||e.seen||abs(e.x-g.x)<90)).sort((a,b)=>abs(a.x-g.x)-abs(b.x-g.x));
+ let closeBy=g.foes.filter(e=>canTargetEnemy(e)&&e.hp>0&&e.f===g.f&&!e.climb&&(g.watch||e.seen||abs(e.x-g.x)<90)).sort((a,b)=>abs(a.x-g.x)-abs(b.x-g.x));
  if(g.pulse<=0){g.pulse=3;heal(g.regen);if(g.arc)for(let e of closeBy){hit(e,g.arc*19);e.stun=Math.max(e.stun,.35);g.fx.push({x:e.x,y:floor(e.f),arc:true,ttl:.2})}}
  if(g.fire<=0&&!g.climb){
  let alive=closeBy.filter(e=>e.hp>0);if(alive.length&&abs(alive[0].x-g.x)<=reach())shoot(alive);else shootElsewhere()
