@@ -505,10 +505,25 @@ main{--rail:clamp(60px,10vh,86px);--wallet:clamp(48px,8vh,66px);--paper:#f1cf90;
 #prevSite{left:-2%}#nextSite{right:-2%}
 .portrait #help,.portrait #choose{top:auto;bottom:5%;width:55px;height:57px;flex-direction:column;gap:1px;color:#ffe8ae;background:linear-gradient(#5d4532,#201a18);border:2px solid #d8af6d;border-radius:50%;font-size:13px;-webkit-text-stroke:0}
 #help{left:6%}#choose{right:6%}.portrait button svg{width:24px;height:24px}
-#stops{display:flex;justify-content:space-between;position:relative;margin:0 auto 6px;width:min(75vw,330px)}
-#stops:before{content:"";position:absolute;inset:43% 2% auto;height:4px;background:linear-gradient(to right,#8ee0bd var(--progress),#594c42 var(--progress));box-shadow:0 0 0 2px #171411}
-#stops i{position:relative;border:2px solid #110e0a;color:#c2bcaa;background:#443e37;border-radius:6px;width:30px;line-height:22px;font-size:13px;font-style:normal}
-#stops .passed{background:#397666;color:white}#stops .here{background:#ffcc72;color:#361e10;transform:scale(1.15);box-shadow:0 0 10px #fda64a99}
+#explore{display:flex;align-items:center;width:min(84vw,370px);height:50px;margin:0 auto 2px;padding:0 18px 0 0;background:none;color:#ffda95;font-size:13px;gap:4px}
+.mTrack{position:relative;flex:1;height:7px;border-radius:8px;box-shadow:0 0 0 2px #110d09;background:linear-gradient(to right,#75ddae var(--done),#584b40 var(--done))}
+.mTrack span{position:absolute;top:-17px;transform:translateX(-50%);font-size:12px;text-shadow:0 2px #13110f}
+.mTrack svg{display:block;width:36px;height:29px}
+.mTrack .waiting svg{filter:grayscale(1) brightness(.8)}
+.mTrack .available svg{filter:drop-shadow(0 0 6px #ffb441)}
+.mTrack .taken{color:#8ff9bf}
+.mTrack .taken svg{opacity:.6}
+.surveyMap{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:9px 0}
+.surveyMap span{text-align:center;background:#172633;border:1px solid #637581;border-radius:5px;padding:5px;font-size:13px}
+.surveyMap .complete{color:#a6fbdb;background:#173d38;border-color:#4aa086}
+#panel .mileGift{display:flex;gap:6px;background:linear-gradient(#ffda8c,#eaa54c);color:#392412;padding:7px;border:2px solid #58391c;border-radius:7px;font-size:14px;font-weight:bold}
+#panel .mileGift:disabled{opacity:1;background:#213443;color:#b1bfca;border-color:#354f5c}
+#panel .mileGift svg{width:36px;height:31px}
+.mileGift span{flex:1;text-align:left}
+#panel .mileGift b{font-size:13px;color:inherit}
+.mileNote{text-align:center;color:#ffdf9f;font-size:13px;margin:12px 0 4px}
+#panel .mileNote{animation:arrive .25s ease-out}
+@media(max-height:530px) and (min-aspect-ratio:1/1){#explore{width:min(52vw,290px);font-size:12px;height:44px}}
 #home #play{width:min(60vw,280px);min-height:46px;height:clamp(46px,7.6vh,70px);margin:0;color:#fff6e4;font-size:clamp(20px,3vh,28px);letter-spacing:4px;border:3px solid #190e0a;border-radius:8px;background:var(--grain),linear-gradient(#ed6345,#ae3020);text-shadow:1px 2px #5c1b13;box-shadow:inset 0 0 0 2px #ffb06699,0 4px #581e16,0 6px #160e0b}
 .pup{transform-origin:170px 350px;animation:breathe 4s ease-in-out infinite}
 @keyframes breathe{50%{transform:scaleY(.982)}}
@@ -537,7 +552,7 @@ main{--rail:clamp(60px,10vh,86px);--wallet:clamp(48px,8vh,66px);--paper:#f1cf90;
 main{--rail:48px;--wallet:44px}
 #expedition{grid-template-columns:44% 56%;grid-template-rows:1fr auto 1fr;align-items:center;padding:4px 0;gap:2px}
 .portrait{grid-area:1/1/4/2}.portrait #help,.portrait #choose{bottom:0;width:43px;height:44px;font-size:11px}.portrait button svg{width:17px;height:17px}
-#stops{width:min(46vw,300px)}#home #play{grid-column:2;width:min(40vw,240px)}
+#home #play{grid-column:2;width:min(40vw,240px)}
 #dock button{flex-direction:row;gap:5px}#dock svg{width:32px;height:32px}
 }
 .lobby #panel h2{justify-content:center}
@@ -631,7 +646,7 @@ main{--rail:48px;--wallet:44px}
 <button id="prevSite" aria-label="上一关">◀</button><button id="nextSite" aria-label="下一关">▶</button>
 <button id="help"><i data-i="book"></i>手册</button><button id="choose"><i data-i="pin"></i>选关</button>
 </div>
-<div id="routeHome"><div id="stops"></div><small id="siteHint"></small></div>
+<div id="routeHome"><button id="explore" aria-label="查看本关探索奖励"></button><small id="siteHint"></small></div>
 <button id="play">开始营救</button>
 </div>
 <nav id="dock">
@@ -1054,11 +1069,13 @@ function deliver(win,pay,summary){
  sums[7]=pay;
  h.coins+=sums[0];h.diamonds+=sums[1];h.badges+=sums[2];h.ice+=sums[3];
  const names={};for(const o of carried)if(isPiece(o.k)){grant(o.id,o.n);names[o.id]=(names[o.id]||0)+o.n}
- profile.fund+=pay;if(win)profile.wins++;save();
+ profile.fund+=pay;if(win){profile.wins++;survey(g.level).escaped=true}save();
  let detail='<details><summary>行动报告 · '+g.kills+' 击杀　'+timeStr(g.t)+'</summary>'+summary+buildInfo()+'</details>';
  let html='<div class="chargeLine">第 '+g.level+' 关 · '+chapterName(g.level)+'　'+timeStr(g.t)+'　支援 '+g.jobs+' 项</div>'+capacityLine()+squares(g.cargo.slice().sort(byQuality),capBag())+
  '<div class="receipt">'+(win?'已带回营地':'实际保留 · 已装武器碎片'+(pay?'和封存零件':''))+'</div>'+tally(sums)+'<small>'+Object.entries(names).map(([id,n])=>arms[id].name+' +'+n).join(' · ')+'<br>专属碎片 +'+g.acquired+'　'+(win?'含撤离奖励 '+(pay-g.parts-(g.legacyParts||0))+' 零件':'其余未带出')+(g.pending.length?'　待装区未带出':'')+'</small>';
+ html+='<details id="mileResult" '+(milePrizes.some(([n],i)=>surveyScore(survey(g.level))>=n&&!survey(g.level).claimed.includes(i))?'open':'')+'><summary>探索 '+surveyScore(survey(g.level))+'% · 查看奖励</summary><div id="mileList">'+rewardList(g.level)+'</div></details>';
  modal('result',win?'成功撤离':'搜救中断',html,[['返回基地',menu,'primary'],...(win?[['下一关 · '+chapterName(g.level+1),()=>{chapter=g.level+1;loadout()},'dark']]:[['重玩本关',start,'dark']])]);
+ bindSurvey(g.level);
  $('panel').className='result haul'+(win?'':' failed');
  let node=document.createElement('div');node.innerHTML=detail;$('panel').append(node)
 }
@@ -2576,10 +2593,11 @@ function searchLoot(o){
  const ix=o.hits++,cells=[o.n,2,1][ix],parts=[1,1,2][ix];
  o.done=o.hits===3;o.auto=false;g.searches++;g.energy+=cells;takeCargo(7,parts);cacheDrop(o,ix);
  o.flashAt=g.t;finishSearch(o);
+ const fresh=logBox(g,o);
  tone(365+ix*110,.15,.035,640+ix*165,'triangle');
  fx(o.x,o.f,'+'+cells+' 电芯','#ffdc77');
  lootAt(o.x,o.f,[3,4,5][ix],false);if(ix>0)g.deep++;
- toast((ix===2?'搜空':'调查 '+o.hits+'/3')+' · 门币 +'+[3,4,5][ix]+'　零件 +'+parts);
+ toast((fresh?'探索 '+surveyScore(survey(g.level))+'%':ix===2?'搜空':'调查 '+o.hits+'/3')+' · 门币 +'+[3,4,5][ix]+'　零件 +'+parts);
  trailLoot(o,ix);
  if(o.done&&o.bonus&&o.bonus!=='coin')supply(o.bonus,o.x,o.f,o.bonus==='shard'?3:1)
 }
@@ -3379,6 +3397,72 @@ function buildInfo(){
  return '<div class="kit">'+gunPic(g.arm.id)+'<b>'+g.arm.name+' · '+g.arm.type+'</b></div>'+'<small>副法器 '+(g.side?arms[g.side.id].name+' +'+g.side.level:'空槽')+'　碎片 '+g.acquired+'　备用药品 '+g.aidBag.length+'　奖励房 '+g.claimedVaults+'/3</small>'+'<div class="mods">'+Object.keys(counts).map(m=>'<span>'+m+(counts[m]>1?' ×'+counts[m]:'')+'</span>').join('')+'</div>'
 }
 
+const milePrizes=[
+ [30,'金币 × 100'],[60,'钻石 × 10'],[100,'已装备法器碎片 × 5']
+];
+function survey(level){
+ const log=profile.surveys??={};
+ return log[level]??={boxes:[],escaped:false,claimed:[]}
+}
+function surveyScore(s){
+ return Math.min(8,s.boxes.length)*10+(s.escaped?20:0)
+}
+function logBox(run,o){
+ if(!o.done||o.kind!=='box'||!run.level)return false;
+ const s=survey(run.level),key=o.f+':'+o.x;
+ if(s.boxes.includes(key))return false;
+ s.boxes.push(key);save();return true
+}
+function redeemSurvey(level,i){
+ const s=survey(level),prize=milePrizes[i];
+ if(!Number.isInteger(i)||!prize||s.claimed.includes(i)||surveyScore(s)<prize[0])return '';
+ s.claimed.push(i);
+ let reward=prize[1];
+ if(i===0)profile.bank.coins+=100;
+ if(i===1)profile.bank.diamonds+=10;
+ if(i===2){grant(profile.weapon,5);reward=arms[profile.weapon].name+'碎片 × 5'}
+ save();return reward
+}
+function surveyTrack(level){
+ const s=survey(level),pct=surveyScore(s);
+ return '<strong>探索 '+pct+'%</strong><span class="mTrack" style="--done:'+pct+'%">'+milePrizes.map(([n],i)=>{
+  const taken=s.claimed.includes(i);
+  return '<span class="'+(taken?'taken':pct>=n?'available':'waiting')+'" style="left:'+n+'%">'+chestPic(i===2)+(taken?'✓':n+'%')+'</span>'
+ }).join('')+'</span>'
+}
+function surveyFloors(level){
+ const s=survey(level);
+ return '<div class="surveyMap">'+[0,1,2,3].map(f=>{
+  const count=s.boxes.filter(k=>k.startsWith(f+':')).length;
+  const pair=g?.items.filter(o=>o.kind==='box'&&o.f===f).sort((a,b)=>a.x-b.x);
+  const missing=count===1&&pair?.length===2?(s.boxes.includes(f+':'+pair[0].x)?'缺右箱':'缺左箱'):count+'/2';
+  return '<span class="'+(count===2?'complete':'')+'">'+(f+1)+' 层<br>'+missing+'</span>'
+ }).join('')+'</div><small>金星箱首次搜空 +10%　全员撤离 '+(s.escaped?'✓ 已达成':'+20%')+'</small>'
+}
+function rewardList(level,notice=''){
+ const s=survey(level),pct=surveyScore(s);
+ return '<div class="mileNote" role="status">'+(notice?'已领取 · '+notice:'每关独立累计，重复搜同一箱不加进度')+'</div>'+milePrizes.map(([n,name],i)=>{
+  const taken=s.claimed.includes(i),ready=pct>=n&&!taken;
+  return '<button class="mileGift" data-prize="'+i+'" '+(ready?'':'disabled')+'>'+chestPic(i===2)+'<span>'+n+'% · '+(i===2?arms[profile.weapon].name+'碎片 × 5':name)+'</span><b>'+(taken?'已领取':ready?'领取':'差 '+(n-pct)+'%')+'</b></button>'
+ }).join('')
+}
+function bindSurvey(level){
+ const host=$('mileList');
+ host.onclick=e=>{
+  const btn=e.target.closest('button[data-prize]');
+  if(!btn||btn.disabled||!host.contains(btn))return;
+  const reward=redeemSurvey(level,Number(btn.dataset.prize));
+  if(!reward)return;
+  host.innerHTML=rewardList(level,reward);
+  if(!g){dashboard('survey');$('explore').innerHTML=surveyTrack(level)}
+  tone(730,.22,.06,1150)
+ }
+}
+function openSurvey(){
+ modal('survey','第 '+chapter+' 关 · 探索 '+surveyScore(survey(chapter))+'%',surveyFloors(chapter)+'<div id="mileList">'+rewardList(chapter)+'</div><small>可跨局补齐。满探索时，先装备想要的法器再领取。</small>',[['返回战斗首页',menu,'primary']]);
+ bindSurvey(chapter)
+}
+$('explore').onclick=openSurvey;
 function dashboard(mode){
  const tab={shop:'market',camp:'gear',loadout:'collection',journal:'logbook'}[mode];
  $('overlay').classList.toggle('lobby',!!tab&&!g&&mode!=='journal');
@@ -3401,8 +3485,7 @@ function showStation(pick){
  $('stationName').textContent='第 '+chapter+' 关 · '+site[0];
  $('sky').firstElementChild.setAttribute('stop-color',site[2]);
  $('prevSite').disabled=chapter===1;$('nextSite').disabled=chapter>=last;
- $('stops').innerHTML=stations.map((_,i)=>'<i class="'+(i+base+1===chapter?'here':i+base+1<last?'passed':'')+'">'+(base+i+1)+'</i>').join('');
- $('stops').style.setProperty('--progress',clamp(last-base-1,0,5)*20+'%');
+ $('explore').innerHTML=surveyTrack(chapter);
  $('siteHint').textContent=site[7];
  $('play').textContent=savedTrail()?'接续行动':'开始营救'
 }
@@ -3443,7 +3526,7 @@ function showTutorial(step){
  const p=pages[step];modal('tutorial','新手教学 · '+(step+1)+' / '+pages.length,'<div class="medals">'+p[0]+'</div><p>'+p[1]+'</p>',[[step===pages.length-1?'完成教学':'下一步',()=>{if(step+1<pages.length)showTutorial(step+1);else{profile.tutorialDone=true;save();close()}},'primary'],['跳过教学',()=>{profile.tutorialDone=true;save();close()},'dark']])
 }
 function gear(){save();let arr=[['armor','shield','保温服','初始生命 +15'],['gun','aim','全武器校准','每级增加初始伤害的 18.75%'],['boots','bolt','雪地靴','移动速度 +8%']];modal('gear','装备库','<p>可用零件 <b>'+profile.fund+'</b>　 完整撤离 <b>'+profile.wins+'</b> 次</p><small>升级永久生效，撤离时带回零件。'+(persistent?'':'当前浏览器仅支持本次保存。')+'</small><br>',[...arr.map(([key,i,n,desc])=>{let lv=profile[key],cost=[25,65,150,300][lv]||0;return[icon(i)+'<span>'+n+'　Lv.'+lv+'<small>'+desc+'</small></span><b>'+(lv>=4?'满级':cost+' 零件')+'</b>',()=>{profile[key]++;profile.fund-=cost;save();gear()},'dark choice',lv>=4||profile.fund<cost]}),['返回',menu,'primary']])}
-function pause(){if(!g)return;remember();modal('pause','行动暂停',buildInfo()+(g.ops?operationInfo():'<small>战斗 '+timeStr(g.t)+'　·　接应两人后呼叫缆车</small>')+'<div class="medals">'+(g.storm?'暴雪':'常规')+' · '+tags[g.tag].name+'<br>'+linkSummary()+'</div><p>已接应 '+g.rescue+'/2 人　·　已消灭 '+g.kills+' 只</p><small>缆车电池 '+g.batteries+'/'+NEED+'　战斗 '+timeStr(g.t)+'。续战可随时结算。</small><br>',[['继续搜救',close,'primary'],...(g.extra?[['全员撤离　+'+currentPay(),cashout]]:[]),['保存并回营',stash],['现场改装 · 电芯与门币',atlas,'dark',!!g.climb],['行动手册',help],[(profile.mute?'开启':'关闭')+'音效',()=>{$('sound').click();pause()}],['背包 · '+g.cargo.length+'/'+capBag()+' 格',openPack,'dark'],['放弃本局',()=>modal('confirm','放弃搜救？','<p>会丢失本局的全部背包物品。</p>',[['继续搜救',close,'primary'],...(g.extra?[['全员撤离　+'+currentPay(),cashout]]:[]),['确认放弃',()=>{clearTrail();menu()}]])]])}
+function pause(){if(!g)return;remember();modal('pause','行动暂停','<div class="medals">本关探索 '+surveyScore(survey(g.level))+'%</div>'+surveyFloors(g.level)+buildInfo()+(g.ops?operationInfo():'<small>战斗 '+timeStr(g.t)+'　·　接应两人后呼叫缆车</small>')+'<div class="medals">'+(g.storm?'暴雪':'常规')+' · '+tags[g.tag].name+'<br>'+linkSummary()+'</div><p>已接应 '+g.rescue+'/2 人　·　已消灭 '+g.kills+' 只</p><small>缆车电池 '+g.batteries+'/'+NEED+'　战斗 '+timeStr(g.t)+'。续战可随时结算。</small><br>',[['继续搜救',close,'primary'],...(g.extra?[['全员撤离　+'+currentPay(),cashout]]:[]),['保存并回营',stash],['现场改装 · 电芯与门币',atlas,'dark',!!g.climb],['行动手册',help],[(profile.mute?'开启':'关闭')+'音效',()=>{$('sound').click();pause()}],['背包 · '+g.cargo.length+'/'+capBag()+' 格',openPack,'dark'],['放弃本局',()=>modal('confirm','放弃搜救？','<p>会丢失本局的全部背包物品。</p>',[['继续搜救',close,'primary'],...(g.extra?[['全员撤离　+'+currentPay(),cashout]]:[]),['确认放弃',()=>{clearTrail();menu()}]])]])}
 function finish(result){if(g.paid||result==='early'||(result==='win'&&(g.batteries<NEED||g.rescue<2||(!g.extra&&state!=='departure'))))return;g.paid=true;clearTrail();
  let win=result==='win',pay=win?currentPay():(g.insured||0);
  let summary=(win?advance():'')+report(win)+trailReport(win)+serviceRecord(win);
@@ -3937,6 +4020,15 @@ function item(o){if(!shared(o.f,g.x,o.x)||behindVault(o.f,o.x))return;
  if(k==='box'&&tex.bar)ctx.drawImage(tex.bar,50,110,260,210,x-9,y-20,18,15);
  if(k==='box'){
   crateLight(o,x,y,color);
+  if(!survey(g.level).boxes.includes(o.f+':'+o.x)){
+   const star=y-30;
+   box(x-22,star-6,13,13,'#271c10');
+   for(let j=-5;j<=5;j++){
+    const r=Math.floor(5/(Math.abs(j)+1));
+    box(x-16-r,star+j,r*2+1,1,'#ffcf4a')
+   }
+   box(x-17,star-1,3,3,'#fff9da')
+  }
   glow(x,y-48,13,color+'aa');
   for(let j=0;j<=quality;j++){let dx=(j-quality/2)*8;box(x+dx-2,y-51,5,5,'#071629');box(x+dx-1,y-50,3,3,color);box(x+dx,y-49,1,1,'#fff')}
   box(x-8,y-40,16,2,color);box(x-6,y-38,12,2,'#fff2b0');
@@ -4167,7 +4259,7 @@ for(const el of [world,pad]){
 
 function input(e,on){
  let key=e.code;
- if(key==='Escape'&&on&&!e.repeat){if(['pack','expand','bank','vault','forge','treasure','shop'].includes(state))window.snowBack();else if(state==='tags')loadout();else if(state==='run')pause();else if(state==='pause'||state==='withdraw'||state==='atlas')close();else if(state==='help')g?pause():menu();else if(state==='tutorial'){profile.tutorialDone=true;save();close()}else if(state==='journal'){close();$('home').hidden=false;$('game').hidden=true}else if(state==='chapters'||state==='savedTrail'||state==='replaceTrail'||state==='brief'||state==='briefSaved'||state==='resetNight'||state==='camp'||state==='gear'||state==='journal'||state==='loadout'||state==='result')menu();return}
+ if(key==='Escape'&&on&&!e.repeat){if(['pack','expand','bank','vault','forge','treasure','shop','survey'].includes(state))window.snowBack();else if(state==='tags')loadout();else if(state==='run')pause();else if(state==='pause'||state==='withdraw'||state==='atlas')close();else if(state==='help')g?pause():menu();else if(state==='tutorial'){profile.tutorialDone=true;save();close()}else if(state==='journal'){close();$('home').hidden=false;$('game').hidden=true}else if(state==='chapters'||state==='savedTrail'||state==='replaceTrail'||state==='brief'||state==='briefSaved'||state==='resetNight'||state==='camp'||state==='gear'||state==='journal'||state==='loadout'||state==='result')menu();return}
  if(state!=='run')return;if(key==='KeyB'&&on&&!e.repeat){openPack();return}
  if(key==='KeyC'&&on&&!e.repeat)atlas();else if(key==='KeyR'&&on&&!e.repeat)routeNow();
  else if(['ArrowLeft','KeyA'].includes(key))held.left=on;
@@ -4302,7 +4394,7 @@ function sweet(e){
 loadArt();
 window.snowBack=function(){
  if(state==='unboxing'){shop();return true}
- if(state==='pack'){leavePack();return true}if(state==='expand'){endExpand(false);return true}if(state==='bank'){basePage();return true}if(state==='vault'){adCancel();return true}if(state==='treasure'){close();return true}if(state==='forge'){$('panel').querySelector('button.back').click();return true}if(state==='shop'){menu();return true}if(state==='home')return false;
+ if(state==='pack'){leavePack();return true}if(state==='expand'){endExpand(false);return true}if(state==='bank'){basePage();return true}if(state==='vault'){adCancel();return true}if(state==='treasure'){close();return true}if(state==='forge'){$('panel').querySelector('button.back').click();return true}if(state==='shop'||state==='survey'){menu();return true}if(state==='home')return false;
  if(state==='tags'){loadout();return true}
  if(state==='run')pause();
  else if(state==='pause'||state==='withdraw'||state==='atlas'||state==='confirm')close();

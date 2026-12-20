@@ -376,7 +376,7 @@ test('station selection survives browsing the shop and collection and respects l
  const api=new Script('let chapter=1;'+src.slice(src.indexOf('function dashboard('),src.indexOf("$('prevSite').onclick"))+
   src.slice(src.indexOf('function rescueEntry('),src.indexOf('function stash('))+
   ';({showStation,dashboard,rescueEntry})').runInNewContext({
-   $,profile,g:null,sector:n=>Math.floor((n-1)/6),stations:Array.from({length:6},(_,i)=>['站'+i]),
+   surveyTrack:()=>"",$,profile,g:null,sector:n=>Math.floor((n-1)/6),stations:Array.from({length:6},(_,i)=>['站'+i]),
    clamp:(n,l,h)=>Math.max(l,Math.min(n,h)),savedTrail:()=>saved,loadout:()=>{},arms:[{name:'测试'}],
    timeStr:()=>'',resumeTrail(){},menu(){},modal:mode=>{$('test').mode=mode}
   });
@@ -436,4 +436,28 @@ test('lobby wallet starts at the browser edge and shares its bottom with the sho
  for(const rule of ['.wallet{height:', '#overlay.lobby{top:', '#expedition{position:absolute;inset:']){
   assert.ok(css.includes(rule+'calc(var(--lobby-inset) + var(--wallet))'));
  }
+});
+
+test('exploration is per stage, requires emptying unique boxes and pays each milestone once',()=>{
+ const src=scripts[0][1],profile={bank:{coins:0,diamonds:0},weapon:1},drops=[];
+ const {survey,surveyScore,logBox,redeemSurvey}=new Script(
+  src.slice(src.indexOf('const milePrizes='),src.indexOf('function surveyTrack('))+
+  ';({survey,surveyScore,logBox,redeemSurvey})').runInNewContext({
+   profile,arms:[{}, {name:'test'}],grant:(id,n)=>drops.push([id,n]),save(){}
+  });
+ const run={level:1},box={kind:'box',done:true,f:0,x:22};
+ assert.equal(logBox(run,{...box,done:false}),false);
+ assert.equal(logBox(run,{...box,kind:'chest'}),false);
+ for(let i=0;i<8;i++){
+  const o={...box,f:Math.floor(i/2),x:22+i%2};
+  assert.ok(logBox(run,o));assert.equal(logBox(run,{...o}),false);
+  if(i===1)assert.equal(redeemSurvey(1,0),'');
+ }
+ assert.equal(surveyScore(survey(1)),80);
+ assert.equal(surveyScore(survey(7)),0);
+ assert.equal(redeemSurvey(1,2),'');
+ survey(1).escaped=true;
+ assert.equal(surveyScore(survey(1)),100);
+ for(let i=0;i<3;i++){assert.ok(redeemSurvey(1,i));assert.equal(redeemSurvey(1,i),'')}
+ assert.deepEqual(profile.bank,{coins:100,diamonds:10});assert.deepEqual(drops,[[1,5]]);
 });
