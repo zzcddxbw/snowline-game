@@ -80,3 +80,31 @@ test('pending items stack first and equal or lower rarity cannot evict them', ()
   take(4);
   assert.deepEqual(Array.from(g.pending, o => [o.k, o.n]), [[6, 3], [1, 1], [2, 1]]);
 });
+
+test('only the outer viewport reserves system insets', () => {
+  const css = html.split('</style>')[0];
+  assert.match(css, /main\{height:calc\(100dvh - env\(safe-area-inset-top,0px\) - env\(safe-area-inset-bottom,0px\)\)/);
+  assert.doesNotMatch(css, /[{;]\s*height:\s*100dvh/);
+  for (const rule of css.split('}')) {
+    if (rule.includes('env(safe-area-inset-')) assert.match(rule, /main\{[^{}]*$/);
+  }
+});
+
+test('portrait rescue framing follows stairs continuously in both directions', () => {
+  const code = scripts[0][1];
+  const camera = code.slice(code.indexOf('function camera('), code.indexOf('const zoneNames='));
+  const run = new Script(camera + '\ncamera(true); floor(levelAtFeet)-cy');
+  const feet = (f, to, progress = 0) => run.runInNewContext({
+    g: { x: 500, f, climb: to == null ? null : { to, time: progress * .57 } },
+    portrait: true, vw: 274, vh: 562, cam: 0, cy: 0, extent: () => 1520,
+    floor: level => 380 - level * 96, clamp: (v, a, b) => Math.max(a, Math.min(v, b)),
+    levelAtFeet: f + ((to ?? f) - f) * progress
+  });
+  assert.ok(feet(0) > 350 && feet(0) < 410);
+  assert.ok(feet(3) > 210 && feet(3) < 300);
+  for (let f = 0; f < 3; f++) {
+    assert.equal(feet(f, f+1, 1), feet(f+1));
+    assert.equal(feet(f+1, f, 1), feet(f));
+    assert.equal(feet(f, f+1, .5), feet(f+1, f, .5));
+  }
+});
