@@ -331,3 +331,13 @@ test('background time is excluded, midnight resets, rewards pay once, and chest 
  now=new Date(2026,1,2,0,0,12).getTime();api.tickShop();
  assert.equal(api.daily().ms,12000);assert.equal(api.claim(0),false);
 });
+
+test('the offline document stays lightweight and keeps pre-sized battle sprites',()=>{
+  assert.ok(Buffer.byteLength(html,'utf8')<650*1024,'embedded artwork should not block slow connections');
+  const assets=JSON.parse(scripts[0][1].match(/const sheet=(\{[^}]+\})/)[1]);
+  for(const [name,width,height] of [['dog',152,164],['pudding',176,196],['berry',176,196]]){
+    const png=Buffer.from(assets[name].split(',')[1],'base64');
+    assert.equal(png.readUInt32BE(16),width);
+    assert.equal(png.readUInt32BE(20),height);
+  }
+});
