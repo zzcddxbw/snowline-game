@@ -202,37 +202,74 @@ test('vault choice checkpoints the reward and chest together exactly once', () =
   assert.equal(g.mods.length,1);
 });
 
-test('rescue warning prioritizes the earliest reachable cast and cues a ready bark', () => {
+test('rescue warning prioritizes the earliest reachable cast and prompts dodging', () => {
   const src = scripts[0][1];
   const ui = {};
   const late = {f:0,x:80,hp:10,cast:1.3,elite:true};
   const soon = {f:0,x:75,hp:10,cast:.5};
-  const g = {f:0,t:10,cool:6,barkTime:0,foes:[
+  const g = {f:0,t:10,foes:[
     {...late,x:150,cast:.1}, {...late,climb:{},cast:.2},
     {...late,hp:0,cast:.3}, {...late,f:1,cast:.4}, late, soon
   ]};
-  const ctx = {g, perfectWindow:.5, round:Math.round, canTargetEnemy:e=>e.x<100,
+  const ctx = {g, round:Math.round, canTargetEnemy:e=>e.x<100,
     $:id=>ui[id]??={style:{},dataset:{},setAttribute(){}}};
   const start = src.indexOf('function skillUI(');
   const refresh = new Script(src.slice(start,src.indexOf('function dropped(',start)) +
     '\nskillUI').runInNewContext(ctx);
   refresh();
   assert.match(ui.signal.textContent,/薄荷怪.*0\.5s/);
-  assert.equal(ui.barkLabel.textContent,'完美打断');
-  g.barkTime=.2;
-  refresh();
-  assert.equal(ui.bark.disabled,true);
   assert.match(ui.signal.textContent,/离开红区/);
-  g.barkTime=0;
   soon.cast=0;
   refresh();
-  assert.equal(ui.barkLabel.textContent,'打断');
-  late.cast=0;
-  refresh();
-  assert.equal(ui.barkLabel.textContent,'吠叫');
+  assert.match(ui.signal.textContent,/布丁王.*1\.3s/);
   g.climb={};
-  soon.cast=.3;
   refresh();
-  assert.equal(ui.barkLabel.textContent,'攀爬');
-  assert.notEqual(ui.signal.className,'precise');
+  assert.equal(ui.signal.className,'boss');
+});
+
+function relics(ctx){
+  const src=scripts[0][1];
+  return new Script(src.slice(src.indexOf('const schools='),src.indexOf('function linkSummary('))+
+    '\n;({gainArt,levelOf,artRate,relicReach,castLink,comboInfo})')
+    .runInNewContext({profile:{},save(){},unlocked:()=>true,...ctx});
+}
+
+test('relic shards, milestones and level cap',()=>{
+  const profile={shards:4};
+  const r=relics({profile}), a={id:19,range:200,rate:1};
+  assert.equal(r.gainArt(19),false);
+  profile.shards=500;
+  assert.ok(r.gainArt(19));
+  assert.equal(profile.shards,495);
+  profile.sigils[19]='swift';
+  assert.equal(r.artRate(a),1);
+  while(r.levelOf(19)<15)assert.ok(r.gainArt(19));
+  assert.equal(r.relicReach(a),215);
+  assert.equal(r.artRate(a),.92*.88);
+  while(r.levelOf(19)<20)assert.ok(r.gainArt(19));
+  assert.equal(r.gainArt(19),false);
+});
+
+test('ten symmetric resonances require both weapons and respect walls and cooldown',()=>{
+  const target={hp:999,x:10,f:0}, blocked={...target,x:40};
+  const g={arm:{id:19,rate:.83},mainId:19,side:{id:21,level:1},t:10,foes:[target,blocked]};
+  const r=relics({g,abs:Math.abs,shared:(f,x,y)=>y<30,hit:(e,n)=>e.hp-=n,burst(){},tone(){}});
+  const names=new Set();
+  for(let i=0;i<26;i++)for(let j=0;j<26;j++){
+    assert.equal(r.comboInfo(i,j),r.comboInfo(j,i));
+    names.add(r.comboInfo(i,j)[0]);
+  }
+  assert.equal(names.size,10);
+  for(let i=0;i<9;i++)r.castLink(target);
+  assert.equal(target.hp,999);
+  g.arm.id=21;
+  r.castLink(target);
+  assert.equal(g.links,1);
+  assert.ok(target.hp<999 && target.stun>0 && target.markUntil>10);
+  assert.equal(blocked.hp,999);
+  for(let i=0;i<9;i++){g.arm.id=i%2?19:21;r.castLink(target)}
+  assert.equal(g.links,1);
+  g.t+=3;
+  r.castLink(target);
+  assert.equal(g.links,2);
 });
