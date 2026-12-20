@@ -232,7 +232,7 @@ test('rescue warning prioritizes the earliest reachable cast and prompts dodging
   assert.match(ui.signal.textContent,/离开红区/);
   soon.cast=0;
   refresh();
-  assert.match(ui.signal.textContent,/布丁王.*1\.3s/);
+  assert.match(ui.signal.textContent,/疫潮领主.*1\.3s/);
   g.climb={};
   refresh();
   assert.equal(ui.signal.className,'boss');
@@ -332,14 +332,19 @@ test('background time is excluded, midnight resets, rewards pay once, and chest 
  assert.equal(api.daily().ms,12000);assert.equal(api.claim(0),false);
 });
 
-test('the offline document stays lightweight and keeps pre-sized battle sprites',()=>{
+test('the offline document stays lightweight and embeds distinct vector characters for each encounter',()=>{
   assert.ok(Buffer.byteLength(html,'utf8')<650*1024,'embedded artwork should not block slow connections');
   const assets=JSON.parse(scripts[0][1].match(/const sheet=(\{[^}]+\})/)[1]);
-  for(const [name,width,height] of [['dog',152,164],['pudding',176,196],['berry',176,196]]){
-    const png=Buffer.from(assets[name].split(',')[1],'base64');
-    assert.equal(png.readUInt32BE(16),width);
-    assert.equal(png.readUInt32BE(20),height);
+  const names=['scout','medic','cat','walker','runner','maul','herb','flash','ram','shell','mint','lord'];
+  assert.equal(new Set(names.map(n=>assets[n])).size,names.length);
+  for(const name of names){
+    assert.match(assets[name],/^data:image\/svg\+xml;base64,/);
+    const svg=Buffer.from(assets[name].split(',')[1],'base64').toString();
+    assert.match(svg,/viewBox="0 0 120 150"/);
+    assert.ok(svg.endsWith('</svg>'));
+    assert.doesNotMatch(svg,/<image|<script|href=/);
   }
+  assert.ok(html.includes(Buffer.from(assets.scout.split(',')[1],'base64').toString().split('150">')[1].replace('</svg>','')));
 });
 
 test('every third depleted rescue crate grants two matching pieces only once',()=>{
