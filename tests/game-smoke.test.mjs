@@ -648,3 +648,18 @@ test('crew choices persist distinct starting weapons and portraits, with a safe 
  });
  assert.equal(writes,10);assert.equal(api.crewIndex(undefined),0);assert.equal(api.crewIndex(99),0)
 });
+
+test('compact shelves keep all 27 items reachable and clamp stale page selections',()=>{
+ const src=scripts[0][1];
+ const page=new Script(src.slice(src.indexOf('function shelfPage('),src.indexOf('function pager('))+';shelfPage').runInNewContext({});
+ for(const n of [0,1,12,13,23,24,27]){
+  const list=Array.from({length:n},(_,i)=>i),last=page(list,9);
+  assert.equal(last.index,Math.max(0,Math.ceil(n/12)-1));
+  assert.equal(page(list,-1).index,0);
+  const all=[];
+  for(let i=0;i<last.pages;i++){
+   const {items}=page(list,i);assert.ok(items.length<=12);all.push(...items)
+  }
+  assert.deepEqual(all,list)
+ }
+});
