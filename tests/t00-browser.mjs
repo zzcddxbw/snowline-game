@@ -3,11 +3,22 @@ import assert from 'node:assert/strict';
 const browser=await chromium.launch({channel:'chrome'});
 try {
  for(const [width,height] of [[1366,768],[390,844]]){
-  const page=await browser.newPage({viewport:{width,height},isMobile:width<500,hasTouch:width<500});
+  const page=await browser.newPage({recordVideo:{dir:"videos",size:{width,height}},viewport:{width,height},isMobile:width<500,hasTouch:width<500});
   const errors=[];
   page.on('pageerror',e=>{errors.push(e.message);console.error(e)});
   await page.goto('http://127.0.0.1:8111/');
-  await page.waitForTimeout(600);
+  const intro=page.locator('#intro');
+  const shot=name=>page.screenshot({path:'f001-'+name+'-'+width+'.png'});
+  await intro.waitFor({state:'visible'});
+  await shot('load');
+  await page.waitForFunction(()=>getComputedStyle(document.querySelector('#intro .calendar')).opacity==='1');
+  await shot('calendar');
+  await intro.waitFor({state:'hidden',timeout:5000});
+  await shot('mirror');
+  await page.waitForTimeout(1100);
+  await page.locator('#play').click({trial:true,timeout:3000});
+  await shot('home');
+  assert.deepEqual(errors,[]);
   await page.screenshot({path:'t00-home-'+width+'.png'});
   const keys=['snow-7-v1','snow-echo-13','snowline-trail-17'];
   const legacy=await page.evaluate(keys=>{
@@ -17,12 +28,15 @@ try {
    if(!save()||!storeBook()||!remember())throw Error('fixture creation failed');
    return keys.map(k=>localStorage.getItem('phase3:'+k))
   },keys);
+  const video=page.video();
+  await page.close();
+  await video.saveAs('f001-'+width+'.webm');
   const next=await browser.newPage({viewport:{width,height},isMobile:width<500,hasTouch:width<500});
   next.on('pageerror',e=>{errors.push(e.message);console.error(e)});
   await next.addInitScript(({keys,legacy})=>{
    keys.forEach((k,i)=>{if(localStorage.getItem(k)===null)localStorage.setItem(k,legacy[i])})
   },{keys,legacy});
-  await next.goto(page.url());
+  await next.goto('http://127.0.0.1:8111/');
   for(let i=0;i<2;i++){
    assert.deepEqual(await next.evaluate(keys=>{
     resumeTrail();

@@ -15,6 +15,7 @@ jobs:
           node-version: 22
       - run: node --test tests/game-smoke.test.mjs
       - run: npm install --no-save playwright@1.56.1
+      - run: npx playwright install ffmpeg
       - run: |
           python3 -m http.server 8111 --bind 127.0.0.1 &
           node tests/t00-browser.mjs
@@ -22,4 +23,6 @@ jobs:
         if: always()
         with:
           name: t00-browser
-          path: t00-*.png
+          path: |
+            t00-*.png
+            f001-*

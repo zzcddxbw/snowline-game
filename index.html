@@ -747,7 +747,35 @@ main{--rail:48px;--wallet:44px}
 #panel.shelf .palm .rise{top:-4px}
 #panel.shelf .tile.locked .gunPic{filter:brightness(.69) saturate(.7)}
 @media(max-height:620px){#overlay.lobby #panel.shelf .album .tile{padding:2px 0;font-size:12px}#panel.shelf .tile small,#panel.shelf .tile span{font-size:11px}}
+/* F001 — V55, 9.5–13 s. Visual intro only. */
+#intro{position:fixed;inset:0;z-index:9999;background:#020202;display:grid;place-items:center;animation:unveil .42s 2s both}
+#intro>div{width:min(100vw,45.45vh);height:min(220vw,100vh);position:relative;container-type:inline-size;text-align:center;color:#eee;font-family:KaiTi,STKaiti,serif;font-weight:900}
+#intro section{position:absolute;inset:0;background:linear-gradient(transparent,#000 71%),var(--grain),repeating-linear-gradient(94deg,#111 0,#242424 8%,#101010 13%)}
+#intro h1{position:absolute;top:12%;width:100%;margin:0;font:900 21cqw/1.3 KaiTi,serif;transform:rotate(-4deg);text-shadow:2px 3px #050505}
+#intro em{color:#be1419;font-style:normal}
+#intro svg{position:absolute;width:68%;left:16%;top:42%;filter:grayscale(.85)}
+#intro small{position:absolute;top:73%;left:15%;width:70%;font-size:4cqw}
+#intro small:before{content:"";display:block;height:1.8cqw;background:#55ae82;clip-path:polygon(0 22%,35% 0,67% 21%,100% 8%,100% 86%,54% 100%,0 85%);animation:fillConfig .95s linear both;margin-bottom:2cqw;transform-origin:left}
+#intro .calendar{animation:calendarIn .22s .95s both;background:linear-gradient(#0005,#000 56%),var(--grain),repeating-linear-gradient(93deg,#181515,#090909 14%)}
+.calendar strong{position:absolute;top:21%;left:0;width:100%;color:#bc4940;font-size:6.2cqw}
+.calendar b{position:absolute;top:37%;left:37.5%;width:25%;padding:2cqw 0;color:#352019;font:900 8cqw/1 KaiTi,serif;background:var(--grain),linear-gradient(120deg,#ac9279,#f4ebdc,#c4ab8d);border-radius:1.6cqw;border-top:6cqw solid #c34b43;box-shadow:0 1.3cqw #786451}
+.calendar b:before{content:"";position:absolute;top:-8cqw;left:3cqw;width:2cqw;height:5cqw;background:#684337;box-shadow:17cqw 0 #684337;border-radius:2cqw}
+@keyframes calendarIn{from{opacity:0}to{opacity:1}}
+@keyframes fillConfig{from{transform:scaleX(.1)}to{transform:scaleX(1)}}
+@keyframes unveil{to{opacity:0;visibility:hidden}}
+#shine{animation:mirrorLight 1.15s 2.18s both}
+@keyframes mirrorLight{from{transform:translate(-400px,-400px)}to{transform:translate(400px,400px)}}
+#home #play{background:var(--grain),linear-gradient(#ba382b,#8d221a);box-shadow:inset 0 0 0 2px #5e1913,0 3px #140a09}
+@media(prefers-reduced-motion:reduce){#shine{display:none}}
 </style></head><body>
+<div id="intro" role="status"><div>
+<section><h1><em>雪线</em>失联</h1>
+<svg viewBox="0 0 240 132"><defs><g id="spider" stroke="#444" fill="#161616" stroke-width="2"><path d="M-16 11L-10 -4L0 0L10 -4L16 11M-11 14L-6 0H6L11 14M-5 16V0H5V16" fill="none"/><ellipse rx="7" ry="9"/></g></defs>
+<use href="#spider" x="26" y="111"/><use href="#spider" x="60" y="86"/><use href="#spider" x="211" y="104"/>
+<use href="#introActor" transform="translate(92 4) scale(.23)"/></svg>
+<small>读取配置中...</small></section>
+<section class="calendar"><strong>距离诡异世界降临还有：</strong><b>269<br>天</b></section>
+</div></div>
 <main>
 <canvas id="art"></canvas>
 <section class="full" id="home">
@@ -757,7 +785,8 @@ main{--rail:48px;--wallet:44px}
 <div class="portrait">
 <svg viewBox="0 0 340 388" role="img" aria-label="北岭搜救员">
 <defs>
-<linearGradient id="brass" x2="0" y2="1"><stop stop-color="#fff1bb"/><stop offset=".45" stop-color="#c19b60"/><stop offset=".7" stop-color="#6d4a30"/><stop offset="1" stop-color="#e6bb77"/></linearGradient>
+<linearGradient id="oldBrass" x2="0" y2="1"><stop stop-color="#fff1bb"/><stop offset=".45" stop-color="#c19b60"/><stop offset=".7" stop-color="#6d4a30"/><stop offset="1" stop-color="#e6bb77"/></linearGradient>
+<linearGradient id="brass" x2=".5" y2="1"><stop stop-color="#141417"/><stop offset=".34" stop-color="#625e53"/><stop offset=".52" stop-color="#222124"/><stop offset=".9" stop-color="#434340"/><stop offset="1" stop-color="#121214"/></linearGradient>
 <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#226084"/><stop offset=".5" stop-color="#ffdfa1"/><stop offset="1" stop-color="#597e89"/></linearGradient>
 <linearGradient id="glass" x2=".3" y2="1"><stop stop-color="#9ae7e7"/><stop offset=".42" stop-color="#398097"/><stop offset=".45" stop-color="#1a4158"/><stop offset="1" stop-color="#122234"/></linearGradient>
 <clipPath id="snowMirror"><ellipse cx="170" cy="194" rx="138" ry="165"/></clipPath>
@@ -774,7 +803,8 @@ main{--rail:48px;--wallet:44px}
 <path fill="#456778" d="M0 137Q120 200 340 118V360H0Z"/>
 <g fill="#233d4a"><use href="#fir" x="48" y="123"/><use href="#fir" x="80" y="153"/><use href="#fir" x="278" y="123"/><use href="#fir" x="302" y="93"/></g>
 <path fill="#d1dfda" d="M0 203Q180 163 340 205V370H0Z"/>
-<g class="scoutPortrait"><g transform="translate(50 64) scale(2.03)"><g stroke="#201922" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+<rect width="340" height="388" fill="#39251d" opacity=".69"/>
+<g class="scoutPortrait"><g id="introActor" transform="translate(50 64) scale(2.03)"><g stroke="#201922" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
 <path fill="#a14329" d="M31 90Q5 77 12 138L38 140Z"/>
 <path fill="#be392f" d="M48 93Q15 82 3 109L19 107L14 120Q32 105 48 109"/>
 <path fill="#e89025" d="M37 87Q17 98 18 129L34 134L38 112L30 147Q60 154 95 146L88 114L95 132L110 125Q103 94 85 88Z"/>
@@ -795,7 +825,9 @@ main{--rail:48px;--wallet:44px}
 <path fill="#ffc245" d="M7 39Q45 21 114 33L117 48Q62 36 9 56Z"/>
 <path fill="none" stroke="#fff3a4" stroke-width="3" d="M22 30Q30 17 44 16M15 43L34 38"/>
 <circle fill="#42343b" cx="77" cy="34" r="16"/><circle fill="#ccfcff" cx="77" cy="34" r="10" stroke="#648893"/><path stroke="white" d="M72 34L77 29"/>
-</g></g></g><g id="flakes" fill="#fff9df"></g></g>
+</g></g></g><path fill="#fff" opacity=".13" d="M0 190L240 0H310L0 245ZM0 260L330 0H345L0 274Z"/>
+<path id="shine" fill="#c0f7ff" opacity=".42" d="M-200 450L450 -200L560 -90L-90 560Z"/>
+<g id="flakes" fill="#fff9df"></g></g>
 <path fill="url(#brass)" d="M121 29L150 8H190L219 29L170 47Z M124 360L170 346L216 360L170 382Z"/>
 <path fill="#304d50" stroke-width="2" d="M151 27L166 12L176 24L182 19L192 29Z"/>
 <g fill="#ffe3a0" stroke-width="2"><circle cx="55" cy="73" r="5"/><circle cx="285" cy="73" r="5"/><circle cx="55" cy="315" r="5"/><circle cx="285" cy="315" r="5"/></g>
@@ -804,7 +836,7 @@ main{--rail:48px;--wallet:44px}
 <button id="help"><i data-i="book"></i>手册</button><button id="choose"><i data-i="pin"></i>选关</button>
 </div>
 <div id="routeHome"><button id="explore" aria-label="查看本关探索奖励"></button><small id="siteHint"></small></div>
-<button id="play">开始营救</button>
+<button id="play">战斗</button>
 </div>
 <nav id="dock">
 <button id="market"><svg viewBox="0 0 48 44"><path fill="#62a8af" d="M6 15H42V40H6Z"/><path fill="#ffdf9a" d="M12 23H26V34H12ZM30 24H37V40H30Z"/><path fill="#ef6454" d="M7 4H41L46 15Q45 23 35 18Q30 23 24 18Q17 23 13 18Q4 23 2 15Z"/><path fill="#fff1cf" d="M15 4H22L19 19H12ZM27 4H33L37 19H30Z"/></svg>商店</button>
@@ -3739,7 +3771,7 @@ function showStation(pick){
  $('prevSite').disabled=chapter===1;$('nextSite').disabled=chapter>=last;
  $('explore').innerHTML=surveyTrack(chapter);
  $('siteHint').textContent=site[7];
- $('play').textContent=savedTrail()?'接续行动':'开始营救'
+ $('play').textContent=savedTrail()?'接续行动':'战斗'
 }
 $('crewOpen').onclick=()=>crewMenu();
 $('prevSite').onclick=()=>showStation(chapter-1);
