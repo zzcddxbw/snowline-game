@@ -632,3 +632,15 @@ test('six station themes render on every floor without leaking transforms',()=>{
  }
  assert.equal(themes.size,6)
 });
+
+test('releasing one movement key does not cancel its held direction alias',()=>{
+ const src=scripts[0][1];
+ const api=new Script("let held={},state='run';"+src.slice(src.indexOf('function input(e,on)'),src.indexOf('window.onkeydown='))+";({input,held:()=>held,reset:()=>{held={}}})").runInNewContext({});
+ const key=(code,on)=>api.input({code,preventDefault(){}},on);
+ for(const [a,b,dir] of [['ArrowLeft','KeyA','left'],['ArrowRight','KeyD','right']]){
+  key(a,true);key(b,true);key(a,false);assert.equal(api.held()[dir],true);
+  key(b,false);assert.equal(api.held()[dir],false);
+  key(b,true);key(a,true);key(b,false);assert.equal(api.held()[dir],true);
+  api.reset();key(a,false);assert.equal(api.held()[dir],false);
+ }
+});
