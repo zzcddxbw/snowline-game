@@ -2408,7 +2408,7 @@ function fireSide(s,dt,group){
   Object.assign(g,{arm:a,blade:isBlade(a),spec:s.level>=3,shots:s.shots,spin:s.spin,lastShot:s.lastShot,fire:0,
    damage:powerOf(a)*(.55+.15*s.level)*(1+.04*lv)*old.damage/powerOf(old.arm)/(1+.04*mastery(old.arm.id)),
    rate:artRate(a)*(1-.02*lv)*old.rate/artRate(old.arm)/(1-.02*mastery(old.arm.id))});
-  let alive=group.filter(e=>e.hp>0);
+  let alive=group.filter(e=>e.hp>0).sort((a,b)=>abs(a.x-g.x)-abs(b.x-g.x));
   if(alive.length&&abs(alive[0].x-g.x)<=reach())shoot(alive);else shootElsewhere();
   if(g.fire>0)s.interval=g.fire;
   for(let k of ['fire','shots','spin','lastShot'])s[k]=g[k]
