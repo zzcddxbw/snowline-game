@@ -267,7 +267,7 @@ test('ten symmetric resonances require both weapons and respect walls and cooldo
   const g={arm:{id:19,rate:.83},mainId:19,side:{id:21,level:1},t:10,foes:[target,blocked]};
   const r=relics({g,abs:Math.abs,shared:(f,x,y)=>y<30,hit:(e,n)=>e.hp-=n,burst(){},tone(){}});
   const names=new Set();
-  for(let i=0;i<26;i++)for(let j=0;j<26;j++){
+  for(let i=0;i<27;i++)for(let j=0;j<27;j++){
     assert.equal(r.comboInfo(i,j),r.comboInfo(j,i));
     names.add(r.comboInfo(i,j)[0]);
   }
@@ -378,7 +378,7 @@ test('station selection survives browsing the shop and collection and respects l
  const src=scripts[0][1],nodes={},profile={frontier:8,bank:{coins:160,diamonds:2},fund:12};
  const $=id=>nodes[id]??={firstElementChild:{setAttribute(){}},style:{setProperty(){}},setAttribute(){},classList:{toggle(){}},children:[],parentElement:{}};
  let saved=null;
- const api=new Script('let chapter=1;'+src.slice(src.indexOf('function dashboard('),src.indexOf("$('prevSite').onclick"))+
+ const api=new Script('let chapter=1;'+src.slice(src.indexOf('const crew='),src.indexOf('function chooseCrew('))+src.slice(src.indexOf('function dashboard('),src.indexOf("$('prevSite').onclick"))+
   src.slice(src.indexOf('function rescueEntry('),src.indexOf('function stash('))+
   ';({showStation,dashboard,rescueEntry})').runInNewContext({
    surveyTrack:()=>"",$,profile,g:null,sector:n=>Math.floor((n-1)/6),stations:Array.from({length:6},(_,i)=>['站'+i]),
@@ -590,11 +590,11 @@ test('failed trail autosave warns the player and retries without changing the pr
  fail=false;g.t=70;assert.equal(remember(),true);assert.equal(g.autoTime,85);assert.equal(JSON.parse(stored).weapon,'test');assert.equal(messages.length,1);
 });
 
-test('all 26 relics use unique scalable silhouettes in the inventory and battle',()=>{
+test('all 27 relics use unique scalable silhouettes in the inventory and battle',()=>{
  const src=scripts[0][1];
  const art=new Script(src.slice(src.indexOf('function inkArt('),src.indexOf('function paintIcon('))+';({inkArt,gunPic})').runInNewContext({});
- const icons=Array.from({length:26},(_,i)=>art.gunPic(i));
- assert.equal(new Set(icons).size,26);
+ const icons=Array.from({length:27},(_,i)=>art.gunPic(i));
+ assert.equal(new Set(icons).size,27);
  for(const [id,svg] of icons.entries()){
   assert.ok(svg.includes(art.inkArt(id)));
   assert.match(svg,/viewBox="0 0 64 64"/);
@@ -631,4 +631,20 @@ test('six station themes render on every floor without leaking transforms',()=>{
   themes.add([...shapes].join('|'))
  }
  assert.equal(themes.size,6)
+});
+
+test('crew choices persist distinct starting weapons and portraits, with a safe legacy default',()=>{
+ const src=scripts[0][1],profile={};let writes=0;
+ const api=new Script(src.slice(src.indexOf('const crew='),src.indexOf('function crewMenu('))+';({crew,crewIndex,chooseCrew,likeness,crewBonus})').runInNewContext({profile,save(){writes++}});
+ const weapons=[0,19,12,15,26,22,25,21,23,24];
+ assert.equal(api.crew.length,10);
+ assert.equal(new Set(weapons.map((_,i)=>api.likeness(i))).size,10);
+ weapons.forEach((id,i)=>{
+  api.chooseCrew(i);assert.equal(profile.hero,i);assert.equal(profile.weapon,id);
+  const run={hero:i,arm:{id},hp:100,max:100,energy:0,shield:0,reach:0};
+  api.crewBonus(run);
+  assert.equal(run.max,i===3?125:100);assert.equal(run.hp,run.max);
+  assert.equal(run.shield,i===0?1:0);assert.equal(run.reach,i===4?16:0);assert.equal(run.energy,i===5?3:0)
+ });
+ assert.equal(writes,10);assert.equal(api.crewIndex(undefined),0);assert.equal(api.crewIndex(99),0)
 });
