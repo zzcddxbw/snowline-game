@@ -1665,14 +1665,116 @@ function deflectHit(){
  }
  return true
 }
+// Advance in turns so attack-speed changes never teleport the sword.
+function coinOrbit(slot,dt,group){
+ const before=slot.turn??-.01;
+ const period=Math.max(.24,g.rate/(g.rush>0?1.5:1));
+ slot.turn=(before+dt/period)%1;
+ slot.interval=period;
+ g.fire=(1-slot.turn)*period;
+ const end=before+dt/period;
+ for(let half=Math.floor(before*2)+1;half<=end*2;half++){
+  const dir=half%2?-1:1;
+  const radius=reach();
+  const targets=group.filter(e=>e.hp>0&&e.f===g.f&&!e.climb&&abs(e.x-g.x)<=radius&&
+   (g.spec||(e.x>=g.x?1:-1)===dir));
+  if(!targets.length)continue;
+  g.shots++;g.lastShot=g.t;
+  const lv=levelOf(19),base=g.damage*(1+g.charge*Math.min(5,g.energy))*(g.shots%4===0?1+g.crit:1);
+  for(const e of targets){
+   const gold=Math.random()<(lv>=6?.12:lv>=3?.03:0);
+   const n=base*(gold?2:1)*(abs(e.x-g.x)<100?1+g.point:1);
+   hit(e,n);
+   if(g.hero===1)hit(e,n*.5);
+   if(g.burn)e.burning=2;
+   e.coins=e.coinUntil>g.t?Math.min(5,e.coins+1):1;e.coinUntil=g.t+3;
+   burst(e.x,e.f,gold?'#fffde2':'#ffd056',gold?32:15)
+  }
+  tone(880,.08,.024,1450,'triangle');castLink(targets[0])
+ }
+}
+function paintOrbit(front){
+ const slot=g.arm.id===19?g:sideTeam().find(s=>s.id===19);
+ if(!slot||g.climb)return;
+ const r=relicReach(arms[19])+g.reach,angle=(slot.turn??-.01)*Math.PI*2;
+ const twin=slot===g?g.spec:slot.level>=3;
+ ctx.save();ctx.translate(g.x,floor(g.f)-19);
+ for(let k=0;k<(twin?2:1);k++){
+  const a=angle+k*Math.PI,x=r*Math.cos(a),y=29*Math.sin(a);
+  if((y>=0)!==front)continue;
+  ctx.save();
+  for(let i=0;i<16;i++){
+   const b=a-i*.085;
+   ctx.globalAlpha=.72*(1-i/16);
+   ctx.strokeStyle=i<4?'#fff8aa':'#ff9827';ctx.lineWidth=3.6-i*.2;
+   ctx.beginPath();ctx.ellipse(0,0,r,29,0,b-.09,b);ctx.stroke();
+   if(i%4===2)disc((r-5)*Math.cos(b),25*Math.sin(b),1.4,'#fff4a4')
+  }
+  ctx.globalAlpha=1;glow(x,y,13,'#ffc52788');
+  ctx.translate(x,y);ctx.rotate(Math.atan2(y,x));
+  // The diagonal icon points from the red knot to the outermost coin.
+  const size=Math.min(51,Math.hypot(x,y)*.83);
+  ctx.rotate(-.84);paintIcon('arm19',-size*.87,-size*.88,size,size);
+  ctx.restore()
+ }
+ ctx.restore()
+}
+function edgeDistance(q){
+ return q.r*(1-Math.pow(1-Math.min(1,Math.max(0,q.t)/.115),2))
+}
+function cutTick(q,dt){
+ const from=edgeDistance(q);q.t+=dt;
+ if(q.t<0||q.t-dt>=.115||q.f!==g.f)return;
+ const to=edgeDistance(q);
+ for(const e of g.foes){
+  const d=(e.x-q.x)*q.d;
+  if(e.hp<=0||e.climb||e.f!==q.f||d<0||d>q.r||d<from-8||d>to+8||
+     q.struck.has(e)||!shared(q.f,q.x,e.x))continue;
+  q.struck.add(e);
+  hit(e,q.damage*(1+(d<100?g.point:0)));
+  if(g.burn)e.burning=2;
+  if(g.splash&&e!==q.prime&&abs(e.x-q.prime.x)<=65)hit(e,q.damage*g.splash);
+  burst(e.x,e.f,q.c,q.heavy?24:12);
+  if(!q.echo&&q.struck.size===1&&q.heavy&&q.spec)heal(4);
+  if(e.hp<=0||q.echo)continue;
+  const gate=g.doors[e.f],space=gate.hp>0&&(gate.x-e.x)*q.d>0?Math.max(0,abs(gate.x-e.x)-14):999;
+  e.x=blocked(e.f,e.x,e.x+q.d*Math.min(space,e.elite?1.44:6),15);
+  e.stun=Math.max(e.stun,e.elite?.042:.14)
+ }
+}
+function crescent(q){
+ if(q.t<=0)return;
+ const t=q.t/.26,x=edgeDistance(q),h=(q.heavy?38:29)*Math.min(1,.45+t*3);
+ ctx.save();ctx.translate(q.x,q.y);ctx.scale(q.d,q.reverse?-1:1);
+ ctx.globalAlpha=Math.min(1,(1-t)*1.5)*(q.echo?.75:1);
+ const fade=ctx.createLinearGradient(0,0,x+1,0);
+ fade.addColorStop(0,'transparent');fade.addColorStop(1,q.c+'88');
+ ctx.beginPath();ctx.moveTo(0,5);ctx.lineTo(x*.48,-h);ctx.quadraticCurveTo(x*1.52,0,x*.48,h);ctx.fillStyle=fade;ctx.fill();
+ for(const [width,color] of [[q.heavy?19:13,q.c+'77'],[8,q.c],[3,'#fffef6']]){
+  ctx.beginPath();ctx.moveTo(x*.48,-h);
+  ctx.quadraticCurveTo(x*1.52,0,x*.48,h);
+  ctx.quadraticCurveTo(x*1.52-width*2,0,x*.48,-h);
+  ctx.fillStyle=color;ctx.fill()
+ }
+ for(let i=0;i<7;i++){
+  const v=i/3-1;
+  disc(x*(.9-.37*v*v)-t*(9+i),v*h*(.7+t),i%2?1:1.6,i%2?q.c:'#fff')
+ }
+ ctx.restore()
+}
 function bladeAttack(group){
  const a=g.arm,id=a.id,prime=group[0];if(abs(g.x-prime.x)>reach())return;
  g.shots++;g.dir=Math.sign(prime.x-g.x)||g.dir;g.kick=.18;
  let third=id===12&&g.shots%3===0,rad=reach()+(third&&g.spec?35:0);
  let damage=g.damage*(1+g.charge*Math.min(g.energy,5))*(g.crit&&g.shots%4===0?1+g.crit:1)*(third?2:1);
- g.fire=g.rate/(g.rush>0?1.5:1);g.cuts.push({x:g.x,y:floor(g.f)-17,r:rad,d:g.dir,t:0,c:a.col,id});
- if(g.hero===2&&id===12){g.cuts.push({x:g.x,y:floor(g.f)-20,r:rad*.82,d:g.dir,t:0,c:'#fff6bc',id});damage*=1.35}
- if(third&&g.spec)heal(4);
+ g.fire=g.rate/(g.rush>0?1.5:1);
+ if(id===12){
+  const wave={x:g.x,y:floor(g.f)-18,f:g.f,r:rad,d:g.dir,t:0,c:third?'#ffc353':'#56ffed',id,damage,heavy:third,spec:g.spec,reverse:g.shots%2===0,prime};
+  g.cuts.push({...wave,struck:new Set()});
+  if(g.hero===2)g.cuts.push({...wave,t:-.075,c:'#e8acff',echo:true,reverse:!wave.reverse,damage:damage*.35,struck:new Set()});
+  tone(third?560:790,.13,.043,third?60:135,'triangle');return
+ }
+ g.cuts.push({x:g.x,y:floor(g.f)-17,r:rad,d:g.dir,t:0,c:a.col,id});
  for(let e of group){
   let dx=abs(e.x-g.x),side=Math.sign(e.x-g.x)||g.dir;
   if(dx>rad||e.hp<=0||e.f!==g.f)continue;
@@ -1690,7 +1792,9 @@ function bladeAttack(group){
  tone(id===13?145:420,.115,.042,id===13?42:95,'triangle')
 }
 function slashArt(){
+ paintOrbit(false);
  for(let q of g.cuts){
+  if(q.id===12){if(q.f===g.f)crescent(q);continue}
   let t=q.t/.26;ctx.save();ctx.globalAlpha=Math.max(0,1-t);
   for(let sign of [1,-1]){
    for(let j=0;j<28;j++){
@@ -1714,7 +1818,8 @@ function tactics(){
  ...(g.side?[[ 'time','合鸣','共鸣所需蓄力减少 1 格',()=>g.linkSpeed=(g.linkSpeed||0)+1],['bolt','灵潮','共鸣伤害提高 25 个百分点',()=>g.linkBonus=(g.linkBonus||0)+.25],['aim','扩阵','共鸣范围增加 20',()=>g.linkRadius=(g.linkRadius||0)+20]]:[]),
  ['aim','收割协议','对生命低于 30% 的敌人额外造成 50% 伤害',()=>g.finisher+=.5]
  ];
- if(g.blade)cards.push(['shield','镜面护手','格挡恢复速度提高 35%，反击伤害 +26',()=>g.deflect++],['aim','加长握柄','近战攻击范围 +22',()=>g.reach+=22]);
+ if(g.arm.id===19)cards.push(['aim','剑阵扩展','绕身半径增加 12',()=>g.reach+=12]);
+ else if(g.blade)cards.push(['shield','镜面护手','格挡恢复速度提高 35%，反击伤害 +26',()=>g.deflect++],['aim','加长握柄','近战攻击范围 +22',()=>g.reach+=22]);
  else cards.push(['aim','穿层校准','跨层伤害系数提高 30 个百分点',()=>g.cross+=.30],['aim','远视镜','武器射程 +65',()=>g.reach+=65]);
  return cards
 }
@@ -1754,10 +1859,10 @@ function arsenalPage(origin='loadout',at=null){
 function inspectArt(id,origin,at,engrave=false){
  const a=arms[id],lv=levelOf(id),owned=unlocked(id),cost=owned?artCost(id):forgeCosts[id-16],m=mastery(id);
  const back=()=>arsenalPage(origin,at),refresh=()=>inspectArt(id,origin,at,engrave);
- const perks=({19:[[3,'铜钱','射程 +15，暴击率 +3%'],[6,'剑穗','间隔 −8%，暴击率升至 12%'],[10,'赤玉','基础伤害 +10%']],
+ const perks=({19:[[3,'铜钱','绕身半径 +15，暴击率 +3%'],[6,'剑穗','间隔 −8%，暴击率升至 12%'],[10,'赤玉','基础伤害 +10%']],
  23:[[3,'木芯','弹跳 +1'],[6,'灵枝','累计弹跳 +2'],[10,'寒玉','累计弹跳 +3，50% 冰冻 2 秒']],
  25:[[3,'雷纹','范围 +20%'],[6,'雷芯','麻痹率升至 20%'],[10,'雷印','麻痹率升至 40%，每道雷有 25% 概率原地重击一次']]})[id]||[[3,'冰晶','射程 +15'],[6,'怀表','攻击间隔 −8%'],[10,'赤玉','基础伤害 +10%']];
- const stats=[['伤害',+(powerOf(a)*(1+.04*m)).toFixed(1)],['间隔',+(artRate(a)*(1-.02*m)).toFixed(2)+'s'],['射程',artRange(a)]];
+ const stats=[['伤害',+(powerOf(a)*(1+.04*m)).toFixed(1)],[id===19?'每圈':'间隔',+(artRate(a)*(1-.02*m)).toFixed(2)+'s'],[id===19?'半径':'射程',artRange(a)]];
  let html='<div class="artHero">'+artTile(a)+'<div><b style="color:'+colors[elements(id)]+'">'+schools[elements(id)]+'系 · '+a.type+'　精通 '+m+'</b>'+stats.map(([k,v])=>'<div>'+k+'<strong>'+v+'</strong></div>').join('')+'</div></div><p>'+a.desc+'</p>'+
  relicShelf(id)+'<div class="rack"><button id="perks" class="'+(!engrave?'on':'')+'">强化</button><button id="etch" class="'+(engrave?'on':'')+'">铭刻</button></div>';
  let opts=[];
@@ -2467,7 +2572,7 @@ function sideShot(dt,group){
  for(const s of g.reserves||[])fireSide(s,dt,group)
 }
 function fireSide(s,dt,group){
- if(!s||g.climb||(s.fire-=dt)>0)return;
+ if(!s||g.climb||(s.id!==19&&(s.fire-=dt)>0))return;
  let a=arms[s.id],lv=mastery(a.id),old={};
  for(let k of ['arm','fire','shots','damage','rate','lastShot','spin','blade','spec','kick','dir'])old[k]=g[k];
  try{
@@ -2475,7 +2580,8 @@ function fireSide(s,dt,group){
    damage:powerOf(a)*(.55+.15*s.level)*(1+.04*lv)*old.damage/powerOf(old.arm)/(1+.04*mastery(old.arm.id)),
    rate:artRate(a)*(1-.02*lv)*old.rate/artRate(old.arm)/(1-.02*mastery(old.arm.id))});
   let alive=group.filter(e=>e.hp>0).sort((a,b)=>abs(a.x-g.x)-abs(b.x-g.x));
-  if(alive.length&&abs(alive[0].x-g.x)<=reach())shoot(alive);else shootElsewhere();
+  if(s.id===19)coinOrbit(s,dt,alive);
+  else if(alive.length&&abs(alive[0].x-g.x)<=reach())shoot(alive);else shootElsewhere();
   if(g.fire>0)s.interval=g.fire;
   for(let k of ['fire','shots','spin','lastShot'])s[k]=g[k]
  }finally{Object.assign(g,old)}
@@ -2670,7 +2776,7 @@ function playerBar(x,y){
  box(x-19,y-42,38,6,'#07132a');box(x-18,y-41,36,4,'#662f40');box(x-18,y-41,36*r,4,r>.55?'#6cf3ab':r>.25?'#ffb652':'#ff6056')
 }
 function secondaryArt(x,y){
- if(!g.side||g.climb)return;
+ if(!g.side||g.climb||g.side.id===19)return;
  let a=arms[g.side.id],firing=g.t-g.side.lastShot<.13;
  ctx.save();ctx.translate(round(x-26*g.dir),round(y-26+2*Math.sin(clock*3)));ctx.scale(g.dir,1);
  if(firing)glow(2,0,17,a.col+'9f');
@@ -2920,7 +3026,7 @@ function linkHUD(){
 
 const crew=[
  ['小男孩',0,'#779cb0','轻装 · 开局多 1 层护盾'],
- ['道长',19,'#df952c','双剑 · 金钱剑追加一次半伤追击'],
+ ['道长',19,'#df952c','叠劲 · 金钱剑追加一次半伤追击'],
  ['小哥',12,'#3e5274','追斩 · 斩妖刀追加一道 35% 伤害的刀光'],
  ['达摩',15,'#b43d37','静心 · 初始生命 +25'],
  ['艾达',26,'#c22849','精准 · 霰弹枪射程 +16'],
@@ -2978,8 +3084,8 @@ profile.hero=crewIndex(profile.hero);
 // Explicit save IDs stay stable even when the display order changes.
 const catalog=[
  [0,'手枪','点射','#ffc071',16,.45,263,'均衡','稳定点射，适合第一次搜救。','四重奏','每两次射击追加四颗各 35% 伤害的子弹。'],
- [19,'金钱剑','飞剑','#ffce65',31,.83,1600,'易伤','命中叠加易伤，每层使后续伤害提高 6%，最多 5 层。再次命中刷新 3 秒持续时间。','连钱','同时刺向第二个目标。'],
- [12,'斩妖刀','近战','#6ef3d8',21,.26,69,'连斩','快速环斩，每第三击造成双倍伤害。','掠影','第三击再扩大 35 范围，并恢复 4 生命。'],
+ [19,'金钱剑','环绕','#ffce65',31,.83,62,'易伤','一把金钱剑常驻绕身，扫过同层敌人叠加易伤，每层增伤 6%，最多 5 层，持续 3 秒。','连钱','增加一把对向环绕的金钱剑。'],
+ [12,'斩妖刀','近战','#6ef3d8',21,.26,69,'连斩','向前挥出弧形刀光，斩透沿途敌人，每第三击造成双倍伤害。','掠影','第三击再扩大 35 范围，并恢复 4 生命。'],
  [15,'昊天镜','反击','#ffc995',49,.73,80,'反击','格挡更频繁，成功格挡会震伤同层近敌。','铁壁','格挡冷却降至 2 秒，反击伤害翻倍。'],
  [26,'霰弹枪','散射','#ffb44b',26,.87,145,'近战','近距离追加 80% 伤害，向前方两名旁敌散射。','扩散弹仓','散射可额外击中两名敌人。'],
  [22,'录像带','回放','#a89dfb',24,.81,283,'复制','每三击重放上一次攻击，追加两次等额伤害。','倒带','每两击触发一次回放。'],
@@ -3745,7 +3851,8 @@ function damagePop(e,n){
 function burst(x,f,color,r=26){
  g.fx.push({x,y:floor(f)-15,burst:true,color,r,ttl:.32})
 }
-function shoot(group){if(g.blade){bladeAttack(group);castLink(group[0]);return}
+function shoot(group){if(g.arm.id===19)return;
+ if(g.blade){bladeAttack(group);castLink(group[0]);return}
  const a=g.arm,id=a.id,main=group[0],dir=main.x>g.x?1:-1,range=reach(),cross=main.f!==g.f;if(cross)g.echoShots++;
  if(abs(main.x-g.x)>range)return;
  g.dir=dir;g.shots++;g.kick=.14;
@@ -3775,13 +3882,6 @@ function shoot(group){if(g.blade){bladeAttack(group);castLink(group[0]);return}
  for(let off of [-6,6])beam(from,main.x,off);
  for(const e of ahead.filter(e=>e!==main&&e.f===main.f).slice(0,g.spec?4:2)){beam(from,e.x,3);strike(e,.7)}
  break}
- case 19:{
- if(g.hero===1){beam(from,main.x,-7);strike(main,.5)}
- const targets=[main,...(g.spec?group.filter(e=>e!==main&&targetRange(e)<=range).slice(0,1):[])];
- for(let e of targets){let lv=levelOf(id),gold=Math.random()<(lv>=6?.12:lv>=3?.03:0);
- strike(e,gold?2:1);e.coins=e.coinUntil>g.t?Math.min(5,e.coins+1):1;e.coinUntil=g.t+3;
- g.fx.push({x:g.x,y:floor(g.f)-24,to:e.x,ty:floor(e.f)-16,col:a.col,ttl:.22,wide:gold});
- burst(e.x,e.f,a.col,gold?38:18)}break}
  case 20: for(const e of group.filter(e=>targetRange(e)<=range).slice(0,g.spec?5:3)){
   if(e!==main)strike(e);e.armor=Math.max(0,(e.armor||0)-1);if(g.spec)e.chill=2;burst(e.x,e.f,a.col,24)
  }break;
@@ -3897,7 +3997,7 @@ function tickRelics(dt){
 }
 function statusTick(dt){
  tickRelics(dt);
- g.block=Math.max(0,g.block-dt);for(let q of g.cuts)q.t+=dt;g.cuts=g.cuts.filter(q=>q.t<.26);g.kick-=dt;g.shieldFlash-=dt;
+ g.block=Math.max(0,g.block-dt);for(let q of g.cuts){if(q.id===12)cutTick(q,dt);else q.t+=dt}g.cuts=g.cuts.filter(q=>q.t<.26);g.kick-=dt;g.shieldFlash-=dt;
  for(let disc of g.discs){
  let limit=Math.min(.8,disc.t+dt);
  while(disc.t<limit){
@@ -3940,7 +4040,7 @@ function battle(dt){
  statusTick(dt);assist(dt);pressure(dt);g.hurt-=dt;g.fire-=dt;g.pulse-=dt;
  let closeBy=g.foes.filter(e=>canTargetEnemy(e)&&e.hp>0&&e.f===g.f&&!e.climb&&(e.seen||abs(e.x-g.x)<90)).sort((a,b)=>abs(a.x-g.x)-abs(b.x-g.x));
  if(g.pulse<=0){g.pulse=3;heal(g.regen);if(g.arc)for(let e of closeBy){hit(e,g.arc*19);e.stun=Math.max(e.stun,.35);g.fx.push({x:e.x,y:floor(e.f),arc:true,ttl:.2})}}
- if(g.fire<=0&&!g.climb){
+ if(g.arm.id===19){if(!g.climb)coinOrbit(g,dt,closeBy)}else if(g.fire<=0&&!g.climb){
  let alive=closeBy.filter(e=>e.hp>0);if(alive.length&&abs(alive[0].x-g.x)<=reach())shoot(alive);else shootElsewhere()
  }
  sideShot(dt,closeBy);g.foes=g.foes.filter(e=>e.hp>0);
@@ -4276,7 +4376,7 @@ function rescuer(x,y){
  if(!g.climb){
  let recoil=Math.max(0,g.kick/.14)*4;
  ctx.save();ctx.translate(-6-recoil,-26);ctx.scale(.52,.52);
- paintIcon('arm'+g.arm.id,-9,-34,66,66);ctx.restore();
+ if(g.arm.id!==19)paintIcon('arm'+g.arm.id,-9,-34,66,66);ctx.restore();
  box(-9,-22,10,9,black);box(-8,-21,8,5,'#f76b2b');box(-8,-21,3,5,'#ffe2aa');box(-2,-19,6,5,'#304562');
  box(9-recoil,-18,6,4,'#657f8b')
  }else{
@@ -4439,7 +4539,7 @@ function draw(){
  for(let j=0;j<5;j++){let a=j*1.257+d.t*28;box(d.x+Math.cos(a)*7-1,y+Math.sin(a)*7-1,3,3,'#efffd9')}
  }
  let x=g.x,y=floor(g.f)+(g.climb?(g.f-g.climb.to)*96*g.climb.time/.57:0);
- anchorActor(x,y);secondaryArt(x,y);rescuer(x,y);playerBar(x,y);ctx.restore();droneArt(x,y);showPower();
+ anchorActor(x,y);secondaryArt(x,y);rescuer(x,y);playerBar(x,y);ctx.restore();paintOrbit(true);droneArt(x,y);showPower();
  const markerY=y+(37*(1-rescueActorScale));
  let pr=interact?(interact.o.coin&&!interact.o.open?interact.o.deposit/interact.o.cost:interact.t/interact.len):g.unlock?g.unlockT/.72:0;
  if(pr){box(x-25,markerY-51,50,8,'#071127');box(x-23,markerY-49,46*pr,4,'#ffc356')}
@@ -4638,7 +4738,7 @@ function scoutArt(x,y){
  ctx.fillStyle=tags[g.tag].c;ctx.beginPath();ctx.arc(-8,-14,2,0,Math.PI*2);ctx.fill();
  if(!g.climb){
   ctx.save();ctx.translate(8-Math.max(0,g.kick/.14)*3,-15+hop);if(g.blade)ctx.rotate(g.kick>0?.75-g.kick*9:-.32);ctx.scale(.38,.38);
-  paintIcon('arm'+g.arm.id,-9,-34,66,66);
+  if(g.arm.id!==19)paintIcon('arm'+g.arm.id,-9,-34,66,66);
   ctx.restore()
  }
  ctx.restore()

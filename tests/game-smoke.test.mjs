@@ -696,3 +696,42 @@ test('collection badges reflect the fragment threshold, cap and lock state',()=>
  assert.match(tile(0,59,false),/locked.*59\/60/);
  assert.doesNotMatch(tile(20,100),/fragmentMark|class="rise"/);
 });
+
+function bladeFixture(id){
+ const src=scripts[0][1],noop=()=>{};
+ const g={x:100,f:0,t:1,arm:{id},hero:0,damage:20,rate:1,shots:0,charge:0,crit:0,energy:0,point:0,cuts:[],foes:[],doors:[{hp:0}]};
+ const api=new Script(src.slice(src.indexOf('function coinOrbit('),src.indexOf('function slashArt('))+';({coinOrbit,bladeAttack,cutTick})')
+ .runInNewContext({g,abs:Math.abs,levelOf:()=>1,reach:()=>62,hit:(e,n)=>e.hp-=n,castLink:noop,burst:noop,tone:noop,heal:noop,floor:()=>100,shared:()=>true,blocked:(f,x,to)=>to});
+ const enemy=(x,f=0)=>({x,f,hp:100,stun:0});
+ g.foes=[enemy(140),enemy(60),enemy(170),enemy(135,1)];
+ return {g,...api,hp:()=>g.foes.map(e=>e.hp)}
+}
+
+test('coin sword keeps orbiting without targets and strikes only on the matching half turn',()=>{
+ const {g,coinOrbit,hp}=bladeFixture(19);
+ coinOrbit(g,.1,[]);
+ assert.ok(g.turn>0);
+ coinOrbit(g,.3,g.foes);
+ assert.deepEqual(hp(),[100,100,100,100]);
+ coinOrbit(g,.12,g.foes);
+ assert.deepEqual(hp(),[100,80,100,100]);
+ coinOrbit(g,.5,g.foes);
+ assert.deepEqual(hp(),[80,80,100,100]);
+ g.spec=true;
+ coinOrbit(g,.5,g.foes);
+ assert.deepEqual(hp(),[60,60,100,100]);
+ assert.equal(g.foes[0].coins,2)
+});
+
+test('forward slash sweeps once, respects floors and delays the hero follow-up',()=>{
+ const {g,bladeAttack,cutTick,hp}=bladeFixture(12);
+ g.hero=2;g.shots=2;g.spec=true;
+ bladeAttack(g.foes);
+ const tick=dt=>g.cuts.forEach(q=>cutTick(q,dt));
+ tick(.01);assert.deepEqual(hp(),[100,100,100,100]);
+ tick(.05);assert.deepEqual(hp(),[60,100,60,100]);
+ tick(.06);tick(.06);tick(.04);
+ assert.deepEqual(hp(),[46,100,46,100]);
+ g.cuts=[];g.hero=0;bladeAttack([g.foes[1]]);tick(.1);
+ assert.deepEqual(hp(),[46,80,46,100])
+});
