@@ -773,7 +773,18 @@ main{--rail:48px;--wallet:44px}
 #home[data-view="locked"] .scoutPortrait{filter:brightness(.25);opacity:.8}
 #home[data-view="locked"] #play{filter:grayscale(1);opacity:1}
 #home[data-view="locked"] #lockNote{display:block;position:absolute;left:13%;right:13%;top:46%;padding:6px;background:#140e10cc;color:white;text-align:center;pointer-events:none}
-</style></head><body>
+
+#home #chapterInfo{background:#27457b;border:2px solid #110f10;border-radius:50%;font:bold 17px Georgia;color:white;min-height:0;width:25px;height:25px;padding:0;vertical-align:middle}
+#chapterGuide{width:min(78vw,52vh,430px);padding:0;overflow:visible;border:3px solid #49493f;background:#33342a;color:white;container-type:inline-size}
+#chapterGuide::backdrop{background:#000b}
+#chapterGuide h2{margin:-10% auto 2%;background:var(--grain),#bfa061;width:94%;padding:5% 0;font-size:6cqw;text-align:center;clip-path:polygon(0 11%,12% 20%,12% 0,50% 16%,88% 0,88% 20%,100% 11%,96% 50%,100% 90%,50% 100%,0 90%,4% 50%);text-shadow:1px 2px 2px black}
+#chapterGuide nav{display:flex;width:80%;margin:auto}
+#chapterGuide nav button{width:50%;color:#aaa68b;background:#191a11;padding:1%;border-radius:3px;min-height:0;font-size:5.5cqw;letter-spacing:.15em}
+#chapterGuide nav button[aria-pressed=true]{color:white;background:#5d7049;border-color:#bccea8}
+#cards{list-style:none;margin:2% 3% 4%;background:#201f18;height:104cqw;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;padding:1.7%;scrollbar-width:none}
+#cards li{aspect-ratio:379/84;background-size:100% 100%;margin-bottom:3%;touch-action:pan-y}
+#guideClose{position:absolute;left:44%;top:103%;border-radius:50%;width:12%;aspect-ratio:1;padding:0;min-height:0;background:#35342a;color:#ed493e;border:2px solid #a79a77;font-size:8cqw;line-height:1}
+</style><link rel="stylesheet" href="chapter-cards.css"></head><body>
 <div id="intro" role="status"><div>
 <section><h1><em>雪线</em>失联</h1>
 <svg viewBox="0 0 240 132"><defs><g id="spider" stroke="#444" fill="#161616" stroke-width="2"><path d="M-16 11L-10 -4L0 0L10 -4L16 11M-11 14L-6 0H6L11 14M-5 16V0H5V16" fill="none"/><ellipse rx="7" ry="9"/></g></defs>
@@ -783,11 +794,12 @@ main{--rail:48px;--wallet:44px}
 <section class="calendar"><strong>距离诡异世界降临还有：</strong><b>269<br>天</b></section>
 </div></div>
 <main>
+<dialog id="chapterGuide" aria-labelledby="guideTitle"><h2 id="guideTitle"></h2><nav><button id="dropsTab">掉落</button><button id="foesTab">敌人</button></nav><ul id="cards"></ul><button id="guideClose" aria-label="关闭">✕</button></dialog>
 <canvas id="art"></canvas>
 <section class="full" id="home">
 <div class="wallet"><button class="icon" id="sound" aria-label="音效"></button><span><i class="cash"></i><output id="money"></output></span><span><i class="gem"></i><output id="gems"></output></span><span><i class="nut"></i><output id="tools"></output></span></div>
 <div id="expedition">
-<div class="heading"><small id="roundNo"></small><strong id="stationName"></strong></div>
+<div class="heading"><small id="roundNo"></small><strong id="stationName"></strong><button id="chapterInfo" aria-label="章节信息">i</button></div>
 <div class="portrait">
 <svg viewBox="0 0 340 388" role="img" aria-label="北岭搜救员">
 <defs>
@@ -3786,11 +3798,11 @@ function browseStation(pick){
  const last=profile.frontier||1;
  if(pick<=last){showStation(pick);return}
  // Never pass a locked selection to gameplay or persistence.
- if(pick>3)return;
+ if(pick>4)return;
  $('home').setAttribute('data-view','locked');
  $('home').setAttribute('data-preview',pick);
- $('stationName').textContent=pick===2?'第二章 · 逃离寂静医院':'第三章 · 逃离大昌一中';
- $('prevSite').disabled=false;$('nextSite').disabled=pick===3;
+ $('stationName').textContent=['','','第二章 · 逃离寂静医院','第三章 · 逃离大昌一中','第四章 · 逃离幽灵古堡'][pick];
+ $('prevSite').disabled=false;$('nextSite').disabled=pick===4;
  $('play').disabled=true
 }
 function showStation(pick){
@@ -3802,12 +3814,34 @@ function showStation(pick){
  $('sky').firstElementChild.setAttribute('stop-color',site[2]);
  $('home').setAttribute('data-view',String(chapter));
  $('home').setAttribute('data-preview',chapter);
+ $('chapterInfo').hidden=chapter>4;
  $('play').disabled=false;
- $('prevSite').disabled=chapter===1;$('nextSite').disabled=chapter>=Math.max(last,3);
+ $('prevSite').disabled=chapter===1;$('nextSite').disabled=chapter>=Math.max(last,4);
  $('explore').innerHTML=surveyTrack(chapter);
  $('siteHint').textContent=site[7];
  $('play').textContent=savedTrail()?'接续行动':'战斗'
 }
+// V2 3–39.5 s. Display-only cards, never used to calculate loot or damage.
+const guideTitles=['逃离深山老宅','逃离寂静医院','逃离大昌一中','逃离幽灵古堡'];
+const guideNames=[
+ '蒲团 虫经 黑色披风 扭曲树根 护身符 腐败的供品水果 念珠 虫附木鱼','游魂 小蜘蛛 乌鸦',
+ '院长的钢笔 诊疗笔记 焦黑尸体 B超单 束缚衣 带血剪刀 停尸房编号牌','普通护士 老鼠精 护士长',
+ '秘密档案 禁忌之书 陈旧校服 电风扇叶片 少女的保温杯 不洁烧杯 染墨的橡皮擦 坏掉的书包 毕业班合照 永不停歇的黑板擦 盐汽水瓶','普通校霸 JK女孩 掉头JK 诡异电风扇',
+ '黏稠烈酒 恶魔符咒 腐烂肉 轮椅 渗血的雪茄 自画像 染血的婚戒 封印的八音盒 精巧手套','普通女仆 餐刀女仆 幽灵管家 超级小熊 女仆长'
+];
+function guideTab(tab){
+ const n=Number($('home').dataset.preview)-1, list=$('cards'),key=n*2+tab;
+ $('guideTitle').textContent=guideTitles[n];
+ $('dropsTab').setAttribute('aria-pressed',tab===0);
+ $('foesTab').setAttribute('aria-pressed',tab===1);
+ list.dataset.list=key;
+ list.innerHTML=guideNames[key].split(' ').map(name=>'<li aria-label="'+name+'"></li>').join('');
+ list.scrollTop=0
+}
+$('chapterInfo').onclick=()=>{guideTab(0);$('chapterGuide').showModal()};
+$('dropsTab').onclick=()=>guideTab(0);
+$('foesTab').onclick=()=>guideTab(1);
+$('guideClose').onclick=()=>$('chapterGuide').close();
 $('crewOpen').onclick=()=>crewMenu();
 $('prevSite').onclick=()=>browseStation(Number($('home').dataset.preview)-1);
 $('nextSite').onclick=()=>browseStation(Number($('home').dataset.preview)+1);

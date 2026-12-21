@@ -8,7 +8,7 @@ try {
   page.on('pageerror',e=>{errors.push(e.message);console.error(e)});
   await page.goto('http://127.0.0.1:8111/');
   const intro=page.locator('#intro');
-  const shot=name=>page.screenshot({path:'f002-'+name+'-'+width+'.png'});
+  const shot=name=>page.screenshot({path:'f003-'+name+'-'+width+'.png'});
   await intro.waitFor({state:'visible'});
   await shot('load');
   await page.waitForFunction(()=>getComputedStyle(document.querySelector('#intro .calendar')).opacity==='1');
@@ -33,6 +33,25 @@ try {
   assert.ok(await page.locator('#play').isEnabled());
   await page.evaluate(()=>{profile.frontier=1;showStation(1)});
   assert.deepEqual(errors,[]);
+  for(let n=1;n<=4;n++){
+   if(n>1)await clickHome('nextSite');
+   await clickHome('chapterInfo');
+   const list=page.locator('#cards');
+   assert.equal(await list.getAttribute('data-list'),String(2*n-2));
+   assert.ok(await page.locator('#cards li').evaluateAll(rows=>rows.every(r=>getComputedStyle(r).backgroundImage.startsWith('url'))));
+   await shot('drops'+n);
+   await list.hover();
+   await page.mouse.wheel(0,900);
+   await page.waitForFunction(()=>document.querySelector('#cards').scrollTop>0,null,{timeout:3000});
+   await shot('scroll'+n);
+   await clickHome('foesTab');
+   assert.equal(await list.getAttribute('data-list'),String(2*n-1));
+   assert.equal(await list.evaluate(e=>e.scrollTop),0);
+   await shot('foes'+n);
+   await clickHome('guideClose');
+  }
+  await page.evaluate(()=>showStation(1));
+  assert.deepEqual(errors,[]);
   const keys=['snow-7-v1','snow-echo-13','snowline-trail-17'];
   const legacy=await page.evaluate(keys=>{
    profile.tutorialDone=true; start();
@@ -43,7 +62,7 @@ try {
   },keys);
   const video=page.video();
   await page.close();
-  await video.saveAs('f002-'+width+'.webm');
+  await video.saveAs('f003-'+width+'.webm');
   const next=await browser.newPage({viewport:{width,height},isMobile:width<500,hasTouch:width<500});
   next.on('pageerror',e=>{errors.push(e.message);console.error(e)});
   await next.addInitScript(({keys,legacy})=>{
