@@ -61,8 +61,22 @@ try {
   await game.screenshot({path:'t00-seeded-'+width+'.png'});
   const clean=async()=>{
    assert.deepEqual(await snapshot(),initial);
-   assert.ok(await game.evaluate(keys=>localStorage.getItem('foreign')==='safe'&&keys.every(k=>
-    [k,'phase3:'+k+':previous','phase3:'+k+':damaged'].every(name=>localStorage.getItem(name)===null)),keys));
+   // Closing a page can save a fresh profile and rotate a clean backup.
+   const storage=await game.evaluate(()=>({...localStorage}));
+   assert.equal(storage.foreign,'safe');
+   for(const [i,k] of keys.entries()){
+    assert.equal(storage[k],undefined);
+    assert.equal(storage['phase3:'+k+':damaged'],undefined);
+    for(const suffix of ['',':previous']){
+     const raw=storage['phase3:'+k+suffix];
+     if(raw===undefined)continue;
+     console.log('reset check',width,k,suffix||'current');
+     if(i===2){assert.equal(raw,'');continue}
+     const record=JSON.parse(raw);
+     if(i===0)assert.deepEqual([record.bank.coins,record.bank.diamonds,record.hero],initial.slice(0,3));
+     else assert.equal(record.marks,initial[3]);
+    }
+   }
   };
   for(let n=0;n<2;n++){
    await Promise.all([game.waitForEvent('load'),game.evaluate(()=>resetTestProgress())]);
