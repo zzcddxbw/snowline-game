@@ -947,8 +947,18 @@ function scene(t){
  for(let i=0;i<29;i++){let f=(t*(.53+i%4*.21)+i*.31)%1;box(x+z*(Math.sin(i*43+f*4)*3*f-5*f),y-z*f*15,f<.2?2:1,f<.28?3:1,i%3?'#ff8f49':'#fff2aa')}
  for(let [u,v,s] of snow)box((u+W-(t*s*9)%W+Math.sin(t+v)*3)%W,(v+t*s*14)%H,s,s,s>1?'#e2f5ffac':'#d4e7ff80')
 }
+// Development branch: legacy slots are read-only, even on exit or clear.
+function readSlot(key){
+ const value=localStorage.getItem('phase3:'+key);
+ return value===null?localStorage.getItem(key):value
+}
+function writeSlot(key,value){
+ const slot='phase3:'+key;
+ localStorage.setItem(slot,value);
+ if(localStorage.getItem(slot)!==value)throw Error('checkpoint mismatch')
+}
 let profile={fund:0,armor:0,gun:0,boots:0,wins:0,mute:false};
-try{Object.assign(profile,JSON.parse(localStorage.getItem('snow-7-v1')||'{}'))}catch(ignored){}
+try{Object.assign(profile,JSON.parse(readSlot('snow-7-v1')||'{}'))}catch(ignored){}
 const NEED=9;
 const hues=['#67e6a7','#6bcaff','#dba1ff','#ffce66'];
 const rarity=['普通','精良','稀有','传说'];
@@ -1235,7 +1245,7 @@ function deliver(win,pay,summary){
 }
 
 let persistent=true,profileSaved=true,bookSaved=true;
-function saveRecord(key,value){let ok=false;try{localStorage.setItem(key,JSON.stringify(value));ok=true}catch{}if(key==='snow-7-v1')profileSaved=ok;else if(key==='snow-echo-13')bookSaved=ok;persistent=profileSaved&&bookSaved;return ok}
+function saveRecord(key,value){let ok=false;try{writeSlot(key,JSON.stringify(value));ok=true}catch{}if(key==='snow-7-v1')profileSaved=ok;else if(key==='snow-echo-13')bookSaved=ok;persistent=profileSaved&&bookSaved;return ok}
 function save(){return saveRecord('snow-7-v1',profile)}
 let audio,bgmClock=null,bgmGain=null,bgmStep=0;
 function stopBgm(){if(bgmClock!==null){clearInterval(bgmClock);bgmClock=null}if(bgmGain&&audio)try{bgmGain.gain.setTargetAtTime(0,audio.currentTime,.08)}catch(e){}}
@@ -2063,14 +2073,14 @@ function icefall(h){
 }
 
 const runKey='snowline-trail-17';
-function clearTrail(){try{localStorage.setItem(runKey,'')}catch(e){}}
+function clearTrail(){try{writeSlot(runKey,'')}catch(e){}}
 function remember(){
  if(!g||g.paid||g.hp<=0||!['run','pause','atlas','departure','pack','treasure'].includes(state))return false;
  try{
-  const d=Object.assign({},g,{weapon:g.arm.id,npc:g.rescuing?g.items.indexOf(g.rescuing):-1});
+  const d=Object.assign({},g,{weapon:g.arm.id,npc:-1});
   for(let k of 'carryText paths arm gunArt loot fx flits glints cuts discs pet rescuing unlock netMemo banner droneEnd'.split(' '))delete d[k];
   d.droneBeam=0;d.follow=false;
-  localStorage.setItem(runKey,JSON.stringify(d));
+  writeSlot(runKey,JSON.stringify(d));
   g.autoTime=g.t+15;return true
  }catch(e){g.autoTime=g.t+30;toast('行动进度保存失败 · 请勿关闭游戏，稍后重试');return false}
 }
@@ -2094,7 +2104,7 @@ function migrateTrail(d){
 }
 function savedTrail(){
  try{
-  const d=JSON.parse(localStorage.getItem(runKey)||'null');
+  const d=JSON.parse(readSlot(runKey)||'null');
   if(d&&(arms[d.weapon]||retired[d.weapon]!=null)&&tags[d.tag]&&d.hp>0&&!d.paid&&!d.watch&&Array.isArray(d.items)&&Array.isArray(d.foes))return migrateTrail(d)
  }catch(e){}
  return null
@@ -2111,7 +2121,7 @@ function resumeTrail(){
   g.linkSpeed=Math.min(3,g.pack||0);
   for(const k of ['posts','net','netCD','netCount','netPower','barkTime','cool'])delete g[k]
  }
- if(!d.level)g.level=0;syncPlot();afterLoad();restorePack(d);chapter=g.level;g.autoTime=g.t+15;g.rescuing=g.items[d.npc]||null;
+ if(!d.level)g.level=0;syncPlot();afterLoad();restorePack(d);chapter=g.level;g.autoTime=g.t+15;g.rescuing=null;
  g.pet=g.items.find(o=>o.kind==='pup')||null;
  g.move=0;target=interact=null;resize();camera(true);updateUI();draw();
  if(atStation()&&boardingTime()===0)departure();
@@ -2186,9 +2196,8 @@ function advance(){
 function payName(d){return d.coin?'门币':'电芯'}
 function purse(d){return d.coin?g.gold:g.energy}
 function objective(){
- let d=g.doors[g.f],p=g.rescuing;
+ 
  if(g.ops)return rescueClock();
- if(p&&p.f===g.f)return insideCircle(p)?'保护 '+Math.ceil(p.duration-p.progress)+' 秒':'回到绿区';
  if(interact&&interact.o.kind!=='door')return lootLabel(interact.o);
  return roomHint()
 }
@@ -2536,7 +2545,7 @@ function walkRescue(dt){
   }else{g.move=x===g.x?0:dir;g.x=x}
  }
  let o=near();
- if(!dir&&!interact&&!target&&o&&!['up','down'].includes(o.kind)&&(o.kind!=='door'||o.open||purse(o)>=due(o))&&(o.kind!=='cable'||g.rescue===2))use(o);
+ if(!dir&&!interact&&!target&&o&&!['npc','up','down'].includes(o.kind)&&(o.kind!=='door'||o.open||purse(o)>=due(o))&&(o.kind!=='cable'||g.rescue===2))use(o);
  if(interact){
   let z=interact;
   if(z.o===d)doorPayment(d,dt);
@@ -2807,7 +2816,7 @@ function missionInit(){initTrail();
  Object.assign(g,{searches:0,deep:0,rescuing:null,plating:0,modded:0,dirSeed:0});
  for(let o of g.items){
   if(o.kind==='box'){o.hits=0;o.auto=true}
-  if(o.kind==='npc'){o.progress=0;o.duration=o.f===1?9:12}
+
  }
  toast('每层搜空首箱得 1 电池 · 左上查看背包');notice=5
 }
@@ -2854,31 +2863,8 @@ function searchLoot(o){
  trailLoot(o,ix);
  if(o.done&&o.bonus&&o.bonus!=='coin')supply(o.bonus,o.x,o.f,o.bonus==='shard'?3:1)
 }
-function protection(o){
- if(o.done||g.rescuing===o)return;
- g.rescuing=o;g.frostNext=g.t+3;
- if(o.progress===0){
-  g.reinforce=Math.min(6,g.reinforce+2);
-  toast('留在绿区保护队员 · 可以移动和攻击')
- }
-}
-function insideCircle(o){return o.f===g.f&&!g.climb&&shared(g.f,g.x,o.x)&&abs(g.x-o.x)<=117}
 function missionTick(dt){
  for(let o of g.items)if(o.kind==='box'&&!o.done&&!o.auto&&(o.f!==g.f||abs(g.x-o.x)>53))o.auto=true;
- const p=g.rescuing;
- if(!p||!insideCircle(p))return;
- p.progress+=dt;
- if(p.progress>=p.duration){
-  g.rescuing=null;
-  let current=interact;complete(p);if(current&&current.o!==p)interact=current
- }
-}
-function rescueZone(o){
- const x=o.x,y=floor(o.f),n=o.progress/o.duration,c=insideCircle(o)?'#75ffd0':'#ffc67d';
- shade(x-117,y-48,234,46,'#54ffc700','#52ecac49');
- for(const a of [-117,115]){box(x+a,y-37,2,36,c);box(x+a-3,y-38,8,3,c)}
- box(x-117,y-4,234,3,'#071621');box(x-117,y-4,234*n,3,c);
- label((insideCircle(o)?'守护 ':'回到绿区 ')+Math.ceil(o.duration-o.progress)+'s',x,y-65,c,11)
 }
 // Select a blind approach beyond the current view AND the camera's follow destination.
 // On very wide displays the enemies cross the outer boundary instead of spawning inside the room.
@@ -2924,8 +2910,7 @@ function incoming(dt){
    g.frost=null;tone(180,.18,.05,84)
   }
  }
- const task=g.rescuing&&insideCircle(g.rescuing);
- if(!g.frost&&(task||g.ops)&&g.t>=(g.frostNext||0)){
+ if(!g.frost&&g.ops&&g.t>=(g.frostNext||0)){
   g.frost={x:g.x,f:g.f,left:2.5};
   g.frostNext=g.t+(g.ops?(g.stage===0?9:14)*(g.storm?.8:1):(g.storm?7.5:10.5));tone(670,.16,.04,250);
  }
@@ -3411,7 +3396,7 @@ const tags=[
 ];
 let book={tag:0,storm:false,fastest:[0,0],marks:0,best:0};
 try{
- const v=JSON.parse(localStorage.getItem('snow-echo-13')||'{}');
+ const v=JSON.parse(readSlot('snow-echo-13')||'{}');
  if(v&&Array.isArray(v.fastest)&&v.fastest.length===2&&tags[v.tag])Object.assign(book,v)
 }catch(err){}
 if(!Array.isArray(book.expedition))book.expedition=[0,0];
@@ -3726,7 +3711,7 @@ function facilityScene(i){
 }
 function modal(mode,title,desc,buttons){
  if(!g)dashboard(mode);else $('overlay').classList.remove('lobby');
- state=mode;held={};resetStick();$('panel').className=mode;$('overlay').hidden=false;
+ state=mode;releaseInput();$('panel').className=mode;$('overlay').hidden=false;
  $('panel').innerHTML='<h2>'+title+'</h2>'+desc;
  for(let [name,fn,cls='dark',no=false] of buttons){let el=document.createElement('button');el.className=cls;el.innerHTML=(name==='返回营地'||name==='返回'?'<img class="campIcon" alt="" src="'+sheet.home+'">':'')+name;el.disabled=no;el.onclick=()=>{tone(480,.08,.04,680);fn()};$('panel').append(el)}
  $('panel').scrollTop=0
@@ -3782,13 +3767,13 @@ function spawn(f,x,elite=false){
 function ascend(o){startClimb(o)}
 function task(o){
  if(o.kind==='box'&&o.hits)return '再搜 '+(3-o.hits)+'/3';
- if(o.kind==='npc'&&g.rescuing===o)return '保护中';
+
  if(o.kind==='door')return o.open?'修门':'开门 · '+due(o)+' '+payName(o);
  if(o.kind==='pickup'||o.kind==='chest')return lootLabel(o);return {pup:'救小栗',cache:'取补给',box:'搜物资',skill:'取强化',npc:'接应队员',up:'上楼',down:'下楼',cable:'启动缆车'}[o.kind]
 }
 function use(o){
  if(!o||state!=='run'||g.climb||o.done||((!shared(g.f,g.x,o.x)||behindVault(g.f,o.x))))return;
- if(o.kind==='npc'){protection(o);return}
+ if(o.kind==='npc'){if(o.f===g.f&&near()===o)complete(o);return}
  if(o.kind==='door')g.unlock=null;
  if(['up','down'].includes(o.kind)){target=null;ascend(o);return}
  if(o.kind==='door'){
@@ -3833,6 +3818,7 @@ function near(){
 }
 function move(dt){walkRescue(dt)}
 function hit(e,n){
+ if(e.kind==='npc')return;
  if(e.hp<=0)return;
  if(g.aid===0)n*=1.35;if(e.armor>0&&n>=3){e.armor--;n*=.45;if(!e.armor)burst(e.x,e.f,'#72daff',15)}
  if(e.coinUntil>g.t)n*=1+.06*e.coins;if(e.markUntil>g.t)n*=1+(e.markPower||0);if(g.finisher&&e.hp<.3*e.max)n*=1+g.finisher; e.hp-=n;e.flash=.09;damagePop(e,n);
@@ -4290,7 +4276,7 @@ function item(o){if(!shared(o.f,g.x,o.x)||behindVault(o.f,o.x))return;
  }
  label(g.returning?(remaining===null?'呼叫救援':'等待 '+remaining+' 秒'):g.ops?'待起飞':'撤离点',x,y-75,'#91ffd9');return}
  if(o.done&&k==='npc')return;
- if(k==='npc'){if(g.rescuing===o)rescueZone(o);if(tex.medic){ctx.save();ctx.imageSmoothingEnabled=true;ctx.drawImage(tex.medic,x+(g.rescuing===o?-30:0)-15,y-38,30,38);ctx.restore()}glow(x,y-28,32,'#58ffc13e');if(g.rescuing!==o)label(o.f===1?'医护员':'通讯员',x,y-70,'#7fffc4');return}
+ if(k==='npc'){if(tex.medic){ctx.save();ctx.imageSmoothingEnabled=true;ctx.drawImage(tex.medic,x-15,y-38,30,38);ctx.restore()}glow(x,y-28,32,'#58ffc13e');label(o.f===1?'医护员':'通讯员',x,y-70,'#7fffc4');return}
  let quality=grade(o),color=o.done?'#516880':tints[quality];
  if(!o.done)glow(x,y-16,40,color+'88');
  if(o.done){ctx.save();ctx.globalAlpha=.64;paintIcon('empty',x-22,y-29,44,32);ctx.restore();if(k==='box')crateLight(o,x,y,tints[quality]);return}
@@ -4579,6 +4565,7 @@ function activate(){if(state==='run'&&!interact){target=null;use(near())}}
 $('action').onclick=activate;
 const pad=$('pad'),stick=$('stick'),knob=$('knob');
 let finger=null,axis=0;
+function releaseInput(){held={};resetStick()}
 function resetStick(){
  finger=null;axis=0;stick.hidden=true;
 }
@@ -4644,7 +4631,7 @@ function input(e,on){
 }
 window.onkeydown=e=>input(e,true);window.onkeyup=e=>input(e,false);
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='run')pause()});
-window.addEventListener('blur',()=>{held={};resetStick()});let resizeFrame=0;
+window.addEventListener('blur',releaseInput);let resizeFrame=0;
 function scheduleResize(){
  if(!resizeFrame)resizeFrame=requestAnimationFrame(()=>{resizeFrame=0;resize()})
 }
@@ -4653,7 +4640,8 @@ window.visualViewport?.addEventListener('resize',scheduleResize);
 window.visualViewport?.addEventListener('scroll',scheduleResize);
 window.oncontextmenu=e=>e.preventDefault();
 let prev=0;
-function frame(ms){let dt=clamp((ms-prev)/1000,0,.22);prev=ms;clock+=dt;
+function sceneDelta(ms){const dt=clamp((ms-prev)/1000,0,.22);prev=ms;return dt}
+function frame(ms){let dt=sceneDelta(ms);clock+=dt;
  if(!g)scene(clock);else if(state==='run'){while(dt>0&&state==='run'){update(Math.min(dt,.04));dt-=.04}updateUI();draw()}
  requestAnimationFrame(frame)}
 
