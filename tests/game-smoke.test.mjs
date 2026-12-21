@@ -735,3 +735,26 @@ test('forward slash sweeps once, respects floors and delays the hero follow-up',
  g.cuts=[];g.hero=0;bladeAttack([g.foes[1]]);tick(.1);
  assert.deepEqual(hp(),[46,80,46,100])
 });
+
+
+test('movement aliases remain active until both physical keys are released', () => {
+  const src = scripts[0][1];
+  const start = src.indexOf('function input(e,on){');
+  const end = src.indexOf('window.onkeydown=', start);
+  assert.ok(start >= 0 && end > start);
+  const run = new Script('let state="run",held={};\n' + src.slice(start,end) +
+    '\n({input, read:()=>[!!held.left,!!held.right], reset:()=>{held={}}})').runInNewContext({});
+  const send = (code,on) => run.input({code,repeat:false,preventDefault(){}},on);
+  for (const [keys, direction] of [[['KeyA','ArrowLeft'],0],[['KeyD','ArrowRight'],1]]) {
+    for (const order of [keys,[...keys].reverse()]) {
+      send(order[0],true); send(order[1],true);
+      send(order[0],false);
+      assert.equal(run.read()[direction],true);
+      send(order[1],false);
+      assert.equal(run.read()[direction],false);
+    }
+    send(keys[0],true); run.reset();
+    send(keys[1],true); send(keys[1],false);
+    assert.equal(run.read()[direction],false);
+  }
+});
