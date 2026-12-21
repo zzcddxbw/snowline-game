@@ -240,7 +240,7 @@ test('rescue warning prioritizes the earliest reachable cast and prompts dodging
 
 function relics(ctx){
   const src=scripts[0][1];
-  return new Script(src.slice(src.indexOf('profile.pieces='),src.indexOf('function randomArt('))+src.slice(src.indexOf('const schools='),src.indexOf('function linkSummary('))+
+  return new Script(src.slice(src.indexOf('function pieces(id)'),src.indexOf('function randomArt('))+src.slice(src.indexOf('const schools='),src.indexOf('function linkSummary('))+
     '\n;({gainArt,levelOf,artRate,relicReach,castLink,comboInfo})')
     .runInNewContext({profile:{},save(){},unlocked:()=>true,...ctx});
 }
@@ -305,10 +305,10 @@ test('multi-cell cargo cannot wrap or overlap and can rotate into a gap',()=>{
 
 test('background time is excluded, midnight resets, rewards pay once, and chest prices are enforced',()=>{
  const document={hidden:false};
- const src=scripts[0][1],profile={bank:{coins:70,diamonds:18}},arms=[0,1,2,3].map(id=>({id}));
+ const src=scripts[0][1],profile={pieces:{},bank:{coins:70,diamonds:18}},arms=[0,1,2,3].map(id=>({id}));
  let now=new Date(2026,1,1,22).getTime();
  class Clock extends Date{constructor(t=now){super(t)}static now(){return now}}
- const api=new Script(src.slice(src.indexOf('profile.pieces='),src.indexOf('function chestPic('))+
+ const api=new Script(src.slice(src.indexOf('function pieces(id)'),src.indexOf('function chestPic('))+
   ';({claim,openChest,chestTier,tickShop,daily,totalPieces})').runInNewContext({
   Date:Clock,profile,arms,rarityOf:id=>id,document,save(){},$:id=>id==='market'?{classList:{toggle(){}}}:null});
  assert.equal(api.claim(0),false);
@@ -395,10 +395,10 @@ test('station selection survives browsing the shop and collection and respects l
 });
 
 function supplyEconomy(){
- const profile={camp:{bed:0,lab:0,grid:0,kennel:0},fund:0,bank:{coins:0,diamonds:0}};
+ const profile={pieces:{},camp:{bed:0,lab:0,grid:0,kennel:0},fund:0,bank:{coins:0,diamonds:0}};
  const arms=Array.from({length:16},(_,id)=>({id,name:'tool'+id}));
  const src=scripts[0][1];
- const api=new Script(src.slice(src.indexOf('profile.pieces='),src.indexOf('function chestPic('))+
+ const api=new Script(src.slice(src.indexOf('function pieces(id)'),src.indexOf('function chestPic('))+
  ';({produce,collectStock,stock,cycleMs,assortment,daily,buyOffer,rotateOffers,totalPieces,pieces})').runInNewContext({
   profile,arms,rarityOf:id=>id%4,bases:[['bed'],['lab'],['grid'],['kennel']],save(){},document:{hidden:false}
  });
@@ -590,13 +590,13 @@ test('failed trail autosave warns the player and retries without changing the pr
  fail=false;g.t=70;assert.equal(remember(),true);assert.equal(g.autoTime,85);assert.equal(JSON.parse(stored).weapon,'test');assert.equal(messages.length,1);
 });
 
-test('all 27 relics use unique scalable silhouettes in the inventory and battle',()=>{
+test('all 13 relics use unique scalable silhouettes in the inventory and battle',()=>{
  const src=scripts[0][1];
  const art=new Script(src.slice(src.indexOf('function inkArt('),src.indexOf('function paintIcon('))+';({inkArt,gunPic})').runInNewContext({});
- const icons=Array.from({length:27},(_,i)=>art.gunPic(i));
- assert.equal(new Set(icons).size,27);
+ const ids=[0,19,12,15,26,22,25,21,7,23,10,20,24],icons=ids.map(i=>art.gunPic(i));
+ assert.equal(new Set(icons).size,13);
  for(const [id,svg] of icons.entries()){
-  assert.ok(svg.includes(art.inkArt(id)));
+  assert.ok(svg.includes(art.inkArt(ids[id])));
   assert.match(svg,/viewBox="0 0 64 64"/);
   assert.doesNotMatch(svg,/NaN|undefined|crispEdges/);
  }
@@ -662,4 +662,24 @@ test('compact shelves keep all 27 items reachable and clamp stale page selection
   }
   assert.deepEqual(all,list)
  }
+});
+
+test('reference roster, character starters, loot tiers and legacy inventories stay consistent',()=>{
+ const src=scripts[0][1],part=(a,b)=>src.slice(src.indexOf(a),src.indexOf(b,src.indexOf(a)));
+ const api=new Script(part('const crew=','function chooseCrew(')+part('const catalog=','profile.pieces??=')+
+  part('function rarityOf(','function artTile(')+part('function migrateTrail(','function savedTrail(')+
+  part('function randomArt(','// Store progress')+';({crew,catalog,arms,updateInventory,migrateTrail,randomArt,rarityOf})').runInNewContext({});
+ const names='手枪 金钱剑 斩妖刀 昊天镜 霰弹枪 录像带 十字架 神乐铃 焰炎镯 木雕像 堕落圣杯 铜钱面罩 如来神掌'.split(' ');
+ assert.deepEqual(Array.from(api.catalog,a=>a.name),names);
+ assert.deepEqual(Array.from(api.catalog,a=>api.rarityOf(a.id)),[0,0,0,1,1,1,2,2,2,2,2,1,3]);
+ for(const [,id] of api.crew)assert.ok(api.arms[id]);
+ for(let i=0;i<100;i++)assert.equal(api.rarityOf(api.randomArt(i%4)),i%4);
+ const p={hero:1,weapon:3,pieces:{19:3,3:7,14:2},shopDay:{offers:[2,3,4,5,16].map(id=>({id,sold:true}))}};
+ api.updateInventory(p);api.updateInventory(p);
+ assert.equal(p.weapon,19);assert.equal(p.pieces[19],10);assert.equal(p.pieces[26],2);
+ assert.equal(new Set(p.shopDay.offers.map(o=>o.id)).size,5);
+ assert.ok(p.shopDay.offers.every(o=>api.arms[o.id]&&o.sold));
+ const d=api.migrateTrail({hero:2,weapon:1,side:{id:12},reserves:[{id:6}],cargo:[{id:3}],pending:[{id:14}],hp:70});
+ assert.equal(d.weapon,12);assert.notEqual(d.side.id,12);assert.equal(d.reserves[0].id,20);
+ assert.equal(d.cargo[0].id,19);assert.equal(d.pending[0].id,26);assert.equal(d.hp,70)
 });

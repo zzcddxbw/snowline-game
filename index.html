@@ -719,6 +719,12 @@ main{--rail:48px;--wallet:44px}
  #home .portrait #help,#home .portrait #choose{width:45px;height:45px;font-size:11px}
  #home .portrait button svg{height:18px}
 }
+#overlay.lobby #panel.shelf>.ribbon{margin:0 auto;padding:5px;font-size:16px;line-height:20px}
+#panel.shelf .palm{display:flex;align-items:center;gap:9px;color:#f5d197;font-size:13px;justify-content:center}
+#overlay.lobby #panel.shelf .palm .tile{flex-direction:row;width:76%;height:50px;gap:5px;padding:2px;font-size:12px}
+#overlay.lobby #panel.shelf .palm .gunPic{width:34px;height:34px;flex:none;order:-1}
+#panel.shelf .palm .tile small{display:none}
+@media(max-height:600px){#overlay.lobby #panel.shelf .palm .tile{height:40px}}
 </style></head><body>
 <main>
 <canvas id="art"></canvas>
@@ -1554,18 +1560,6 @@ function airDrop(){
  },'dark choice']))
 }
 
-function moreArms(){
- return [
- ['游隼','双弩','#9df6ba',18,.65,282,'双矢','每次射出两箭，优先分射两名敌人。','贯心','第二箭增伤 65%，命中减速 2 秒。'],
- ['地火莲','莲火','#ff8864',48,1.38,260,'范围','在命中点引爆，对周围造成 65% 伤害。','余震','爆炸扩大并击晕 0.6 秒。'],
- ['堕落圣杯','虹吸','#e49afe',24,.58,244,'收割','击中低于 40% 生命的敌人伤害翻倍。','回流','每次射击恢复 3 生命，斩杀线升至 60%。'],
- ['天星印','光印','#74dbff',43,1.07,378,'穿楼','命中后纵向打击各层同一列的敌人。','天幕','光柱半径从 38 扩至 68，副伤提升至 100%。'],
- ['斩妖刀','近战','#6ef3d8',21,.26,69,'连斩','快速环斩，每第三击造成双倍伤害。','掠影','第三击再扩大 35 范围，并恢复 4 生命。'],
- ['碎岳','战锤','#ffad65',81,1.04,91,'震击','震开并击晕周围敌人，直接破甲。','地裂','再增 24 范围，眩晕提高到 0.85 秒。'],
- ['银杉','长枪','#b2dcff',54,.64,121,'横扫','前方全伤，背后半伤，命中击退。','回马枪','背后伤害翻倍，枪尖额外造成 50% 伤害。'],
- ['昊天镜','反击','#ffc995',49,.73,80,'反击','格挡更频繁，成功格挡会震伤同层近敌。','铁壁','格挡冷却降至 2 秒，反击伤害翻倍。']
- ]
-}
 const isBlade=a=>a.id>=12&&a.id<16;
 // One keepsake per weapon and discipline. A provisional find survives a resume, not a defeat.
 const keepsakes=[
@@ -1702,7 +1696,7 @@ function tactics(){
  else cards.push(['aim','穿层校准','跨层伤害系数提高 30 个百分点',()=>g.cross+=.30],['aim','远视镜','武器射程 +65',()=>g.reach+=65]);
  return cards
 }
-function rarityOf(id){return id===24?3:[10,11,16,17,18,21,22,23,25].includes(id)?2:[1,4,5,6,7,8,9,13,14,15,20,26].includes(id)?1:0}
+function rarityOf(id){return id===24?3:[25,21,7,23,10].includes(id)?2:[15,26,22,20].includes(id)?1:0}
 function artTile(a){
  const id=a.id,owned=unlocked(id),lv=levelOf(id),cost=owned?artCost(id):forgeCosts[id-16];
  return '<button class="tile q'+rarityOf(id)+(lv<20&&pieces(id)>=cost?' ready':'')+(profile.weapon===id?' picked':'')+'" id="art'+id+'"><b>'+a.name+'</b>'+gunPic(id)+'<small>'+(owned?'Lv.'+lv:'未解锁')+' · '+schools[elements(id)]+'</small><span>'+(lv===20?'已满级':'◆ '+pieces(id)+'/'+cost)+'</span><i style="width:'+Math.min(100,100*pieces(id)/cost)+'%"></i></button>'
@@ -1721,22 +1715,16 @@ function bindPager(view,go){
 }
 function arsenalPage(origin='loadout',at=null){
  const equipped=arms[profile.weapon];
- const owned=arms.filter(a=>unlocked(a.id)).sort((a,b)=>rarityOf(a.id)-rarityOf(b.id));
- const locked=arms.filter(a=>!unlocked(a.id));
- const missing=!!at?.missing&&locked.length>0;
- const view=shelfPage(missing?locked:owned,at?.index??Math.floor(owned.indexOf(equipped)/12));
- const html='<div class="bookTabs"><button id="ownedTab" aria-pressed="'+!missing+'">已拥有 '+owned.length+'</button><button id="lockedTab" aria-pressed="'+missing+'" '+(!locked.length?'disabled':'')+'>未拥有 '+locked.length+'</button></div>'+
- '<div class="artHead">◆ '+totalPieces()+' 碎片　'+crew[profile.hero][0]+' · '+equipped.name+'</div>'+
- '<div class="album">'+view.items.map(artTile).join('')+'</div>'+pager(view);
+ const palm=arms[24];
+ const html='<div class="ribbon">已拥有</div><div class="artHead">◆ '+totalPieces()+' 碎片　'+crew[profile.hero][0]+' · '+equipped.name+'</div>'+
+ '<div class="album">'+catalog.slice(0,12).map(artTile).join('')+'</div>'+
+ '<div class="palm"><b>'+(rankOf(24)?'已拥有':profile.hero===9?'阿星专属':'未拥有')+'</b>'+artTile(palm)+'</div>';
  const back=origin==='shop'?()=>shop():origin==='camp'?()=>basePage(1):menu;
  modal('loadout','法器收藏',html,[]);
  $('panel').classList.add('shelf');
  $('panel').insertAdjacentHTML('beforeend','<div class="artNav"><button class="dark" id="artBack">返回</button><button id="artNext">'+(origin!=='loadout'?'稀有精锻':'携带 '+equipped.name+' 出发')+'</button></div>');
  $('artBack').onclick=back;$('artNext').onclick=()=>origin==='loadout'?readyRoom():forge(origin);
- $('ownedTab').onclick=()=>arsenalPage(origin,{index:0});
- $('lockedTab').onclick=()=>arsenalPage(origin,{missing:true,index:0});
- bindPager(view,index=>arsenalPage(origin,{missing,index}));
- for(const a of view.items)$('art'+a.id).onclick=()=>inspectArt(a.id,origin,{missing,index:view.index})
+ for(const a of catalog)$('art'+a.id).onclick=()=>inspectArt(a.id,origin,at)
 }
 function inspectArt(id,origin,at,engrave=false){
  const a=arms[id],lv=levelOf(id),owned=unlocked(id),cost=owned?artCost(id):forgeCosts[id-16],m=mastery(id);
@@ -1867,13 +1855,13 @@ function basePage(page=0,note='',leaf=0){
   html+='</div>'
  }else if(page===1){
   events.push(['forgeTab',()=>arsenalPage('camp')]);html+='<small>击杀 +1，胜利 +80。每级伤害 +4%，间隔 −2%。点选默认武器。</small><div class="libraryGrid">';
-  const view=shelfPage(arms.filter(a=>unlocked(a.id)),leaf);
+  const view=shelfPage(catalog.filter(a=>unlocked(a.id)),leaf);
   view.items.forEach(a=>{
    let n=mastery(a.id),v=h.xp[a.id]||0;
    html+='<button class="known '+(profile.weapon===a.id?'fav':'')+'" id="selectArm'+a.id+'">'+gunPic(a.id)+'<span>'+a.name+' · '+n+'级<small>'+(n===5?'已精通':v+' / '+xpSteps[n+1])+'</small></span></button>';
    events.push(['selectArm'+a.id,()=>{let y=$('panel').scrollTop;profile.weapon=a.id;save();basePage(1,'',view.index);$('panel').scrollTop=y}])
   });
-  html+='</div>'+pager(view);events.push(['pgPrev',()=>basePage(1,'',view.index-1)],['pgNext',()=>basePage(1,'',view.index+1)])
+  html+='</div>'+(view.pages>1?pager(view):'');if(view.pages>1)events.push(['pgPrev',()=>basePage(1,'',view.index-1)],['pgNext',()=>basePage(1,'',view.index+1)])
  }else if(page===2){
   html+='<div class="requestList">';
   tasks.forEach(([name,desc,v,n,p],i)=>{
@@ -1956,10 +1944,28 @@ function remember(){
   g.autoTime=g.t+15;return true
  }catch(e){g.autoTime=g.t+30;toast('行动进度保存失败 · 请勿关闭游戏，稍后重试');return false}
 }
+function migrateTrail(d){
+ if(!arms[d.weapon]){
+  d.weapon=crew[crewIndex(d.hero)][1];
+  // Keep the new starter's attack properties instead of the removed weapon's.
+  for(const k of ['damage','rate','blade','spec','fire','spin','kick','reach'])delete d[k]
+ }
+ const used=new Set([d.weapon]);
+ for(const slot of [d.side,...(d.reserves||[])]){
+  if(!slot)continue;
+  if(!arms[slot.id]||used.has(slot.id)){
+   const mapped=retired[slot.id];
+   slot.id=mapped!=null&&!used.has(mapped)?mapped:catalog.find(a=>a.id!==24&&!used.has(a.id)).id
+  }
+  used.add(slot.id)
+ }
+ for(const item of [...(d.cargo||[]),...(d.pending||[])])if(!arms[item.id]&&retired[item.id]!=null)item.id=retired[item.id];
+ return d
+}
 function savedTrail(){
  try{
   const d=JSON.parse(localStorage.getItem(runKey)||'null');
-  if(d&&arms[d.weapon]&&tags[d.tag]&&d.hp>0&&!d.paid&&!d.watch&&Array.isArray(d.items)&&Array.isArray(d.foes))return d
+  if(d&&(arms[d.weapon]||retired[d.weapon]!=null)&&tags[d.tag]&&d.hp>0&&!d.paid&&!d.watch&&Array.isArray(d.items)&&Array.isArray(d.foes))return migrateTrail(d)
  }catch(e){}
  return null
 }
@@ -2408,16 +2414,11 @@ function walkRescue(dt){
  }
 }
 
-const forgeCosts=[18,30,45,0,0,0,0,0,60,0];
+const forgeCosts={8:60};
 
 profile.forge=profile.forge||[0,0,0];
 function rankOf(id){return profile.forge[id-16]||0}
-function unlocked(id){return id<16||id>=19&&(id!==24||profile.hero===9)||rankOf(id)>0}
-function rareArms(){return [
- ['月牙','月刃','#7feaff',38,.84,315,'冻结','一次穿透前方所有目标，命中使其减速。','冰棱破裂','每第三发引发冰震，额外造成 80% 伤害并冻结一秒。'],
- ['火灵珠','灵珠','#ff9985',14,.27,240,'三连','每第三发在目标周围引发一次 95% 伤害的爆炸。','双重脉冲','每两发引爆一次，爆炸半径提升至 100。'],
- ['星落幡','星幡','#edb1ff',31,.66,305,'多重','额外追踪两名敌人，分别造成 75% 伤害。孤立目标受双击。','星群锁定','额外锁定四名敌人，附加箭矢无衰减。']
-]}
+function unlocked(id){return !!arms[id]&&(id!==24||profile.hero===9||rankOf(id)>0)}
 function forge(origin='loadout'){
  let rows=arms.filter(a=>forgeCosts[a.id-16]>0).map(a=>{
   let n=rankOf(a.id),price=forgeCosts[a.id-16]+n*10;
@@ -2425,8 +2426,8 @@ function forge(origin='loadout'){
     '<button id="make'+a.id+'" '+(n===4||pieces(a.id)<price?'disabled':'')+'>'+(n===4?'已满级':(n?'精锻':'解锁')+' · ' +pieces(a.id)+' / '+price+' 碎片')+'</button></div></section>'
  }).join('');
  modal('forge','稀有武器工坊','<div class="medals">专属碎片合计 '+totalPieces()+'　·　精锻每级 +12% 基础伤害</div>'+rows,[['返回'+(origin==='camp'?'营地':'法器库'),()=>origin==='camp'?basePage(1):arsenalPage(origin),'back']]);
- for(const i of [16,17,18,24]){
-  if(unlocked(i))$('take'+i).onclick=()=>{profile.weapon=i;save();tone(640);if(origin==='loadout')loadout();else forge(origin)};
+ for(const i of [24]){
+  if(rankOf(i))$('take'+i).onclick=()=>{profile.weapon=i;save();tone(640);if(origin==='loadout')loadout();else forge(origin)};
   $('make'+i).onclick=()=>{
    let n=rankOf(i),price=forgeCosts[i-16]+n*10;
    if(state!=='forge'||n>=4||pieces(i)<price)return;
@@ -2817,15 +2818,6 @@ const lifts=[1350,177,1330],gates=[705,810,692,824],price=[3,4,5,5],floor=f=>380
 const schools=['霜','焰','雷','风'],colors=['#86dcff','#ff9965','#d7a3ff','#73edc5'];
 const schoolMap=[2,1,3,0,0,2,1,1,3,1,3,2,3,1,0,0,0,1,2,2,3,0,2,3,1,0,1];
 const elements=id=>schoolMap[id];
-const newTools=[
- ['金钱剑','飞剑','#ffce65',31,.83,1600,'易伤','命中叠加易伤，每层使后续伤害提高 6%，最多 5 层。再次命中刷新 3 秒持续时间。','连钱','同时刺向第二个目标。'],
- ['铜钱面罩','咒器','#cda0ff',46,1.7,1600,'群咒','诅咒同层最多 3 个目标，剥离一层护甲。','百相','额外诅咒两个目标，附带 2 秒减速。'],
- ['神乐铃','音波','#8ce6ff',26,.96,233,'控场','铃声震击目标周围 90 范围，减速 1.4 秒。','镇魂','铃声范围扩大至 130，击晕 0.45 秒。'],
- ['录像带','回放','#a89dfb',24,.81,283,'复制','每三击重放上一次攻击，追加两次等额伤害。','倒带','每两击触发一次回放。'],
- ['木雕像','守灵','#8adea0',119,7,350,'弹跳','木灵命中后弹跳两次，优先寻找附近其他敌人，孤立目标可重复命中。','回响','额外弹跳 2 次。'],
- ['如来神掌','法印','#ffb946',68,2.25,345,'镇压','掌印砸向最前方目标，震晕附近敌人并造成 75% 溅射。','千手','范围扩大，掌心目标追加一次半伤。'],
- ['十字架','圣光','#d7efff',74,4,350,'落雷','连续召下两道范围雷击，每击有 10% 概率麻痹 0.6 秒。','裁决','雷击次数 +3，冷却减少 30%。']
-];
 profile.artLevels=profile.artLevels||{};
 profile.sigils=profile.sigils||{};
 function levelOf(id){return profile.artLevels[id]||1}
@@ -2958,18 +2950,45 @@ function crewMenu(i=crewIndex(profile.hero)){
 }
 
 profile.hero=crewIndex(profile.hero);
-const arms=[
- ['手枪','点射','#ffc071',16,.45,263,'均衡','稳定点射，适合第一次搜救。','四重奏','每两次射击追加四颗各 35% 伤害的子弹。'],
- ['赤羽扇','扇风','#ff9560',38,1.06,153,'近战','轰击前方近敌，次要目标受 60% 伤害。','逆风','射程增加 50，命中击退敌人。'],
- ['飞羽','羽刃','#7ceecd',7,.19,205,'速射','高频射击，快速触发命中效果。','疾风','连续开火时射速逐渐提升，最高翻倍。'],
- ['破夜锥','穿刺','#b4baff',42,1.51,395,'穿透','贯穿射程内同方向的所有敌人。','破甲','对满血或重型目标额外造成 55% 伤害。'],
- ['寒晶','冰晶','#73deff',16,.45,238,'减速','命中减速 55%，连续三次冻住目标。','碎冰震荡','冻结时造成两倍基础伤害的范围冰爆。'],
- ['雷符','符咒','#cf9bff',21,.68,236,'连锁','电弧可在附近敌人间跳跃两次。','高压回路','额外跳跃两次，电弧不再衰减并短暂眩晕。'],
- ['焚香炉','香炉','#ff816d',39,1.44,280,'爆破','引爆半径 78，周围敌人受 70% 伤害。','余烬','爆炸留下持续 3 秒的火场，每秒造成 18 点伤害。'],
- ['焰炎镯','回旋','#c8ec83',24,1.02,190,'回旋','刃轮穿过前方敌人，再沿原路返回，回程伤害为 60%。','逆旋锯齿','回程伤害提高到 120%，回程命中时眩晕 0.4 秒。']
-,...moreArms(),...rareArms(),...newTools,['霰弹枪','散射','#ffb44b',26,.87,145,'近战','近距离追加 80% 伤害，向前方两名旁敌散射。','扩散弹仓','散射可额外击中两名敌人。']].map(([name,type,col,dmg,rate,range,tag,desc,spec,perk],id)=>({id,name,type,col,dmg,rate,range,tag,desc,spec,perk}));
-if(!arms[profile.weapon]||!unlocked(profile.weapon))profile.weapon=0;
-profile.pieces=profile.pieces||{};
+// Explicit save IDs stay stable even when the display order changes.
+const catalog=[
+ [0,'手枪','点射','#ffc071',16,.45,263,'均衡','稳定点射，适合第一次搜救。','四重奏','每两次射击追加四颗各 35% 伤害的子弹。'],
+ [19,'金钱剑','飞剑','#ffce65',31,.83,1600,'易伤','命中叠加易伤，每层使后续伤害提高 6%，最多 5 层。再次命中刷新 3 秒持续时间。','连钱','同时刺向第二个目标。'],
+ [12,'斩妖刀','近战','#6ef3d8',21,.26,69,'连斩','快速环斩，每第三击造成双倍伤害。','掠影','第三击再扩大 35 范围，并恢复 4 生命。'],
+ [15,'昊天镜','反击','#ffc995',49,.73,80,'反击','格挡更频繁，成功格挡会震伤同层近敌。','铁壁','格挡冷却降至 2 秒，反击伤害翻倍。'],
+ [26,'霰弹枪','散射','#ffb44b',26,.87,145,'近战','近距离追加 80% 伤害，向前方两名旁敌散射。','扩散弹仓','散射可额外击中两名敌人。'],
+ [22,'录像带','回放','#a89dfb',24,.81,283,'复制','每三击重放上一次攻击，追加两次等额伤害。','倒带','每两击触发一次回放。'],
+ [25,'十字架','圣光','#d7efff',74,4,350,'落雷','连续召下两道范围雷击，每击有 10% 概率麻痹 0.6 秒。','裁决','雷击次数 +3，冷却减少 30%。'],
+ [21,'神乐铃','音波','#8ce6ff',26,.96,233,'控场','铃声震击目标周围 90 范围，减速 1.4 秒。','镇魂','铃声范围扩大至 130，击晕 0.45 秒。'],
+ [7,'焰炎镯','回旋','#c8ec83',24,1.02,190,'回旋','刃轮穿过前方敌人，再沿原路返回，回程伤害为 60%。','逆旋锯齿','回程伤害提高到 120%，回程命中时眩晕 0.4 秒。'],
+ [23,'木雕像','守灵','#8adea0',119,7,350,'弹跳','木灵命中后弹跳两次，优先寻找附近其他敌人，孤立目标可重复命中。','回响','额外弹跳 2 次。'],
+ [10,'堕落圣杯','虹吸','#e49afe',24,.58,244,'收割','击中低于 40% 生命的敌人伤害翻倍。','回流','每次射击恢复 3 生命，斩杀线升至 60%。'],
+ [20,'铜钱面罩','咒器','#cda0ff',46,1.7,1600,'群咒','诅咒同层最多 3 个目标，剥离一层护甲。','百相','额外诅咒两个目标，附带 2 秒减速。'],
+ [24,'如来神掌','法印','#ffb946',68,2.25,345,'镇压','掌印砸向最前方目标，震晕附近敌人并造成 75% 溅射。','千手','范围扩大，掌心目标追加一次半伤。']
+].map(([id,name,type,col,dmg,rate,range,tag,desc,spec,perk])=>({id,name,type,col,dmg,rate,range,tag,desc,spec,perk}));
+const arms=[];
+for(const a of catalog)arms[a.id]=a;
+const retired={1:26,2:0,3:19,4:15,5:22,6:20,8:26,9:15,11:22,13:20,14:26,16:7,17:10,18:21};
+function updateInventory(p){
+
+ for(const [old,id] of Object.entries(retired)){
+  if(p.pieces[old]>0)p.pieces[id]=(p.pieces[id]||0)+p.pieces[old];
+  delete p.pieces[old]
+ }
+ if(!arms[p.weapon])p.weapon=crew[crewIndex(p.hero)][1];
+ const offers=p.shopDay?.offers;
+ if(offers?.length===5){
+  const used=new Set();
+  offers.forEach((o,i)=>{
+   const q=i<2?0:i<4?1:o.price===24?3:2;
+   if(!arms[o.id]||rarityOf(o.id)!==q||used.has(o.id))o.id=catalog.find(a=>rarityOf(a.id)===q&&!used.has(a.id)).id;
+   used.add(o.id)
+  })
+ }
+}
+profile.pieces??={};
+updateInventory(profile);
+if(!unlocked(profile.weapon))profile.weapon=crew[profile.hero][1];
 function pieces(id){return profile.pieces[id]||0}
 function grant(id,n){profile.pieces[id]=pieces(id)+n}
 function totalPieces(){return Object.values(profile.pieces).reduce((n,v)=>n+v,0)}
@@ -3176,24 +3195,10 @@ function inkArt(id){
  let v='';
  switch(id){
  case 0:v=p('M5 12H58V25H34L31 36H23L18 55H5L12 29H6Z',steel)+p('M11 31L24 33L17 53H6Z','#a0563c')+p('M19 17H38V32H19Z',dark)+p('M25 21V27M32 21V27M43 17H54','none',3,gold)+shine('M10 15H29')+dot(14,40,2,gold);break;
- case 1:v=p('M32 57L3 23Q32 -8 61 23Z',red)+p('M6 24Q31 1 58 24L51 31Q32 13 12 31Z',gold,2)+p('M13 20L32 54L24 14M40 14L32 54L51 20','none',2)+star(32,30,8)+dot(32,53,5,gold);break;
- case 2:v=p('M13 48Q8 12 58 5L54 22L43 26L51 28Q44 45 22 47Z',jade)+p('M6 58Q25 30 49 16','none',5)+shine('M7 57Q25 30 49 16M22 30L27 21');break;
- case 3:v=grip+p('M20 31L34 14L59 5L48 30L32 44Z',violet)+p('M25 38L59 5L34 26Z',pale,1)+guard;break;
- case 4:v=gem(ice)+star(44,19,10);break;
- case 5:v=p('M17 3L53 11L43 60L8 52Z',gold)+p('M19 13L45 19M15 46L40 51','none',3,red)+p('M36 16L18 33L29 35L24 47L44 28L32 26Z',red,2);break;
- case 6:v=p('M17 20Q6 3 23 4M32 20Q44 16 33 5','none',4,steel)+p('M15 35Q-2 17 5 40L18 46M49 35Q66 17 59 40L46 46M19 48L15 57M44 48L49 57','none',5)+p('M15 28Q-2 55 32 54Q65 55 49 28Z',jade)+p('M11 29L20 19H44L54 29Z',gold)+dot(32,18,5,red)+star(32,41,10);break;
  case 7:v=dot(32,32,25,red)+dot(32,32,16,dark)+dot(32,32,12,gold)+p('M25 41Q18 32 36 22Q32 32 39 34Q41 47 25 41Z',red,1)+shine('M12 30Q14 15 29 12');break;
- case 8:v=p('M30 24L3 8L11 33L23 40L16 57L34 49L42 36L60 30L49 21L41 25L53 6Z',steel)+p('M34 29L46 24L57 30L45 32L36 43Z',pale)+dot(43,28,2,dark)+shine('M10 17L24 29');break;
- case 9:v=p('M32 5Q10 29 32 51Q54 29 32 5Z',gold)+p('M32 52Q7 48 8 16Q29 23 32 52Q35 23 56 16Q57 48 32 52Z',red)+p('M32 54Q12 58 3 36Q22 34 32 54Q42 34 61 36Q52 58 32 54Z',gold)+star(32,32,8);break;
  case 10:v=p('M9 10Q12 37 28 39V49L15 55V59H49V55L36 49V39Q52 37 55 10Z',gold)+p('M16 19H48Q32 50 16 19Z',violet)+dot(32,12,6,red)+shine('M16 14H22');break;
- case 11:v=p('M32 4L40 22L60 24L45 38L50 58L32 48L14 58L19 38L4 24L24 22Z',gold)+dot(32,32,10,violet)+star(32,32,7);break;
  case 12:v=grip+p('M22 33Q41 21 56 4Q55 23 30 42Z',steel)+shine('M29 37L50 16')+guard;break;
- case 13:v=grip+p('M20 42L42 13L49 21L26 47Z','#ac6040')+p('M19 20L33 5L59 31L45 46Z',steel)+p('M26 27L40 12L51 23L37 38Z',gold)+shine('M24 20L33 10');break;
- case 14:v=grip+p('M20 38L53 11','none',6)+p('M56 4L27 13L35 19L16 22L39 46L43 29L49 37Z',jade)+shine('M29 32L48 13');break;
  case 15:v=dot(32,32,27,steel)+dot(32,32,21,dark)+dot(32,32,16,ice)+shine('M21 31L31 21M24 38L38 24')+[ [32,8],[32,56],[8,32],[56,32] ].map(([x,y])=>dot(x,y,3,gold)).join('');break;
- case 16:v=p('M52 5Q-20 11 21 57Q42 70 59 39Q36 53 28 33Q23 16 52 5Z',pale)+dot(18,43,6,ice)+star(48,23,10);break;
- case 17:v=flame+dot(32,44,9,'#ff8b38')+shine('M27 43L31 39');break;
- case 18:v=p('M20 5L53 17L42 50L33 42L21 46L13 39Z',violet)+p('M21 7L8 56','none',5)+dot(21,8,5,gold)+star(32,26,13)+p('M45 46L51 54M41 47L42 59','none',3,red);break;
  case 19:v=p('M20 46Q9 42 7 59L14 54L19 59Z',red)+[0,1,2,3,4].map(i=>coin(19+i*8,45-i*8,7)).join('')+coin(16,31,7)+coin(33,47,7);break;
  case 20:v=p('M4 6L18 16H46L60 6L54 33L32 57L10 33Z',violet)+p('M12 24L27 29L26 36L15 32ZM52 24L37 29L38 36L49 32Z',pale)+coin(32,17,8)+coin(32,44,6);break;
  case 21:v=p('M32 12L49 26','none',6)+dot(34,13,8,gold)+p('M26 15Q9 11 12 33L5 43L45 49L40 38Q49 18 26 15Z',gold)+dot(24,48,6,red)+p('M39 12Q58 17 51 40L60 49L47 56L48 27Z',red)+shine('M18 30Q18 22 27 21');break;
@@ -4530,7 +4535,7 @@ function loadArt(){
  art.upgrade=inkArt(11);
  art.coin='<circle cx="32" cy="32" r="28" fill="#ffd35a"/><circle cx="32" cy="32" r="19" fill="#e5952d" stroke="#b96621"/><rect x="26" y="26" width="12" height="12" fill="#663626"/><path d="M12 27Q16 12 32 12" stroke="#fff7c8" fill="none"/>';
  art.cache=art.kit.replace('#d4473e','#2f9173').replace('#ff9974','#89edca');
- for(const a of arms)art['arm'+a.id]=inkArt(a.id);
+ for(const a of catalog)art['arm'+a.id]=inkArt(a.id);
  for(const [k,v] of Object.entries(art))sheet[k]='data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 64 64"><g stroke="#231b26" stroke-width="4" stroke-linejoin="round">'+v+'</g></svg>');
  for(const [key,rare] of [['chest',false],['rareChest',true],['empty',false]]){
   let svg=chestPic(rare).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" ');
