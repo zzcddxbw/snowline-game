@@ -761,15 +761,15 @@ test('movement aliases remain active until both physical keys are released', () 
   }
 });
 
-test('R001: NPC ignores damage and explicit rescue is idempotent',()=>{
+test('R001: NPC ignores damage and Q008 cannot complete from use or complete',()=>{
  const src=scripts[0][1],o={kind:'npc',f:2,x:80,hp:1};
  const g={f:2,x:80,rescue:0,items:[o],doors:[,,{x:200}]};
- const api=new Script(src.slice(src.indexOf('function use(o)'),src.indexOf('function damagePop('))+';({hit,use})').runInNewContext({
+ const api=new Script(src.slice(src.indexOf('function use(o)'),src.indexOf('function damagePop('))+';({hit,use,complete})').runInNewContext({
   g,state:'run',shared:()=>true,behindVault:()=>false,abs:Math.abs,interact:null,tone(){},heal(){},toast(){}
  });
  api.hit(o,1000);assert.equal(o.hp,1);
  g.x=1;api.use(o);assert.equal(g.rescue,0);
- g.x=80;api.use(o);api.use(o);assert.equal(g.rescue,1);
+ g.x=80;api.use(o);api.use(o);api.complete(o);assert.equal(g.rescue,0);assert.equal(o.done,undefined);
  assert.equal(g.reinforce,undefined);
  assert.doesNotMatch(src,/insideCircle|rescueZone|protection\(o\)|回到绿区|保护中|g\.rescuing=g\.items/);
  assert.ok(src.includes("!['npc','up','down'].includes(o.kind)"));
@@ -790,3 +790,27 @@ test('scene delta limits resume spikes and input release clears touch and keys',
  assert.equal(api.sceneDelta(1000),.22);assert.equal(api.sceneDelta(1010),.01);
  api.releaseInput();assert.equal(ctx.axis,0);assert.equal(ctx.finger,null);assert.equal(ctx.stick.hidden,true);assert.equal(Object.keys(ctx.held).length,0);
 });
+for(const key of ['snow-7-v1','snow-echo-13','snowline-trail-17']){
+ test(key+' missing, empty, damaged, quota, denied write and recovery',()=>{
+  const m=new Map(),slot='phase3:'+key;
+  let failure;
+  const api=new Script(slots+';({readSlot,writeSlot})').runInNewContext({localStorage:{
+   getItem:k=>m.get(k)??null,setItem(k,v){if(failure&&k===slot)throw Error(failure);m.set(k,v)}
+  }});
+  assert.equal(api.readSlot(key),null);
+  for(const raw of ['','{','null','[]']){
+   m.set(key,raw);assert.equal(api.readSlot(key),raw===''?'':null);assert.equal(m.get(key),raw)
+  }
+  const old='{"custom":8,"items":[{"unknown":3}]}';
+  m.set(key,old);assert.equal(api.readSlot(key),old);
+  api.writeSlot(key,'{"v":1}');
+  for(failure of ['QuotaExceededError','SecurityError']){
+   assert.throws(()=>api.writeSlot(key,'{"v":2}'),new RegExp(failure));
+   assert.equal(api.readSlot(key),'{"v":1}')
+  }
+  failure=null;api.writeSlot(key,'{"v":2}');m.set(slot,'{');
+  assert.equal(api.readSlot(key),'{"v":1}');
+  api.writeSlot(key,'');assert.equal(m.get(slot+':damaged'),'{');
+  assert.equal(api.readSlot(key),'');assert.equal(m.get(key),old)
+ })
+}

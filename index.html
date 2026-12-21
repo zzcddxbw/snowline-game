@@ -949,13 +949,34 @@ function scene(t){
 }
 // Development branch: legacy slots are read-only, even on exit or clear.
 function readSlot(key){
- const value=localStorage.getItem('phase3:'+key);
- return value===null?localStorage.getItem(key):value
+ const slot='phase3:'+key;
+ for(const name of [slot,slot+':previous',key]){
+  const raw=localStorage.getItem(name);
+  if(raw==null)continue;
+  if(raw==='')return ''; // Explicitly cleared; never resurrect a checkpoint.
+  if(validRecord(raw))return raw
+ }
+ return null
+}
+function validRecord(raw){
+ try{const data=JSON.parse(raw);return data!==null&&typeof data==='object'&&!Array.isArray(data)}
+ catch{return false}
 }
 function writeSlot(key,value){
- const slot='phase3:'+key;
+ const slot='phase3:'+key,old=localStorage.getItem(slot);
+ if(old===value){localStorage.setItem(slot,value);return}
+ if(old!=null){
+  const backup=old===''||validRecord(old)?slot+':previous':slot+':damaged';
+  if(backup.endsWith(':damaged')&&localStorage.getItem(backup)!=null&&localStorage.getItem(backup)!==old)throw Error('unresolved damaged save');
+  localStorage.setItem(backup,old);
+  if(localStorage.getItem(backup)!==old)throw Error('backup mismatch')
+ }
+ if(localStorage.getItem(slot)!==old)throw Error('concurrent save');
  localStorage.setItem(slot,value);
- if(localStorage.getItem(slot)!==value)throw Error('checkpoint mismatch')
+ if(localStorage.getItem(slot)!==value){
+  if(old==null)localStorage.removeItem(slot);else localStorage.setItem(slot,old);
+  throw Error('checkpoint mismatch')
+ }
 }
 let profile={fund:0,armor:0,gun:0,boots:0,wins:0,mute:false};
 try{Object.assign(profile,JSON.parse(readSlot('snow-7-v1')||'{}'))}catch(ignored){}
@@ -2122,6 +2143,7 @@ function resumeTrail(){
   for(const k of ['posts','net','netCD','netCount','netPower','barkTime','cool'])delete g[k]
  }
  if(!d.level)g.level=0;syncPlot();afterLoad();restorePack(d);chapter=g.level;g.autoTime=g.t+15;g.rescuing=null;
+ if(!g.ops){g.frost=null;delete g.frostNext}
  g.pet=g.items.find(o=>o.kind==='pup')||null;
  g.move=0;target=interact=null;resize();camera(true);updateUI();draw();
  if(atStation()&&boardingTime()===0)departure();
@@ -2901,7 +2923,7 @@ function incoming(dt){
    e.x+=Math.sign(g.x-e.x)*dt*38
   }
  }
- if(g.frost){
+ if(g.ops&&g.frost){
   g.frost.left-=dt;
   if(g.frost.left<=0){
    let h=g.frost;
@@ -3773,7 +3795,7 @@ function task(o){
 }
 function use(o){
  if(!o||state!=='run'||g.climb||o.done||((!shared(g.f,g.x,o.x)||behindVault(g.f,o.x))))return;
- if(o.kind==='npc'){if(o.f===g.f&&near()===o)complete(o);return}
+ if(o.kind==='npc')return; // Q008: no verified completion trigger
  if(o.kind==='door')g.unlock=null;
  if(['up','down'].includes(o.kind)){target=null;ascend(o);return}
  if(o.kind==='door'){
@@ -3786,6 +3808,7 @@ function use(o){
  if(o.kind!=='door'||o.open||target&&target.real===o)target=null;
 }
 function complete(o){
+ if(o.kind==='npc')return;
  interact=null;tone(620,.16,.07,1090);
  if(o.kind==='door'){
  if(!o.open){
@@ -3805,9 +3828,6 @@ function complete(o){
  if(o.kind==='cache')sideBox(o);if(o.kind==='pup')bringHome();
  if(o.kind==='box')searchLoot(o);
  if(o.kind==='skill'){parts(1);g.reveal=.45;burst(o.x,o.f,'#68e3f9',52)}
- if(o.kind==='npc'){g.rescue++;heal(32);
- if(o.f===1){g.medic=true;scrambled()}
- else{g.radio=true;g.linkBonus=(g.linkBonus||0)+.1;toast('通讯支援 · 共鸣增伤 10%')}}
  if(o.kind==='cable')startShift()
 }
 function near(){

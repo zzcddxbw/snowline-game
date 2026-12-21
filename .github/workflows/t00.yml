@@ -1,0 +1,25 @@
+name: T00 browser verification
+on:
+  push:
+    branches: [dev/phase3-t00-6587af1]
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tests/game-smoke.test.mjs
+      - run: npm install --no-save playwright@1.56.1
+      - run: |
+          python3 -m http.server 8111 --bind 127.0.0.1 &
+          node tests/t00-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: t00-browser
+          path: t00-*.png
