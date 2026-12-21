@@ -8,7 +8,7 @@ try {
   page.on('pageerror',e=>{errors.push(e.message);console.error(e)});
   await page.goto('http://127.0.0.1:8111/');
   const intro=page.locator('#intro');
-  const shot=name=>page.screenshot({path:'f001-'+name+'-'+width+'.png'});
+  const shot=name=>page.screenshot({path:'f002-'+name+'-'+width+'.png'});
   await intro.waitFor({state:'visible'});
   await shot('load');
   await page.waitForFunction(()=>getComputedStyle(document.querySelector('#intro .calendar')).opacity==='1');
@@ -20,6 +20,19 @@ try {
   await shot('home');
   assert.deepEqual(errors,[]);
   await page.screenshot({path:'t00-home-'+width+'.png'});
+  const clickHome=async id=>page.locator('#'+id).click({timeout:3500});
+  await page.evaluate(()=>{profile.frontier=2;showStation(1)});
+  await clickHome('nextSite');
+  assert.equal(await page.locator('#home').getAttribute('data-view'),'2');
+  await shot('hospital');
+  await clickHome('nextSite');
+  assert.ok(await page.locator('#play').isDisabled());
+  assert.equal(await page.evaluate(()=>chapter),2);
+  await shot('locked');
+  await clickHome('prevSite');
+  assert.ok(await page.locator('#play').isEnabled());
+  await page.evaluate(()=>{profile.frontier=1;showStation(1)});
+  assert.deepEqual(errors,[]);
   const keys=['snow-7-v1','snow-echo-13','snowline-trail-17'];
   const legacy=await page.evaluate(keys=>{
    profile.tutorialDone=true; start();
@@ -30,7 +43,7 @@ try {
   },keys);
   const video=page.video();
   await page.close();
-  await video.saveAs('f001-'+width+'.webm');
+  await video.saveAs('f002-'+width+'.webm');
   const next=await browser.newPage({viewport:{width,height},isMobile:width<500,hasTouch:width<500});
   next.on('pageerror',e=>{errors.push(e.message);console.error(e)});
   await next.addInitScript(({keys,legacy})=>{

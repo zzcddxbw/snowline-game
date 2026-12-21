@@ -25,4 +25,4 @@ jobs:
           name: t00-browser
           path: |
             t00-*.png
-            f001-*
+            f00*-**

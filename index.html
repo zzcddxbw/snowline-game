@@ -767,6 +767,12 @@ main{--rail:48px;--wallet:44px}
 @keyframes mirrorLight{from{transform:translate(-400px,-400px)}to{transform:translate(400px,400px)}}
 #home #play{background:var(--grain),linear-gradient(#ba382b,#8d221a);box-shadow:inset 0 0 0 2px #5e1913,0 3px #140a09}
 @media(prefers-reduced-motion:reduce){#shine{display:none}}
+
+#home[data-view="1"] #mansion,#home[data-view="2"] #hospital,#home[data-view="locked"] #broken{display:inline}
+#home:not([data-view="locked"]) .cracks,#mansion,#hospital,#broken,#lockNote{display:none}
+#home[data-view="locked"] .scoutPortrait{filter:brightness(.25);opacity:.8}
+#home[data-view="locked"] #play{filter:grayscale(1);opacity:1}
+#home[data-view="locked"] #lockNote{display:block;position:absolute;left:13%;right:13%;top:46%;padding:6px;background:#140e10cc;color:white;text-align:center;pointer-events:none}
 </style></head><body>
 <div id="intro" role="status"><div>
 <section><h1><em>雪线</em>失联</h1>
@@ -804,6 +810,20 @@ main{--rail:48px;--wallet:44px}
 <g fill="#233d4a"><use href="#fir" x="48" y="123"/><use href="#fir" x="80" y="153"/><use href="#fir" x="278" y="123"/><use href="#fir" x="302" y="93"/></g>
 <path fill="#d1dfda" d="M0 203Q180 163 340 205V370H0Z"/>
 <rect width="340" height="388" fill="#39251d" opacity=".69"/>
+<!-- F002 V2 0,19.4,19.9. Backdrops are presentation only. -->
+<g id="mansion" stroke="#281b15" stroke-width="5">
+<rect width="340" height="388" fill="#947555"/>
+<path fill="#614331" d="M0 170H88V107H269V158H340V388H0Z"/>
+<path fill="#392e28" d="M51 82Q100 106 172 44Q225 98 302 77L270 116H74ZM0 136L66 114L124 174H0ZM190 177L278 117L340 151V185Z"/>
+<path fill="#cc945d" d="M115 116H222V170H115ZM48 197H100V278H48ZM237 199H286V275H237Z"/>
+<path d="M141 115V170M196 115V170M74 197V278M261 199V275M0 235H340M0 300H340"/>
+<rect width="340" height="388" fill="#190e0970"/></g>
+<g id="hospital" fill="#627171" stroke="#364443" stroke-width="4">
+<rect width="340" height="388"/><path fill="#c3c4ac" d="M0 85H340V140H0Z"/>
+<path fill="#263638" d="M40 167H300V223H40ZM40 250H300V306H40Z"/>
+<path d="M70 166V306M109 166V306M231 166V306M270 166V306M40 198H300M40 280H300"/>
+<text x="170" y="125" text-anchor="middle" fill="#753936" stroke="none" font-size="32">医院</text></g>
+<rect id="broken" width="340" height="388" fill="#847879"/>
 <g class="scoutPortrait"><g id="introActor" transform="translate(50 64) scale(2.03)"><g stroke="#201922" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
 <path fill="#a14329" d="M31 90Q5 77 12 138L38 140Z"/>
 <path fill="#be392f" d="M48 93Q15 82 3 109L19 107L14 120Q32 105 48 109"/>
@@ -826,13 +846,14 @@ main{--rail:48px;--wallet:44px}
 <path fill="none" stroke="#fff3a4" stroke-width="3" d="M22 30Q30 17 44 16M15 43L34 38"/>
 <circle fill="#42343b" cx="77" cy="34" r="16"/><circle fill="#ccfcff" cx="77" cy="34" r="10" stroke="#648893"/><path stroke="white" d="M72 34L77 29"/>
 </g></g></g><path fill="#fff" opacity=".13" d="M0 190L240 0H310L0 245ZM0 260L330 0H345L0 274Z"/>
+<path class="cracks" d="M240 33L177 92L165 146L115 188L50 165M165 146L190 220L135 291L102 370M190 220L272 208L310 170" stroke="#201819" fill="none" stroke-width="3"/>
 <path id="shine" fill="#c0f7ff" opacity=".42" d="M-200 450L450 -200L560 -90L-90 560Z"/>
 <g id="flakes" fill="#fff9df"></g></g>
 <path fill="url(#brass)" d="M121 29L150 8H190L219 29L170 47Z M124 360L170 346L216 360L170 382Z"/>
 <path fill="#304d50" stroke-width="2" d="M151 27L166 12L176 24L182 19L192 29Z"/>
 <g fill="#ffe3a0" stroke-width="2"><circle cx="55" cy="73" r="5"/><circle cx="285" cy="73" r="5"/><circle cx="55" cy="315" r="5"/><circle cx="285" cy="315" r="5"/></g>
 </g></svg>
-<button id="crewOpen">切换角色</button><button id="prevSite" aria-label="上一关">◀</button><button id="nextSite" aria-label="下一关">▶</button>
+<span id="lockNote">尚未解锁</span><button id="crewOpen">切换角色</button><button id="prevSite" aria-label="上一关">◀</button><button id="nextSite" aria-label="下一关">▶</button>
 <button id="help"><i data-i="book"></i>手册</button><button id="choose"><i data-i="pin"></i>选关</button>
 </div>
 <div id="routeHome"><button id="explore" aria-label="查看本关探索奖励"></button><small id="siteHint"></small></div>
@@ -3761,6 +3782,17 @@ function dashboard(mode){
   $(id).setAttribute('aria-label',label+' '+n)
  }
 }
+function browseStation(pick){
+ const last=profile.frontier||1;
+ if(pick<=last){showStation(pick);return}
+ // Never pass a locked selection to gameplay or persistence.
+ if(pick>3)return;
+ $('home').setAttribute('data-view','locked');
+ $('home').setAttribute('data-preview',pick);
+ $('stationName').textContent=pick===2?'第二章 · 逃离寂静医院':'第三章 · 逃离大昌一中';
+ $('prevSite').disabled=false;$('nextSite').disabled=pick===3;
+ $('play').disabled=true
+}
 function showStation(pick){
  const last=profile.frontier||1;
  chapter=clamp(pick,1,last);
@@ -3768,14 +3800,17 @@ function showStation(pick){
  $('roundNo').textContent='雪线失联　/　第 '+(sector(chapter)+1)+' 轮';
  $('stationName').textContent='第 '+chapter+' 关 · '+site[0];
  $('sky').firstElementChild.setAttribute('stop-color',site[2]);
- $('prevSite').disabled=chapter===1;$('nextSite').disabled=chapter>=last;
+ $('home').setAttribute('data-view',String(chapter));
+ $('home').setAttribute('data-preview',chapter);
+ $('play').disabled=false;
+ $('prevSite').disabled=chapter===1;$('nextSite').disabled=chapter>=Math.max(last,3);
  $('explore').innerHTML=surveyTrack(chapter);
  $('siteHint').textContent=site[7];
  $('play').textContent=savedTrail()?'接续行动':'战斗'
 }
 $('crewOpen').onclick=()=>crewMenu();
-$('prevSite').onclick=()=>showStation(chapter-1);
-$('nextSite').onclick=()=>showStation(chapter+1);
+$('prevSite').onclick=()=>browseStation(Number($('home').dataset.preview)-1);
+$('nextSite').onclick=()=>browseStation(Number($('home').dataset.preview)+1);
 $('choose').onclick=()=>savedTrail()?rescueEntry():chapterPage(chapter);
 $('collection').onclick=()=>arsenalPage('shelf');
 $('battle').onclick=menu;
