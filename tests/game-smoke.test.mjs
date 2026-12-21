@@ -604,3 +604,12 @@ test('all 26 relics use unique scalable silhouettes in the inventory and battle'
  assert.match(src,/paintIcon\('arm'\+g.arm.id/);
  assert.match(src,/paintIcon\('arm'\+a.id/)
 });
+
+test('side relics reselect nearest living target after preceding knockback',()=>{
+ const src=scripts[0][1],g={side:{id:1,fire:0,level:0},reserves:[{id:2,fire:0,level:0}],arm:{id:0},fire:.6,x:0,rate:1,damage:10};
+ const near={x:5,hp:10},other={x:10,hp:10},fired=[],one=()=>1;
+ const tick=new Script(src.slice(src.indexOf('function sideTeam('),src.indexOf('function sidePick('))+';sideShot').runInNewContext({g,arms:[0,1,2].map(id=>({id})),mastery:one,isBlade:()=>false,powerOf:one,artRate:one,reach:()=>g.arm.id===1?30:15,abs:Math.abs,shoot(group){fired.push([g.arm.id,group[0].x]);if(g.arm.id===1)near.x=40;g.fire=2},shootElsewhere(){}});
+ tick(.1,[near,other]);
+ assert.deepEqual(fired,[[1,5],[2,10]]);
+ assert.equal(g.arm.id,0);assert.equal(g.fire,.6);
+});
