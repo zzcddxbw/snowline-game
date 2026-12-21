@@ -44,6 +44,7 @@ try {
     return [profile.unknownTest,book.unknownTest,g.unknownTest,g.items[0].customTest,keys.map(k=>localStorage.getItem(k))]
    },keys),[17,23,29,31,legacy]);
    await next.waitForTimeout(650);
+   await next.locator("#intro").waitFor({state:"hidden"});
    assert.ok(await next.evaluate(()=>state==='run'&&g.t>0));
    await next.screenshot({path:'t00-resume-'+width+'-'+i+'.png'});
    if(!i)await next.reload()
@@ -112,6 +113,7 @@ try {
   assert.deepEqual(loaded[4].cargo,fresh[4].cargo);
   assert.deepEqual(await game.evaluate(()=>{resumeTrail();return [g.gold,g.cargo]}),[24,fresh[4].cargo]);
   await game.waitForTimeout(500);
+  await game.locator("#intro").waitFor({state:"hidden"});
   assert.ok(await game.evaluate(()=>state==='run'&&g.t>0));
   await game.screenshot({path:'t00-new-run-'+width+'.png'});
   await context.close();
