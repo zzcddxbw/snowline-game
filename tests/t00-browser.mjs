@@ -6,6 +6,11 @@ try {
   const page=await browser.newPage({recordVideo:{dir:"videos",size:{width,height}},viewport:{width,height},isMobile:width<500,hasTouch:width<500});
   const errors=[];
   page.on('pageerror',e=>{errors.push(e.message);console.error(e)});
+  // Freeze only passive economy accrual in the UI fixture, not the resume/reset pages.
+  await page.addInitScript(()=>{
+   const schedule=window.setInterval.bind(window);
+   window.setInterval=(fn,delay,...args)=>fn?.name==='tickShop'?0:schedule(fn,delay,...args);
+  });
   await page.goto('http://127.0.0.1:8111/');
   const intro=page.locator('#intro');
   const shot=name=>page.screenshot({path:'f004-'+name+'-'+width+'.png'});
