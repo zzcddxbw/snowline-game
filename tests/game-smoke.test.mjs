@@ -814,3 +814,18 @@ for(const key of ['snow-7-v1','snow-echo-13','snowline-trail-17']){
   assert.equal(api.readSlot(key),'');assert.equal(m.get(key),old)
  })
 }
+test('reset fails closed, retries, ignores legacy fallback and blocks stale writers',()=>{
+ const data=new Map([['snow-7-v1','{"hero":2}'],['foreign','safe']]);
+ let deny=true,reloads=0;
+ const context={window:{},crypto:{randomUUID:()=>String(reloads+1)},location:{reload(){reloads++}},
+ localStorage:{getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v),removeItem(k){if(deny)throw Error('denied');data.delete(k)}}};
+ const open=()=>new Script(slots+';({readSlot,writeSlot,resetTestProgress})').runInNewContext({...context});
+ const a=open(),stale=open();
+ assert.throws(()=>a.resetTestProgress(),/denied/);
+ assert.equal(reloads,0);assert.equal(open().readSlot('snow-7-v1'),null);
+ deny=false;a.resetTestProgress();assert.equal(reloads,1);
+ assert.throws(()=>stale.writeSlot('snow-7-v1','{}'),/reload/);
+ data.set('snow-7-v1','{"hero":3}');
+ assert.equal(open().readSlot('snow-7-v1'),null);
+ assert.equal(data.get('foreign'),'safe');
+});

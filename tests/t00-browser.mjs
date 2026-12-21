@@ -34,6 +34,60 @@ try {
    await next.screenshot({path:'t00-resume-'+width+'-'+i+'.png'});
    if(!i)await next.reload()
   }
+  const context=await browser.newContext({viewport:{width,height},isMobile:width<500,hasTouch:width<500});
+  context.on('page',p=>p.on('pageerror',e=>{errors.push(e.message);console.error(e)}));
+  let game=await context.newPage();
+  const url=page.url();
+  await game.goto(url);
+  const snapshot=()=>game.evaluate(()=>[profile.bank.coins,profile.bank.diamonds,profile.hero,book.marks,savedTrail(),g?.cargo??null]);
+  const initial=await snapshot();
+  assert.equal(initial[4],null);
+  await game.evaluate(keys=>{
+   profile.tutorialDone=true;chooseCrew(1);
+   profile.bank.coins=7654;profile.bank.diamonds=321;book.marks=42;
+   start();takeCargo(0,1);g.gold=66;
+   if(!save()||!storeBook()||!remember())throw Error('seed');
+   localStorage.setItem('foreign','safe');
+   for(const k of keys){
+    const slot='phase3:'+k, raw=localStorage.getItem(slot);
+    localStorage.setItem(k,raw);
+    localStorage.setItem(slot+':previous',raw);
+    localStorage.setItem(slot+':damaged','{');
+   }
+  },keys);
+  const seeded=await snapshot();
+  assert.deepEqual(seeded.slice(0,4),[7654,321,1,42]);
+  assert.ok(seeded[4].cargo.length&&seeded[4].gold===66);
+  await game.screenshot({path:'t00-seeded-'+width+'.png'});
+  const clean=async()=>{
+   assert.deepEqual(await snapshot(),initial);
+   assert.ok(await game.evaluate(keys=>localStorage.getItem('foreign')==='safe'&&keys.every(k=>
+    [k,'phase3:'+k+':previous','phase3:'+k+':damaged'].every(name=>localStorage.getItem(name)===null)),keys));
+  };
+  for(let n=0;n<2;n++){
+   await Promise.all([game.waitForEvent('load'),game.evaluate(()=>resetTestProgress())]);
+   await clean();
+  }
+  await game.reload();await clean();
+  await game.close();game=await context.newPage();await game.goto(url);await clean();
+  await game.screenshot({path:'t00-reset-'+width+'.png'});
+  await game.evaluate(()=>{
+   profile.tutorialDone=true;profile.bank.coins=87;profile.bank.diamonds=11;book.marks=5;
+   start();takeCargo(1,1);g.gold=24;
+   if(!save()||!storeBook()||!remember())throw Error('save after reset');
+  });
+  const fresh=await snapshot();
+  assert.ok(fresh[4].cargo.length&&fresh[4].gold===24);
+  await game.reload();
+  const loaded=await snapshot();
+  assert.deepEqual(loaded.slice(0,4),[87,11,initial[2],5]);
+  assert.deepEqual(loaded[4].cargo,fresh[4].cargo);
+  assert.deepEqual(await game.evaluate(()=>{resumeTrail();return [g.gold,g.cargo]}),[24,fresh[4].cargo]);
+  await game.waitForTimeout(500);
+  assert.ok(await game.evaluate(()=>state==='run'&&g.t>0));
+  await game.screenshot({path:'t00-new-run-'+width+'.png'});
+  await context.close();
+  console.log(width,'double reset, reopen, new save and resume passed');
   assert.deepEqual(errors,[]);
   console.log(width,'resume passed')
  }

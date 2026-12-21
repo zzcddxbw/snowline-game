@@ -950,7 +950,10 @@ function scene(t){
 // Development branch: legacy slots are read-only, even on exit or clear.
 function readSlot(key){
  const slot='phase3:'+key;
- for(const name of [slot,slot+':previous',key]){
+ if(resetBlocked)return null;
+ const sources=[slot,slot+':previous'];
+ if(!saveEpoch)sources.push(key);
+ for(const name of sources){
   const raw=localStorage.getItem(name);
   if(raw==null)continue;
   if(raw==='')return ''; // Explicitly cleared; never resurrect a checkpoint.
@@ -958,11 +961,35 @@ function readSlot(key){
  }
  return null
 }
+// Test-only maintenance entry. Reload after success to discard in-memory progress.
+const epochKey='phase3:snowline-reset';
+let saveEpoch=null,resetBlocked=false;
+if(typeof window!=='undefined'){
+ try{
+  saveEpoch=localStorage.getItem(epochKey);
+  resetBlocked=!!saveEpoch?.startsWith('pending:')
+ }catch{resetBlocked=true}
+}
+function resetTestProgress(){
+ resetBlocked=true;
+ const token=crypto.randomUUID();
+ const keys=['snow-7-v1','snow-echo-13','snowline-trail-17'].flatMap(key=>{
+  const slot='phase3:'+key;
+  return [key,slot,slot+':previous',slot+':damaged']
+ });
+ localStorage.setItem(epochKey,'pending:'+token);
+ for(const name of keys)localStorage.removeItem(name);
+ if(keys.some(name=>localStorage.getItem(name)!==null))throw Error('incomplete reset');
+ localStorage.setItem(epochKey,token);
+ if(localStorage.getItem(epochKey)!==token)throw Error('reset verification failed');
+ location.reload()
+}
 function validRecord(raw){
  try{const data=JSON.parse(raw);return data!==null&&typeof data==='object'&&!Array.isArray(data)}
  catch{return false}
 }
 function writeSlot(key,value){
+ if(resetBlocked||(typeof window!=='undefined'&&localStorage.getItem(epochKey)!==saveEpoch))throw Error('reload required');
  const slot='phase3:'+key,old=localStorage.getItem(slot);
  if(old===value){localStorage.setItem(slot,value);return}
  if(old!=null){
