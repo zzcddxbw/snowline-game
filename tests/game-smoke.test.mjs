@@ -613,3 +613,22 @@ test('side relics reselect nearest living target after preceding knockback',()=>
  assert.deepEqual(fired,[[1,5],[2,10]]);
  assert.equal(g.arm.id,0);assert.equal(g.fire,.6);
 });
+
+test('six station themes render on every floor without leaking transforms',()=>{
+ const src=scripts[0][1],shapes=new Set();
+ let depth=0;
+ const ctx=new Proxy({save(){depth++},restore(){assert.ok(depth>0);depth--}},{
+  get(target,key){return target[key]??(()=>{})}
+ });
+ const api=new Script(src.slice(src.indexOf('function inkShape('),src.indexOf('const outdoors='))+';room').runInNewContext({
+  ctx,Path2D:class{constructor(d){shapes.add(d)}},floor:f=>380-96*f,stations:Array(6).fill(['','#ffffff']),
+  line(){},disc(){},shade(){},glow(){},label(){},box(){},g:{get zone(){return zone}}
+ });
+ let zone;const themes=new Set();
+ for(zone=0;zone<6;zone++){
+  shapes.clear();
+  for(let f=0;f<4;f++){api(f);assert.equal(depth,0)}
+  themes.add([...shapes].join('|'))
+ }
+ assert.equal(themes.size,6)
+});
