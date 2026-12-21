@@ -60,6 +60,7 @@ try {
   for(const id of ['fxSlider','musicSlider']){
    const range=page.locator('#'+id);
    const bounds=await range.boundingBox();
+   assert.ok(bounds.y+bounds.height < (await page.locator("#audioRows footer").boundingBox()).y);
    await range.click({position:{x:bounds.width*(id==='fxSlider'?.25:.6),y:bounds.height/2}});
    assert.ok(Number(await range.inputValue())<100);
    if(id==='fxSlider')assert.equal(await page.locator('#musicSlider').inputValue(),'100');
