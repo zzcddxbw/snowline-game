@@ -683,3 +683,16 @@ test('reference roster, character starters, loot tiers and legacy inventories st
  assert.equal(d.weapon,12);assert.notEqual(d.side.id,12);assert.equal(d.reserves[0].id,20);
  assert.equal(d.cargo[0].id,19);assert.equal(d.pending[0].id,26);assert.equal(d.hp,70)
 });
+
+test('collection badges reflect the fragment threshold, cap and lock state',()=>{
+ const src=scripts[0][1];
+ const render=new Script(src.slice(src.indexOf('function artTile('),src.indexOf('function shelfPage('))+';artTile');
+ function tile(level,count,owned=true){
+  return render.runInNewContext({unlocked:()=>owned,levelOf:()=>level,artCost:()=>5,forgeCosts:{8:60},pieces:()=>count,profile:{weapon:0},rarityOf:()=>3,gunPic:()=>'',schools:['火'],elements:()=>0})({id:24,name:'如来神掌'})
+ }
+ assert.match(tile(1,4),/fragmentMark.*4\/5/);
+ assert.doesNotMatch(tile(1,4),/class="rise"/);
+ assert.match(tile(1,5),/class="rise"/);
+ assert.match(tile(0,59,false),/locked.*59\/60/);
+ assert.doesNotMatch(tile(20,100),/fragmentMark|class="rise"/);
+});
