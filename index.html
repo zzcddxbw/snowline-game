@@ -784,6 +784,24 @@ main{--rail:48px;--wallet:44px}
 #cards{list-style:none;margin:2% 3% 4%;background:#201f18;height:104cqw;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;padding:1.7%;scrollbar-width:none}
 #cards li{aspect-ratio:379/84;background-size:100% 100%;margin-bottom:3%;touch-action:pan-y}
 #guideClose{position:absolute;left:44%;top:103%;border-radius:50%;width:12%;aspect-ratio:1;padding:0;min-height:0;background:#35342a;color:#ed493e;border:2px solid #a79a77;font-size:8cqw;line-height:1}
+
+/* F004 V2 47–49 s. No account identifiers or settings persistence. */
+#home #settingsOpen{flex:none;width:clamp(30px,9vw,43px);aspect-ratio:1;min-height:0;padding:0;border-radius:50%;font-size:clamp(21px,6vw,30px);line-height:1;background:radial-gradient(#352214,#ae8a47);border:2px solid #1a130e;color:#ebd28b}
+#home .wallet{gap:min(1vw,12px)}
+#home .wallet>span{min-width:0;gap:3px;font-size:clamp(11px,3.25vw,17px)}
+#home .wallet output{overflow:hidden;text-overflow:ellipsis}
+#settingsSheet{width:min(67vw,63vh,360px);aspect-ratio:356/404;border:2px solid #565548;overflow:visible;background:var(--grain),#3b3c32;color:#fff5dd;padding:0;container-type:inline-size;text-shadow:1px 2px #080807}
+#settingsSheet::backdrop{background:#000c}
+#settingsSheet h2{text-align:center;font-size:6.8cqw;color:#e2cf97;margin:3% 0 0}
+#settingsSheet header{display:flex;justify-content:space-between;padding:0 6%;color:#dfcb8d;font-size:3.5cqw;font-weight:800}
+#audioRows{margin:1% 5%;height:65%;padding:1% 2%;background:var(--grain),#212019;box-shadow:inset 0 1px 6px #0008;position:relative}
+#audioRows label{display:flex;align-items:center;justify-content:space-between;height:24%;font-weight:bold;font-size:5cqw}
+#audioRows input{appearance:none;width:71%;height:10cqw;background:linear-gradient(#8b5c35,#cd985e) center/100% 2.4cqw no-repeat;touch-action:none;cursor:pointer}
+#audioRows input::-webkit-slider-thumb{appearance:none;width:6.5cqw;height:6.5cqw;border-radius:28%;border:1.5px solid #d89862;background:#a25732;box-shadow:0 2px 5px black}
+#audioRows footer{position:absolute;bottom:8%;left:6%;right:6%;display:flex;justify-content:space-between}
+#audioRows button:disabled{width:42%;border:2px solid #150e09;border-radius:4px;min-height:0;padding:2% 0;color:white;font-size:5cqw;background:var(--grain),#a43225;opacity:1;filter:none;text-shadow:1px 1px 2px black}
+#audioRows button:disabled+button{background:var(--grain),#e99e49}
+#settingsClose{position:absolute;top:103%;left:43%;width:14%;aspect-ratio:1;border-radius:50%;font-size:8cqw;line-height:1;min-height:0;padding:0;background:#343429;border:2px solid #99896d;color:#fc4844}
 </style><link rel="stylesheet" href="chapter-cards.css"></head><body>
 <div id="intro" role="status"><div>
 <section><h1><em>雪线</em>失联</h1>
@@ -794,10 +812,19 @@ main{--rail:48px;--wallet:44px}
 <section class="calendar"><strong>距离诡异世界降临还有：</strong><b>269<br>天</b></section>
 </div></div>
 <main>
+<dialog id="settingsSheet" aria-labelledby="settingsTitle">
+<h2 id="settingsTitle">设　置</h2>
+<header><span>UID: —</span><span>版本号: —</span></header>
+<div id="audioRows">
+<label>♪ 音效<input type="range" id="fxSlider" value="100"></label>
+<label>♫ 音乐<input type="range" id="musicSlider" value="100"></label>
+<footer><button disabled>清除数据</button><button disabled>特别鸣谢</button></footer>
+</div>
+<button id="settingsClose" aria-label="关闭设置">✕</button></dialog>
 <dialog id="chapterGuide" aria-labelledby="guideTitle"><h2 id="guideTitle"></h2><nav><button id="dropsTab">掉落</button><button id="foesTab">敌人</button></nav><ul id="cards"></ul><button id="guideClose" aria-label="关闭">✕</button></dialog>
 <canvas id="art"></canvas>
 <section class="full" id="home">
-<div class="wallet"><button class="icon" id="sound" aria-label="音效"></button><span><i class="cash"></i><output id="money"></output></span><span><i class="gem"></i><output id="gems"></output></span><span><i class="nut"></i><output id="tools"></output></span></div>
+<div class="wallet"><button id="settingsOpen" aria-label="设置">⚙</button><button class="icon" id="sound" aria-label="音效"></button><span><i class="cash"></i><output id="money"></output></span><span><i class="gem"></i><output id="gems"></output></span><span><i class="nut"></i><output id="tools"></output></span></div>
 <div id="expedition">
 <div class="heading"><small id="roundNo"></small><strong id="stationName"></strong><button id="chapterInfo" aria-label="章节信息">i</button></div>
 <div class="portrait">
@@ -1368,6 +1395,9 @@ function tone(freq=600,d=.09,vol=.05,end=freq,type='sine'){
  o.type=type;o.frequency.value=freq;o.frequency.exponentialRampToValueAtTime(end,t+d);
  g.gain.value=vol;g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(audio.destination);o.start();o.stop(t+d)}catch(ignored){}}
 function sound(){ $('sound').innerHTML=icon(profile.mute?'off':'on');$('sound').title=profile.mute?'开启音效':'关闭音效'}
+// Q003: controls are visual only. Leave existing mute and audio paths intact.
+$('settingsOpen').onclick=()=>$('settingsSheet').showModal();
+$('settingsClose').onclick=()=>$('settingsSheet').close();
 sound();$('sound').onclick=()=>{profile.mute=!profile.mute;save();sound();if(profile.mute)stopBgm();else startBgm();tone()};
 let state='home',g,held={},target,interact,notice=0,action,clock=0;
 // Four salvage rooms each contain one high-value crate. Ordinary searches stay quiet.

@@ -8,7 +8,7 @@ try {
   page.on('pageerror',e=>{errors.push(e.message);console.error(e)});
   await page.goto('http://127.0.0.1:8111/');
   const intro=page.locator('#intro');
-  const shot=name=>page.screenshot({path:'f003-'+name+'-'+width+'.png'});
+  const shot=name=>page.screenshot({path:'f004-'+name+'-'+width+'.png'});
   await intro.waitFor({state:'visible'});
   await shot('load');
   await page.waitForFunction(()=>getComputedStyle(document.querySelector('#intro .calendar')).opacity==='1');
@@ -52,6 +52,26 @@ try {
   }
   await page.evaluate(()=>showStation(1));
   assert.deepEqual(errors,[]);
+  const data=()=>page.evaluate(()=>JSON.stringify([profile,book,localStorage]));
+  const before=await data();
+  await clickHome('settingsOpen');
+  await shot('settings');
+  assert.equal(await page.locator('#audioRows button:disabled').count(),2);
+  for(const id of ['fxSlider','musicSlider']){
+   const range=page.locator('#'+id);
+   const bounds=await range.boundingBox();
+   await range.click({position:{x:bounds.width*(id==='fxSlider'?.25:.6),y:bounds.height/2}});
+   assert.ok(Number(await range.inputValue())<100);
+   if(id==='fxSlider')assert.equal(await page.locator('#musicSlider').inputValue(),'100');
+  }
+  await shot('sliders');
+  await clickHome('settingsClose');
+  assert.ok(await page.locator('#settingsSheet').isHidden());
+  await clickHome('chapterInfo');
+  await clickHome('foesTab');
+  await clickHome('guideClose');
+  assert.equal(await data(),before);
+  assert.deepEqual(errors,[]);
   const keys=['snow-7-v1','snow-echo-13','snowline-trail-17'];
   const legacy=await page.evaluate(keys=>{
    profile.tutorialDone=true; start();
@@ -62,7 +82,7 @@ try {
   },keys);
   const video=page.video();
   await page.close();
-  await video.saveAs('f003-'+width+'.webm');
+  await video.saveAs('f004-'+width+'.webm');
   const next=await browser.newPage({viewport:{width,height},isMobile:width<500,hasTouch:width<500});
   next.on('pageerror',e=>{errors.push(e.message);console.error(e)});
   await next.addInitScript(({keys,legacy})=>{
