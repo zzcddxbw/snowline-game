@@ -1,6 +1,6 @@
 {
   "id": "SIM-001",
-  "state": "READY",
-  "owner": null,
+  "state": "CLAIMED",
+  "owner": "B",
   "round": 1
 }
