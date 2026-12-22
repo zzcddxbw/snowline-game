@@ -382,7 +382,7 @@ test('station selection survives browsing the shop and collection and respects l
  let saved=null;
  const api=new Script('let chapter=1;'+src.slice(src.indexOf('const crew='),src.indexOf('function chooseCrew('))+src.slice(src.indexOf('function dashboard('),src.indexOf("$('prevSite').onclick"))+
   src.slice(src.indexOf('function rescueEntry('),src.indexOf('function stash('))+
-  ';({showStation,dashboard,rescueEntry})').runInNewContext({
+  ';({showStation,browseStation,dashboard,rescueEntry,current:()=>chapter})').runInNewContext({
    surveyTrack:()=>"",$,profile,g:null,sector:n=>Math.floor((n-1)/6),stations:Array.from({length:6},(_,i)=>['站'+i]),
    clamp:(n,l,h)=>Math.max(l,Math.min(n,h)),savedTrail:()=>saved,loadout:()=>{},arms:[{name:'测试'}],
    timeStr:()=>'',resumeTrail(){},menu(){},modal:mode=>{$('test').mode=mode}
@@ -392,6 +392,21 @@ test('station selection survives browsing the shop and collection and respects l
  assert.match($('stationName').textContent,/第 7 关 · 站0/);
  assert.equal($('money').textContent,160);
  api.showStation(0);assert.equal($('prevSite').disabled,true);
+ const names=['逃离深山老宅','逃离寂静医院','逃离大昌一中','逃离幽灵古堡'];
+ for(let n=1;n<=4;n++){
+  api.showStation(n);
+  assert.equal($('stationName').textContent,'第'+'一二三四'[n-1]+'章 · '+names[n-1]);
+ }
+ profile.frontier=2;api.showStation(2);
+ for(const [n,note] of [[3,'请在第2章解救幸存者'],[4,'请先解锁上一章']]){
+  api.browseStation(n);
+  assert.ok($('stationName').textContent.endsWith(names[n-1]));
+  assert.equal($('lockNote').textContent,note);
+  assert.equal($('play').disabled,true);
+  assert.equal(api.current(),2);
+  assert.equal(profile.frontier,2);
+ }
+ api.browseStation(2);assert.equal($('play').disabled,false);
  saved={weapon:0};api.showStation(2);api.rescueEntry();
  assert.equal($('test').mode,'savedTrail');
 });

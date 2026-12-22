@@ -15,6 +15,8 @@ try {
   const intro=page.locator('#intro');
   const shot=name=>page.screenshot({path:'f004-'+name+'-'+width+'.png'});
   await intro.waitFor({state:'visible'});
+  const actor=await page.locator('#intro use[href="#introActor"]').boundingBox();
+  assert.ok(actor.height>height*.04,'intro character compressed by global icon styles');
   await shot('load');
   await page.waitForFunction(()=>getComputedStyle(document.querySelector('#intro .calendar')).opacity==='1');
   await shot('calendar');
@@ -33,6 +35,7 @@ try {
   await clickHome('nextSite');
   assert.ok(await page.locator('#play').isDisabled());
   assert.equal(await page.evaluate(()=>chapter),2);
+  assert.equal(await page.locator('#lockNote').textContent(),'请在第2章解救幸存者');
   await shot('locked');
   await clickHome('prevSite');
   assert.ok(await page.locator('#play').isEnabled());
@@ -44,10 +47,24 @@ try {
    const list=page.locator('#cards');
    assert.equal(await list.getAttribute('data-list'),String(2*n-2));
    assert.ok(await page.locator('#cards li').evaluateAll(rows=>rows.every(r=>getComputedStyle(r).backgroundImage.startsWith('url'))));
+   assert.ok((await page.locator('#stationName').textContent()).endsWith(await page.locator('#guideTitle').textContent()));
+   assert.ok(await page.locator('#guideClose').evaluate(e=>e.getBoundingClientRect().bottom<=innerHeight));
    await shot('drops'+n);
-   await list.hover();
-   await page.mouse.wheel(0,900);
+   if(width<500){
+    const touch=await page.context().newCDPSession(page);
+    const box=await list.boundingBox();
+    for(const [i,type] of ['touchStart','touchMove','touchMove','touchEnd'].entries()){
+     const point={x:box.x+box.width/2,y:box.y+box.height*(.8-i*.3)};
+     await touch.send('Input.dispatchTouchEvent',{type,touchPoints:i===3?[]:[point]});
+    }
+    await touch.detach();
+   }else{
+    await list.hover();
+    await page.mouse.wheel(0,900);
+   }
    await page.waitForFunction(()=>document.querySelector('#cards').scrollTop>0,null,{timeout:3000});
+   await list.evaluate(e=>{e.scrollTop=e.scrollHeight});
+   await page.waitForFunction(()=>{const e=document.querySelector('#cards');return e.lastElementChild.getBoundingClientRect().bottom<=e.getBoundingClientRect().bottom+1});
    await shot('scroll'+n);
    await clickHome('foesTab');
    assert.equal(await list.getAttribute('data-list'),String(2*n-1));
@@ -60,6 +77,10 @@ try {
   const data=()=>page.evaluate(()=>JSON.stringify([profile,book,localStorage]));
   const before=await data();
   await clickHome('settingsOpen');
+  for(const selector of ['#settingsTitle','#guideTitle']){
+   assert.equal(await page.locator(selector).evaluate(e=>getComputedStyle(e,'::before').display),'none');
+  }
+  assert.ok(await page.locator('#settingsClose').evaluate(e=>e.getBoundingClientRect().bottom<=innerHeight));
   await shot('settings');
   assert.equal(await page.locator('#audioRows button:disabled').count(),2);
   for(const id of ['fxSlider','musicSlider']){
@@ -70,6 +91,8 @@ try {
    assert.ok(Number(await range.inputValue())<100);
    if(id==='fxSlider')assert.equal(await page.locator('#musicSlider').inputValue(),'100');
   }
+  assert.ok(Number(await page.locator('#fxSlider').inputValue())<40);
+  assert.ok(Number(await page.locator('#musicSlider').inputValue())>45);
   await shot('sliders');
   await clickHome('settingsClose');
   assert.ok(await page.locator('#settingsSheet').isHidden());

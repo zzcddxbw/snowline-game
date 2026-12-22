@@ -749,11 +749,11 @@ main{--rail:48px;--wallet:44px}
 @media(max-height:620px){#overlay.lobby #panel.shelf .album .tile{padding:2px 0;font-size:12px}#panel.shelf .tile small,#panel.shelf .tile span{font-size:11px}}
 /* F001 — V55, 9.5–13 s. Visual intro only. */
 #intro{--grain:repeating-linear-gradient(116deg,#fff3bf04 0 1px,transparent 1px 4px);position:fixed;inset:0;z-index:9999;background:#020202;display:grid;place-items:center;animation:unveil .42s 2s both}
-#intro>div{width:min(100vw,45.45vh);height:min(220vw,100vh);position:relative;container-type:inline-size;text-align:center;color:#eee;font-family:KaiTi,STKaiti,serif;font-weight:900}
+#intro>div{width:min(100vw,45.45vh);height:min(220vw,100vh);position:relative;container-type:inline-size;text-align:center;color:#eee;font-family:KaiTi,STKaiti,"Songti SC","Noto Serif CJK SC",serif;font-weight:900}
 #intro section{position:absolute;inset:0;background:linear-gradient(transparent,#000 71%),var(--grain),repeating-linear-gradient(94deg,#111 0,#242424 8%,#101010 13%)}
-#intro h1{position:absolute;top:12%;width:100%;margin:0;font:900 21cqw/1.3 KaiTi,serif;transform:rotate(-4deg);text-shadow:2px 3px #050505}
+#intro h1{position:absolute;top:12%;width:100%;margin:0;font-size:21cqw;line-height:1.3;transform:rotate(-4deg);text-shadow:2px 3px #050505}
 #intro em{color:#be1419;font-style:normal}
-#intro svg{position:absolute;width:68%;left:16%;top:42%;filter:grayscale(.85)}
+#intro svg{position:absolute;width:68%;height:auto;left:16%;top:44%;filter:grayscale(.85)}
 #intro small{position:absolute;top:73%;left:15%;width:70%;font-size:4cqw}
 #intro small:before{content:"";display:block;height:1.8cqw;background:#55ae82;clip-path:polygon(0 22%,35% 0,67% 21%,100% 8%,100% 86%,54% 100%,0 85%);animation:fillConfig .95s linear both;margin-bottom:2cqw;transform-origin:left}
 #intro .calendar{animation:calendarIn .22s .95s both;background:linear-gradient(#0005,#000 56%),var(--grain),repeating-linear-gradient(93deg,#181515,#090909 14%)}
@@ -770,19 +770,26 @@ main{--rail:48px;--wallet:44px}
 
 #home[data-view="1"] #mansion,#home[data-view="2"] #hospital,#home[data-view="locked"] #broken{display:inline}
 #home:not([data-view="locked"]) .cracks,#mansion,#hospital,#broken,#lockNote{display:none}
-#home[data-view="locked"] .scoutPortrait{filter:brightness(.25);opacity:.8}
-#home[data-view="locked"] #play{filter:grayscale(1);opacity:1}
+#home[data-view="locked"] .scoutPortrait{filter:brightness(0);opacity:.58}
+#home[data-view="locked"] #play{background-color:#555;background-image:var(--grain);filter:grayscale(1);opacity:1}
+#home .heading{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0 6px}
+#home .heading small{flex-basis:100%;color:#eee}
+#home .heading strong{font-size:clamp(16px,min(5.5vw,2.7vh),23px)}
+@media(max-height:530px) and (orientation:landscape){#home .heading small{flex-basis:auto}}
 #home[data-view="locked"] #lockNote{display:block;position:absolute;left:13%;right:13%;top:46%;padding:6px;background:#140e10cc;color:white;text-align:center;pointer-events:none}
 
 #home #chapterInfo{background:#27457b;border:2px solid #110f10;border-radius:50%;font:bold 17px Georgia;color:white;min-height:0;width:25px;height:25px;padding:0;vertical-align:middle}
-#chapterGuide{width:min(78vw,52vh,430px);padding:0;overflow:visible;border:3px solid #49493f;background:#33342a;color:white;container-type:inline-size}
+#chapterGuide{width:min(78vw,48vh,430px);padding:0;overflow:visible;border:3px solid #49493f;background:#33342a;color:white;container-type:inline-size}
 #chapterGuide::backdrop{background:#000b}
+#chapterGuide h2,#settingsSheet h2{display:block;text-align:center}
+#chapterGuide h2:before,#settingsSheet h2:before{display:none}
 #chapterGuide h2{margin:-10% auto 2%;background:var(--grain),#bfa061;width:94%;padding:5% 0;font-size:6cqw;text-align:center;clip-path:polygon(0 11%,12% 20%,12% 0,50% 16%,88% 0,88% 20%,100% 11%,96% 50%,100% 90%,50% 100%,0 90%,4% 50%);text-shadow:1px 2px 2px black}
 #chapterGuide nav{display:flex;width:80%;margin:auto}
 #chapterGuide nav button{width:50%;color:#aaa68b;background:#191a11;padding:1%;border-radius:3px;min-height:0;font-size:5.5cqw;letter-spacing:.15em}
 #chapterGuide nav button[aria-pressed=true]{color:white;background:#5d7049;border-color:#bccea8}
 #cards{list-style:none;margin:2% 3% 4%;background:#201f18;height:104cqw;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;padding:1.7%;scrollbar-width:none}
-#cards li{aspect-ratio:379/84;background-size:100% 100%;margin-bottom:3%;touch-action:pan-y}
+#cards li{aspect-ratio:379/84;background-size:contain;background-repeat:no-repeat;touch-action:pan-y}
+#cards li+li{margin-top:3%}
 #guideClose{position:absolute;left:44%;top:103%;border-radius:50%;width:12%;aspect-ratio:1;padding:0;min-height:0;background:#35342a;color:#ed493e;border:2px solid #a79a77;font-size:8cqw;line-height:1}
 
 /* F004 V2 47–49 s. No account identifiers or settings persistence. */
@@ -790,13 +797,13 @@ main{--rail:48px;--wallet:44px}
 #home .wallet{gap:min(1vw,12px)}
 #home .wallet>span{min-width:0;gap:3px;font-size:clamp(11px,3.25vw,17px)}
 #home .wallet output{overflow:hidden;text-overflow:ellipsis}
-#settingsSheet{width:min(67vw,63vh,360px);aspect-ratio:356/404;border:2px solid #565548;overflow:visible;background:var(--grain),#3b3c32;color:#fff5dd;padding:0;container-type:inline-size;text-shadow:1px 2px #080807}
+#settingsSheet{width:min(67vw,58vh,360px);aspect-ratio:356/404;border:2px solid #565548;overflow:visible;background:var(--grain),#3b3c32;color:#fff5dd;padding:0;container-type:inline-size;text-shadow:1px 2px #080807}
 #settingsSheet::backdrop{background:#000c}
 #settingsSheet h2{text-align:center;font-size:6.8cqw;color:#e2cf97;margin:3% 0 0}
-#settingsSheet header{position:static;display:flex;justify-content:space-between;padding:0 6%;color:#dfcb8d;font-size:3.5cqw;font-weight:800}
+#settingsSheet header{position:static;height:auto;min-height:0;display:flex;justify-content:space-between;padding:0 6%;color:#dfcb8d;font-size:3.5cqw;font-weight:800}
 #audioRows{margin:1% 5%;height:73cqw;padding:1% 2%;background:var(--grain),#212019;box-shadow:inset 0 1px 6px #0008;position:relative}
 #audioRows label{display:flex;align-items:center;justify-content:space-between;height:24%;font-weight:bold;font-size:5cqw}
-#audioRows input{appearance:none;width:71%;height:10cqw;background:linear-gradient(#8b5c35,#cd985e) center/100% 2.4cqw no-repeat;touch-action:none;cursor:pointer}
+#audioRows input{appearance:none;margin:0;width:69%;min-width:0;height:10cqw;background:linear-gradient(#8b5c35,#cd985e) center/100% 2.4cqw no-repeat;touch-action:none;cursor:pointer}
 #audioRows input::-webkit-slider-thumb{appearance:none;width:6.5cqw;height:6.5cqw;border-radius:28%;border:1.5px solid #d89862;background:#a25732;box-shadow:0 2px 5px black}
 #audioRows footer{position:absolute;top:auto;padding:0;bottom:8%;left:6%;right:6%;display:flex;justify-content:space-between}
 #audioRows button:disabled{width:42%;border:2px solid #150e09;border-radius:4px;min-height:0;padding:2% 0;color:white;font-size:5cqw;background:var(--grain),#a43225;opacity:1;filter:none;text-shadow:1px 1px 2px black}
@@ -807,7 +814,7 @@ main{--rail:48px;--wallet:44px}
 <section><h1><em>雪线</em>失联</h1>
 <svg viewBox="0 0 240 132"><defs><g id="spider" stroke="#444" fill="#161616" stroke-width="2"><path d="M-16 11L-10 -4L0 0L10 -4L16 11M-11 14L-6 0H6L11 14M-5 16V0H5V16" fill="none"/><ellipse rx="7" ry="9"/></g></defs>
 <use href="#spider" x="26" y="111"/><use href="#spider" x="60" y="86"/><use href="#spider" x="211" y="104"/>
-<use href="#introActor" transform="translate(92 4) scale(.23)"/></svg>
+<use href="#introActor" transform="translate(66 -18) scale(.32)"/></svg>
 <small>读取配置中...</small></section>
 <section class="calendar"><strong>距离诡异世界降临还有：</strong><b>269<br>天</b></section>
 </div></div>
@@ -835,6 +842,9 @@ main{--rail:48px;--wallet:44px}
 <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#226084"/><stop offset=".5" stop-color="#ffdfa1"/><stop offset="1" stop-color="#597e89"/></linearGradient>
 <linearGradient id="glass" x2=".3" y2="1"><stop stop-color="#9ae7e7"/><stop offset=".42" stop-color="#398097"/><stop offset=".45" stop-color="#1a4158"/><stop offset="1" stop-color="#122234"/></linearGradient>
 <clipPath id="snowMirror"><ellipse cx="170" cy="194" rx="138" ry="165"/></clipPath>
+<g id="rimScroll" fill="none" stroke="#121113" stroke-width="9">
+<path id="rimCurl" d="M170 21Q146 0 132 19C106 1 101 39 119 29Q126 20 112 20M108 26Q74 24 87 46Q100 51 95 38M69 55Q42 53 56 74M43 94Q22 90 30 118"/>
+<use href="#rimCurl" stroke="url(#brass)" stroke-width="5"/></g>
 <path id="fir" d="M0 0L-11 25L-5 23L-18 47L-10 44L-25 70H25L10 44L18 47L5 23L11 25Z"/>
 </defs>
 <g stroke="#160f10" stroke-width="4" stroke-linejoin="round">
@@ -863,7 +873,7 @@ main{--rail:48px;--wallet:44px}
 <path d="M70 166V306M109 166V306M231 166V306M270 166V306M40 198H300M40 280H300"/>
 <text x="170" y="125" text-anchor="middle" fill="#753936" stroke="none" font-size="32">医院</text></g>
 <rect id="broken" width="340" height="388" fill="#847879"/>
-<g class="scoutPortrait"><g id="introActor" transform="translate(50 64) scale(2.03)"><g stroke="#201922" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+<g class="scoutPortrait"><g id="introActor" transform="translate(83 127) scale(1.45)"><g stroke="#201922" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
 <path fill="#a14329" d="M31 90Q5 77 12 138L38 140Z"/>
 <path fill="#be392f" d="M48 93Q15 82 3 109L19 107L14 120Q32 105 48 109"/>
 <path fill="#e89025" d="M37 87Q17 98 18 129L34 134L38 112L30 147Q60 154 95 146L88 114L95 132L110 125Q103 94 85 88Z"/>
@@ -888,6 +898,7 @@ main{--rail:48px;--wallet:44px}
 <path class="cracks" d="M240 33L177 92L165 146L115 188L50 165M165 146L190 220L135 291L102 370M190 220L272 208L310 170" stroke="#201819" fill="none" stroke-width="3"/>
 <path id="shine" fill="#c0f7ff" opacity=".42" d="M-200 450L450 -200L560 -90L-90 560Z"/>
 <g id="flakes" fill="#fff9df"></g></g>
+<use href="#rimScroll"/><use href="#rimScroll" transform="translate(340 0) scale(-1 1)"/>
 <path fill="url(#brass)" d="M121 29L150 8H190L219 29L170 47Z M124 360L170 346L216 360L170 382Z"/>
 <path fill="#304d50" stroke-width="2" d="M151 27L166 12L176 24L182 19L192 29Z"/>
 <g fill="#ffe3a0" stroke-width="2"><circle cx="55" cy="73" r="5"/><circle cx="285" cy="73" r="5"/><circle cx="55" cy="315" r="5"/><circle cx="285" cy="315" r="5"/></g>
@@ -3824,6 +3835,9 @@ function dashboard(mode){
   $(id).setAttribute('aria-label',label+' '+n)
  }
 }
+function stationLabel(n){
+ return '第'+'一二三四'[n-1]+'章 · '+guideTitles[n-1]
+}
 function browseStation(pick){
  const last=profile.frontier||1;
  if(pick<=last){showStation(pick);return}
@@ -3831,7 +3845,10 @@ function browseStation(pick){
  if(pick>4)return;
  $('home').setAttribute('data-view','locked');
  $('home').setAttribute('data-preview',pick);
- $('stationName').textContent=['','','第二章 · 逃离寂静医院','第三章 · 逃离大昌一中','第四章 · 逃离幽灵古堡'][pick];
+ $('stationName').textContent=stationLabel(pick);
+ // V2 20.5s / 31s. The recorded remaining count belongs to that save only.
+ $('lockNote').textContent=pick>last+1?'请先解锁上一章':
+  pick===3?'请在第2章解救幸存者':'尚未解锁';
  $('prevSite').disabled=false;$('nextSite').disabled=pick===4;
  $('play').disabled=true
 }
@@ -3840,7 +3857,7 @@ function showStation(pick){
  chapter=clamp(pick,1,last);
  const base=sector(chapter)*6,site=stations[(chapter-1)%6];
  $('roundNo').textContent='雪线失联　/　第 '+(sector(chapter)+1)+' 轮';
- $('stationName').textContent='第 '+chapter+' 关 · '+site[0];
+ $('stationName').textContent=chapter<=4?stationLabel(chapter):'第 '+chapter+' 关 · '+site[0];
  $('sky').firstElementChild.setAttribute('stop-color',site[2]);
  $('home').setAttribute('data-view',String(chapter));
  $('home').setAttribute('data-preview',chapter);
