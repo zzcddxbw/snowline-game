@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const scripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)];
 
+const slots=html.slice(html.indexOf('function readSlot('),html.indexOf('let profile={fund:'));
 test('the game document contains a runnable inline game script', () => {
   assert.equal(scripts.length, 1, 'expected one self-contained game script');
   assert.ok(scripts[0][1].trim().length > 1000, 'game script should not be empty');
@@ -19,13 +20,14 @@ test('mobile viewport and safe-area support remain present', () => {
 });
 
 test('the game loop caps frame delta and uses animation frames', () => {
-  assert.match(html, /function frame\(ms\)[\s\S]{0,180}clamp\(\(ms-prev\)\/1000,0,\.22\)/);
+  assert.match(html, /function sceneDelta\(ms\)[\s\S]{0,180}clamp\(\(ms-prev\)\/1000,0,\.22\)/);
   assert.match(html, /requestAnimationFrame\(frame\)/);
 });
 
 test('touch controls clean up interrupted pointer gestures', () => {
   assert.match(html, /onpointercancel=el\.onlostpointercapture=e=>endStick\(e,false\)/);
-  assert.match(html, /window\.addEventListener\('blur',\(\)=>\{held=\{\};resetStick\(\)\}\)/);
+  assert.ok(html.includes("window.addEventListener('blur',releaseInput)"));
+  assert.ok(html.includes('function releaseInput(){held={};resetStick()}'));
 });
 
 test('an app switch pauses an active rescue run', () => {
@@ -196,7 +198,7 @@ test('vault choice checkpoints the reward and chest together exactly once', () =
     modal(mode,title,description,buttons){context.state=mode;context.buttons=buttons}
   };
   g.arm.spec='Test perk';
-  const api = new Script(section('const runKey=', 'function resumeTrail(') +
+  const api = new Script(slots+section('const runKey=', 'function resumeTrail(') +
     section('function allUpgrades(', 'function rewardArt(') +
     '\n;({allUpgrades,remember,savedTrail})').runInNewContext(context);
   api.allUpgrades(chest);
@@ -571,21 +573,21 @@ test('rescue aircraft descends to the beacon and stays after the countdown',()=>
 test('save status recovers independently for profile and archive writes',()=>{
  const src=scripts[0][1],failed=new Set(),stored=new Map();
  const profile={fund:42},book={marks:3};
- const code=src.slice(src.indexOf('let persistent=true'),src.indexOf('let audio,bgmClock'))+'\n'+src.slice(src.indexOf('function storeBook()'),src.indexOf('function timeStr('))+'\n({save,storeBook,status:()=>persistent})';
- const api=new Script(code).runInNewContext({profile,book,localStorage:{setItem(k,v){if(failed.has(k))throw Error('storage unavailable');stored.set(k,v)}}});
+ const code=slots+src.slice(src.indexOf('let persistent=true'),src.indexOf('let audio,bgmClock'))+'\n'+src.slice(src.indexOf('function storeBook()'),src.indexOf('function timeStr('))+'\n({save,storeBook,status:()=>persistent})';
+ const api=new Script(code).runInNewContext({profile,book,localStorage:{getItem:k=>stored.get(k),setItem(k,v){if(failed.has(k.slice(7)))throw Error('storage unavailable');stored.set(k,v)}}});
  failed.add('snow-7-v1');assert.equal(api.save(),false);assert.equal(api.status(),false);
  assert.equal(api.storeBook(),true);assert.equal(api.status(),false);
  failed.delete('snow-7-v1');assert.equal(api.save(),true);assert.equal(api.status(),true);
  failed.add('snow-echo-13');assert.equal(api.storeBook(),false);assert.equal(api.save(),true);assert.equal(api.status(),false);
  failed.clear();assert.equal(api.storeBook(),true);assert.equal(api.status(),true);
- assert.deepEqual(JSON.parse(stored.get('snow-7-v1')),profile);assert.deepEqual(JSON.parse(stored.get('snow-echo-13')),book);
+ assert.deepEqual(JSON.parse(stored.get('phase3:snow-7-v1')),profile);assert.deepEqual(JSON.parse(stored.get('phase3:snow-echo-13')),book);
 });
 
 
 test('failed trail autosave warns the player and retries without changing the previous checkpoint',()=>{
  const src=scripts[0][1],g={arm:{id:'test'},items:[],hp:10,t:40},messages=[];
  let fail=true,stored='previous checkpoint';
- const remember=new Script(src.slice(src.indexOf("const runKey='snowline-trail-17'"),src.indexOf('function savedTrail()'))+';remember').runInNewContext({g,state:'run',toast:m=>messages.push(m),localStorage:{setItem(k,v){if(fail)throw Error('storage unavailable');stored=v}}});
+ const remember=new Script(slots+src.slice(src.indexOf("const runKey='snowline-trail-17'"),src.indexOf('function savedTrail()'))+';remember').runInNewContext({g,state:'run',toast:m=>messages.push(m),localStorage:{getItem:()=>stored,setItem(k,v){if(fail)throw Error('storage unavailable');stored=v}}});
  assert.equal(remember(),false);assert.equal(g.autoTime,70);assert.equal(stored,'previous checkpoint');assert.match(messages[0],/保存失败/);
  fail=false;g.t=70;assert.equal(remember(),true);assert.equal(g.autoTime,85);assert.equal(JSON.parse(stored).weapon,'test');assert.equal(messages.length,1);
 });
@@ -757,4 +759,73 @@ test('movement aliases remain active until both physical keys are released', () 
     send(keys[1],true); send(keys[1],false);
     assert.equal(run.read()[direction],false);
   }
+});
+
+test('R001: NPC ignores damage and Q008 cannot complete from use or complete',()=>{
+ const src=scripts[0][1],o={kind:'npc',f:2,x:80,hp:1};
+ const g={f:2,x:80,rescue:0,items:[o],doors:[,,{x:200}]};
+ const api=new Script(src.slice(src.indexOf('function use(o)'),src.indexOf('function damagePop('))+';({hit,use,complete})').runInNewContext({
+  g,state:'run',shared:()=>true,behindVault:()=>false,abs:Math.abs,interact:null,tone(){},heal(){},toast(){}
+ });
+ api.hit(o,1000);assert.equal(o.hp,1);
+ g.x=1;api.use(o);assert.equal(g.rescue,0);
+ g.x=80;api.use(o);api.use(o);api.complete(o);assert.equal(g.rescue,0);assert.equal(o.done,undefined);
+ assert.equal(g.reinforce,undefined);
+ assert.doesNotMatch(src,/insideCircle|rescueZone|protection\(o\)|回到绿区|保护中|g\.rescuing=g\.items/);
+ assert.ok(src.includes("!['npc','up','down'].includes(o.kind)"));
+});
+test('phase3: legacy values survive writes, empty checkpoints and readback errors',()=>{
+ const m=new Map(),api=new Script(slots+';({readSlot,writeSlot})').runInNewContext({localStorage:{
+ getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,v==='bad'?'partial':v)}});
+ for(const k of ['snowline-trail-17','snow-7-v1','snow-echo-13']){
+  m.set(k,'{"npc":2,"unknown":1}');assert.equal(api.readSlot(k),m.get(k));
+  api.writeSlot(k,'');assert.equal(api.readSlot(k),'');
+  assert.throws(()=>api.writeSlot(k,'bad'),/mismatch/);
+  assert.equal(m.get(k),'{"npc":2,"unknown":1}');
+ }
+});
+test('scene delta limits resume spikes and input release clears touch and keys',()=>{
+ const src=scripts[0][1],ctx={prev:0,clamp:(x,a,b)=>Math.max(a,Math.min(x,b)),held:{a:true},finger:4,axis:1,stick:{hidden:false}};
+ const api=new Script(src.slice(src.indexOf('function sceneDelta'),src.indexOf('function frame(ms)'))+src.slice(src.indexOf('function releaseInput'),src.indexOf('function stair(sign)'))+';({sceneDelta,releaseInput})').runInNewContext(ctx);
+ assert.equal(api.sceneDelta(1000),.22);assert.equal(api.sceneDelta(1010),.01);
+ api.releaseInput();assert.equal(ctx.axis,0);assert.equal(ctx.finger,null);assert.equal(ctx.stick.hidden,true);assert.equal(Object.keys(ctx.held).length,0);
+});
+for(const key of ['snow-7-v1','snow-echo-13','snowline-trail-17']){
+ test(key+' missing, empty, damaged, quota, denied write and recovery',()=>{
+  const m=new Map(),slot='phase3:'+key;
+  let failure;
+  const api=new Script(slots+';({readSlot,writeSlot})').runInNewContext({localStorage:{
+   getItem:k=>m.get(k)??null,setItem(k,v){if(failure&&k===slot)throw Error(failure);m.set(k,v)}
+  }});
+  assert.equal(api.readSlot(key),null);
+  for(const raw of ['','{','null','[]']){
+   m.set(key,raw);assert.equal(api.readSlot(key),raw===''?'':null);assert.equal(m.get(key),raw)
+  }
+  const old='{"custom":8,"items":[{"unknown":3}]}';
+  m.set(key,old);assert.equal(api.readSlot(key),old);
+  api.writeSlot(key,'{"v":1}');
+  for(failure of ['QuotaExceededError','SecurityError']){
+   assert.throws(()=>api.writeSlot(key,'{"v":2}'),new RegExp(failure));
+   assert.equal(api.readSlot(key),'{"v":1}')
+  }
+  failure=null;api.writeSlot(key,'{"v":2}');m.set(slot,'{');
+  assert.equal(api.readSlot(key),'{"v":1}');
+  api.writeSlot(key,'');assert.equal(m.get(slot+':damaged'),'{');
+  assert.equal(api.readSlot(key),'');assert.equal(m.get(key),old)
+ })
+}
+test('reset fails closed, retries, ignores legacy fallback and blocks stale writers',()=>{
+ const data=new Map([['snow-7-v1','{"hero":2}'],['foreign','safe']]);
+ let deny=true,reloads=0;
+ const context={window:{},crypto:{randomUUID:()=>String(reloads+1)},location:{reload(){reloads++}},
+ localStorage:{getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v),removeItem(k){if(deny)throw Error('denied');data.delete(k)}}};
+ const open=()=>new Script(slots+';({readSlot,writeSlot,resetTestProgress})').runInNewContext({...context});
+ const a=open(),stale=open();
+ assert.throws(()=>a.resetTestProgress(),/denied/);
+ assert.equal(reloads,0);assert.equal(open().readSlot('snow-7-v1'),null);
+ deny=false;a.resetTestProgress();assert.equal(reloads,1);
+ assert.throws(()=>stale.writeSlot('snow-7-v1','{}'),/reload/);
+ data.set('snow-7-v1','{"hero":3}');
+ assert.equal(open().readSlot('snow-7-v1'),null);
+ assert.equal(data.get('foreign'),'safe');
 });
