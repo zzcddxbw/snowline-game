@@ -13,16 +13,25 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node --test tests/game-smoke.test.mjs
+      - name: Validate queue and run all Node regressions
+        shell: bash
+        run: |
+          node tools/control.mjs
+          node --test --test-reporter=tap tests/*.test.mjs | tee node-results.txt
       - run: npm install --no-save playwright@1.56.1
       - run: npx playwright install ffmpeg
       - run: |
           python3 -m http.server 8111 --bind 127.0.0.1 &
-          node tests/t00-browser.mjs
+          set -o pipefail
+          node tests/t00-browser.mjs 2>&1 | tee chrome-results.txt
+          node tools/evidence.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: t00-browser
           path: |
             t00-*.png
-            f00*-**
+            f00*-*
+            node-results.txt
+            chrome-results.txt
+            round.json
