@@ -844,3 +844,17 @@ test('reset fails closed, retries, ignores legacy fallback and blocks stale writ
  assert.equal(open().readSlot('snow-7-v1'),null);
  assert.equal(data.get('foreign'),'safe');
 });
+
+test('F012 roster distinguishes chapter locks from unknown personal records',()=>{
+ const src=scripts[0][1];
+ const view=new Script(src.slice(src.indexOf('const guideTitles='),src.indexOf('const guideNames='))+
+  src.slice(src.indexOf('function rosterView('),src.indexOf('function rosterHint('))+';rosterView').runInNewContext({});
+ for(let n=1;n<=4;n++){
+  const open=view(n,n),locked=view(n,n-1);
+  assert.ok(open.title && open.title===locked.title);
+  assert.ok(open.cards.length>=6 && open.cards.every(c=>c.kind==='unknown' && c.label==='待确认'));
+  assert.ok(locked.cards.every(c=>c.kind==='sealed' && c.label==='未解锁'));
+  open.cards[0].label='失踪中';
+  assert.equal(view(n,n).cards[0].label,'待确认');
+ }
+});

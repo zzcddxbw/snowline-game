@@ -809,6 +809,35 @@ main{--rail:48px;--wallet:44px}
 #audioRows button:disabled{width:42%;border:2px solid #150e09;border-radius:4px;min-height:0;padding:2% 0;color:white;font-size:5cqw;background:var(--grain),#a43225;opacity:1;filter:none;text-shadow:1px 1px 2px black}
 #audioRows button:disabled+button{background:var(--grain),#e99e49}
 #settingsClose{position:absolute;top:103%;left:43%;width:14%;aspect-ratio:1;border-radius:50%;font-size:8cqw;line-height:1;min-height:0;padding:0;background:#343429;border:2px solid #99896d;color:#fc4844}
+/* F012 · V5 32–49 s. Keep the chapter picker and journal independent. */
+#home .portrait #rosterOpen{right:5%;top:18%;width:50px;height:53px;min-height:0;padding:0;gap:1px;flex-direction:column;border:2px solid #d6b379;border-radius:45%;background:linear-gradient(#614d34,#211b16);color:#ffe9b4;font:bold 13px sans-serif;-webkit-text-stroke:0}
+#roster{width:min(84vw,50vh,406px);max-height:90vh;padding:0;overflow:auto;border:2px solid #887958;border-radius:5px;background:var(--grain),linear-gradient(120deg,#3f4034,#24251f);box-shadow:0 15px 50px #000b,inset 0 0 0 4px #191a14;color:#f7ebce;text-align:center;container-type:inline-size}
+#roster::backdrop{background:#050405ce}
+#roster h2{display:block;margin:3% auto;width:95%;padding:3% 0;color:#34281d;font-size:7cqw;letter-spacing:.15em;background:linear-gradient(100deg,#9b733c,#f0d599,#bb9452);clip-path:polygon(0 5%,12% 17%,15% 0,85% 0,88% 17%,100% 5%,96% 50%,100% 94%,84% 86%,80% 100%,20% 100%,16% 86%,0 94%,4% 50%)}
+#roster h2:before{display:none}
+#roster button{min-height:36px;border:1px solid #827759;border-radius:5px;padding:0 2%;background:#23231e;color:#e8dec2;font-size:clamp(12px,4.3cqw,17px)}
+#rosterTabs{display:grid;grid-template-columns:repeat(4,1fr);gap:1%;margin:0 5%}
+#rosterTabs button[aria-pressed=true]{background:#776130;border-color:#f4d48b;color:#fff}
+#rosterName{display:block;color:#ffda85;font-size:5.6cqw;margin:3%}
+#rosterStrip,#rosterActions{display:flex;align-items:center;justify-content:space-between;margin:3% 5%;font-size:clamp(12px,4.2cqw,16px)}
+#rosterStrip{position:relative;background:#1d1f1a;padding-left:3%;border-left:3px solid #72bca9}
+#roster #rosterChest{width:17%;padding:0;background:#362819}
+#rosterChest svg{width:33px;height:28px}
+#rosterTip{position:absolute;right:0;top:100%;z-index:1;padding:4%;background:#211c17;border:1px solid #e3bd72;box-shadow:0 4px 9px #0009}
+#rosterGrid{height:min(90cqw,38vh);display:grid;grid-template-columns:1fr 1fr;gap:3cqw;padding:3%;margin:0 5%;list-style:none;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;background:#171814}
+#rosterGrid li{height:43cqw;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4%;background:var(--grain),radial-gradient(#504b3f,#25241e);border:3px double #ac9468;box-shadow:inset 0 0 0 4px #302c22;font-size:4.5cqw}
+#rosterGrid svg{width:70%;height:62%;filter:drop-shadow(0 3px 2px #0007)}
+#rosterGrid .sealed{filter:grayscale(.9);color:#bab6af}
+#roster #rosterClose{background:#632f29;border-color:#c18b66;padding:0 6%}
+@media(max-height:530px){#home .portrait #rosterOpen{top:6%;right:0;width:44px;height:42px;font-size:11px}
+ #roster[open]{width:min(94vw,680px);display:grid;grid-template-columns:52% 48%;align-items:center}
+ #roster h2{font-size:clamp(16px,3.6cqw,24px);padding:1% 0}
+ #rosterName{font-size:clamp(14px,3cqw,20px)}
+ #roster button,#rosterStrip{font-size:clamp(11px,2.4cqw,15px)}
+ #rosterGrid{grid-column:2;grid-row:1/6;height:78vh;gap:1cqw}
+ #rosterGrid li{height:23cqw;font-size:2.5cqw}
+ #rosterTip{bottom:100%;top:auto}
+}
 </style><link rel="stylesheet" href="chapter-cards.css"></head><body>
 <div id="intro" role="status"><div>
 <section><h1><em>雪线</em>失联</h1>
@@ -829,6 +858,19 @@ main{--rail:48px;--wallet:44px}
 </div>
 <button id="settingsClose" aria-label="关闭设置">✕</button></dialog>
 <dialog id="chapterGuide" aria-labelledby="guideTitle"><h2 id="guideTitle"></h2><nav><button id="dropsTab">掉落</button><button id="foesTab">敌人</button></nav><ul id="cards"></ul><button id="guideClose" aria-label="关闭">✕</button></dialog>
+<dialog id="roster" aria-labelledby="rosterTitle">
+<h2 id="rosterTitle">幸存者名单</h2>
+<div id="rosterTabs" role="group" aria-label="名单章节"></div>
+<strong id="rosterName"></strong>
+<div id="rosterStrip"><span id="rosterStatus" aria-live="polite"></span>
+<button id="rosterChest" aria-label="宝箱说明" aria-expanded="false" aria-controls="rosterTip">
+<svg viewBox="0 0 60 48" aria-hidden="true"><g stroke="#291c15" stroke-width="3" stroke-linejoin="round">
+<path fill="#945132" d="M4 20Q4 5 16 5H44Q56 5 56 20V42H4Z"/><path fill="#dc9e45" d="M12 6H19V42H12ZM41 6H48V42H41ZM3 18H57V25H3Z"/>
+<path fill="#ffe4a2" d="M23 16H37V29L30 34L23 29Z"/><path d="M30 21V27"/></g></svg></button>
+<span id="rosterTip" hidden>宝箱仅供查看，暂不可领取。</span></div>
+<ul id="rosterGrid" tabindex="0" aria-labelledby="rosterName"></ul>
+<div id="rosterActions"><button id="rosterJournal">搜救档案</button><button id="rosterClose">关闭 ✕</button></div>
+</dialog>
 <canvas id="art"></canvas>
 <section class="full" id="home">
 <div class="wallet"><button id="settingsOpen" aria-label="设置">⚙</button><button class="icon" id="sound" aria-label="音效"></button><span><i class="cash"></i><output id="money"></output></span><span><i class="gem"></i><output id="gems"></output></span><span><i class="nut"></i><output id="tools"></output></span></div>
@@ -904,6 +946,7 @@ main{--rail:48px;--wallet:44px}
 <g fill="#ffe3a0" stroke-width="2"><circle cx="55" cy="73" r="5"/><circle cx="285" cy="73" r="5"/><circle cx="55" cy="315" r="5"/><circle cx="285" cy="315" r="5"/></g>
 </g></svg>
 <span id="lockNote">尚未解锁</span><button id="crewOpen">切换角色</button><button id="prevSite" aria-label="上一关">◀</button><button id="nextSite" aria-label="下一关">▶</button>
+<button id="rosterOpen" aria-label="幸存者名单" aria-haspopup="dialog"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#e7c484" stroke="#190f0a" stroke-width="2" d="M5 4H27V30H5Z"/><path fill="#695035" d="M11 1H21V7H11ZM9 23Q16 12 23 23V26H9Z"/><circle fill="#695035" cx="16" cy="13" r="4"/></svg>名单</button>
 <button id="help"><i data-i="book"></i>手册</button><button id="choose"><i data-i="pin"></i>选关</button>
 </div>
 <div id="routeHome"><button id="explore" aria-label="查看本关探索奖励"></button><small id="siteHint"></small></div>
@@ -3893,6 +3936,55 @@ $('crewOpen').onclick=()=>crewMenu();
 $('prevSite').onclick=()=>browseStation(Number($('home').dataset.preview)-1);
 $('nextSite').onclick=()=>browseStation(Number($('home').dataset.preview)+1);
 $('choose').onclick=()=>savedTrail()?rescueEntry():chapterPage(chapter);
+// Q008: chapter access is known. No per-person save or reward ledger exists.
+// Six visible slots describe layout only. Never infer identities from rescue totals.
+function rosterView(n,frontier){
+ const locked=n>frontier;
+ return {title:guideTitles[n-1],status:locked?'章节未解锁':'暂无个人记录 · 占位展示',
+  cards:Array.from({length:6},()=>({kind:locked?'sealed':'unknown',label:locked?'未解锁':'待确认'}))}
+}
+function rosterHint(open){
+ $('rosterTip').hidden=!open;
+ $('rosterChest').setAttribute('aria-expanded',String(open))
+}
+function drawRoster(n,view){
+ rosterHint(false);
+ $('rosterName').textContent=view.title;
+ $('rosterStatus').textContent=view.status;
+ Array.from($('rosterTabs').children).forEach((button,i)=>button.setAttribute('aria-pressed',String(n===i+1)));
+ const grid=$('rosterGrid');
+ grid.replaceChildren(...view.cards.map(card=>{
+  const row=document.createElement('li');
+  row.className=card.kind;
+  const icon=card.kind==='sealed'
+   ?'<path d="M31 65V43A29 29 0 0 1 89 43V65" fill="none" stroke="#b4a17b" stroke-width="10"/><rect x="20" y="58" width="80" height="66" rx="9" fill="#9d8864"/><path d="M60 83V103" stroke="#292824" stroke-width="12"/>'
+   :card.kind==='person'?likeness(card.actor)
+   :'<path fill="#171814" stroke="#847b62" stroke-width="3" d="M10 134Q12 97 42 91Q9 27 60 19Q111 27 78 91Q108 97 110 134Z"/><text x="60" y="78" fill="#b09a71" font-size="48" text-anchor="middle">?</text>';
+  row.innerHTML='<svg viewBox="0 0 120 150" aria-hidden="true">'+icon+'</svg>';
+  row.append(card.label);
+  return row
+ }));
+ grid.scrollTop=0
+}
+function selectRoster(n){drawRoster(n,rosterView(n,profile.frontier||1))}
+guideTitles.forEach((title,i)=>{
+ const button=document.createElement('button');
+ button.textContent='第'+'一二三四'[i]+'章';
+ button.title=title;
+ button.onclick=()=>selectRoster(i+1);
+ $('rosterTabs').append(button)
+});
+$('rosterOpen').onclick=()=>{
+ const n=Number($('home').dataset.preview);
+ selectRoster(guideTitles[n-1]?n:1);
+ $('roster').showModal();
+ $('roster').scrollTop=0
+};
+$('rosterChest').onclick=()=>rosterHint($('rosterTip').hidden);
+$('rosterClose').onclick=()=>$('roster').close();
+$('rosterJournal').onclick=()=>{$('roster').close();journal()};
+
+
 $('collection').onclick=()=>arsenalPage('shelf');
 $('battle').onclick=menu;
 $('flakes').innerHTML=Array.from({length:47},(_,i)=>'<circle cx="'+(35+i*71%275)+'" cy="'+(31+i*43%292)+'" r="'+(i%3+.6)+'" opacity=".65"/>').join('');

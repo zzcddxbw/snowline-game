@@ -101,6 +101,60 @@ try {
   await clickHome('guideClose');
   assert.equal(await data(),before);
   assert.deepEqual(errors,[]);
+  // F012: all sample people are injected in this test only.
+  const tap=async selector=>width<500?page.tap(selector):page.click(selector);
+  const rosterShot=name=>page.screenshot({path:'roster-'+name+'-'+width+'.png'});
+  const saved=await data();
+  const station=await page.evaluate(()=>[chapter,document.querySelector('#home').dataset.preview]);
+  await tap('#rosterOpen');
+  assert.equal(await page.locator('#rosterGrid .unknown').count(),6);
+  assert.ok(await page.locator('#rosterClose').evaluate(el=>el.getBoundingClientRect().bottom<=innerHeight));
+  await rosterShot('open');
+  await tap('#rosterChest');
+  assert.ok(await page.isVisible('#rosterTip'));
+  await rosterShot('tip');
+  for(let n=2;n<=4;n++){
+   await tap('#rosterTabs button:nth-child('+n+')');
+   assert.ok(await page.isHidden('#rosterTip'));
+   assert.equal(await page.locator('#rosterGrid .sealed').count(),6);
+   assert.equal(await page.textContent('#rosterName'),await page.evaluate(i=>guideTitles[i],n-1));
+  }
+  await rosterShot('locked');
+  await tap('#rosterTabs button:first-child');
+  await page.evaluate(()=>{
+   const sample=rosterView(1,1);
+   sample.status='测试样例 · 非实际进度';
+   sample.cards=sample.cards.map((_,i)=>i<2?{kind:'person',actor:i,label:'示例 '+(i+1)}:{kind:'missing',label:'失踪中'});
+   drawRoster(1,sample);
+  });
+  assert.equal(await page.locator('#rosterGrid .person').count(),2);
+  assert.equal(await page.locator('#rosterGrid .missing').count(),4);
+  await rosterShot('sample');
+  const grid=page.locator('#rosterGrid');
+  if(width<500){
+   const session=await page.context().newCDPSession(page),box=await grid.boundingBox();
+   for(const [i,type] of ['touchStart','touchMove','touchMove','touchEnd'].entries()){
+    await session.send('Input.dispatchTouchEvent',{type,touchPoints:i===3?[]:[{x:box.x+box.width*.3,y:box.y+box.height*(.8-i*.31)}]});
+   }
+   await session.detach();
+  }else{await grid.hover();await page.mouse.wheel(0,700)}
+  await page.waitForFunction(()=>document.querySelector('#rosterGrid').scrollTop>0,null,{timeout:3000});
+  await rosterShot('scroll');
+  await tap('#rosterTabs button:nth-child(2)');
+  assert.equal(await grid.evaluate(e=>e.scrollTop),0);
+  await tap('#rosterClose');
+  assert.ok(await page.isHidden('#roster'));
+  assert.deepEqual(await page.evaluate(()=>[chapter,document.querySelector('#home').dataset.preview]),station);
+  await tap('#rosterOpen');
+  assert.equal(await page.locator('#rosterGrid .unknown').count(),6);
+  await tap('#rosterJournal');
+  await page.locator('#panel.journal .stamps').first().waitFor();
+  await page.getByRole('button',{name:'关闭档案'}).click();
+  await tap('#logbook');
+  await page.getByRole('button',{name:'关闭档案'}).click();
+  assert.equal(await data(),saved);
+  assert.deepEqual(errors,[]);
+  console.log(width,'F012 chapters, sample, chest, scroll, close, journal, profile/book/storage unchanged PASS');
   const keys=['snow-7-v1','snow-echo-13','snowline-trail-17'];
   const legacy=await page.evaluate(keys=>{
    profile.tutorialDone=true; start();
