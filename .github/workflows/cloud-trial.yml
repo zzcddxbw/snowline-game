@@ -1,0 +1,50 @@
+name: OPS Cloud Trial 001
+on:
+  push:
+    branches: [ops/cloud-trial-001]
+    paths: [ops/cloud-trial-001/SIM-001.json]
+permissions:
+  contents: read
+jobs:
+  trial:
+    if: github.repository == 'zzcddxbw/snowline-game' && !github.event.repository.private && !github.event.forced && !github.event.deleted
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    env:
+      BEFORE: ${{ github.event.before }}
+      VERIFY: ops/cloud-trial-001/verify-trial.mjs
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - id: check
+        shell: bash
+        run: |
+          node --check "$VERIFY"
+          node "$VERIFY" check
+      - name: Full regression
+        if: steps.check.outputs.phase == 'CLAIMED'
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --test --test-reporter=tap tests/*.test.mjs | tee node-results.txt
+          grep -Fx '# pass 65' node-results.txt
+          npm install --no-save --no-package-lock --no-audit --no-fund playwright@1.56.1
+          ./node_modules/.bin/playwright install ffmpeg
+          python3 -m http.server 8111 --bind 127.0.0.1 &
+          server=$!
+          trap 'kill "$server" || true' EXIT
+          curl -fsS --retry 5 --retry-connrefused http://127.0.0.1:8111/ -o /dev/null
+          node tests/t00-browser.mjs
+          node tools/evidence.mjs
+          node "$VERIFY" media
+      - name: Summary
+        if: always()
+        env:
+          RESULT: ${{ job.status }}
+        run: |
+          echo "run=$GITHUB_RUN_ID sha=$GITHUB_SHA result=$RESULT" | tee -a "$GITHUB_STEP_SUMMARY"
