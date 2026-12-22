@@ -14,3 +14,5 @@
 ## OPS-001 自主开发基础设施
 
 以 ac67767 为游戏基线。新增六份控制文件、控制程序、校验测试与 CI 证据清单。游戏文件未改动。下一步等待负责人确认运行环境和启用，保持 T01 待验收。本轮结果见《自主开发系统建设报告.md》。
+
+- OPS-001 [d03bcbc](https://github.com/zzcddxbw/snowline-game/commit/d03bcbca3caae27c9d30ded2f2fe85e02e39f9f8) 已通过 [CI](https://github.com/zzcddxbw/snowline-game/actions/runs/50936777508)。65 项 Node、两种 Chrome 尺寸、R001 和存档回归通过。[截图与录屏](https://github.com/zzcddxbw/snowline-game/actions/runs/50936777508/artifacts/17497180248) 已上传。[草稿 PR #26](https://github.com/zzcddxbw/snowline-game/pull/26) 已创建，未合并。B001、B002 保留。下一步等待负责人确认，禁止自行启动。
